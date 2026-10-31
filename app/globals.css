@@ -1,26 +1,40 @@
+/* Tailwind v4: single import replaces all three @tailwind directives */
 @import "tailwindcss";
 
+/*
+ * CRITICAL FIX: Tailwind v4 does NOT auto-scan files.
+ * You must explicitly declare every directory that contains class names.
+ * Without @source, NO utility classes are generated — exactly what you saw.
+ */
+@source "../app/**/*.{js,jsx,ts,tsx}";
+@source "../components/**/*.{js,jsx,ts,tsx}";
+
+@theme {
+  /* Sans font stack — maps to font-sans utility */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* ── Brand palette ────────────────────────────────────────────────
+     These map 1-to-1 to Tailwind utilities:
+       --color-brand   →  bg-brand, text-brand, ring-brand, border-brand
+       --color-surface →  bg-surface, text-surface
+       --color-card    →  bg-card
+       --color-ink     →  text-ink
+       --color-muted   →  text-muted
+  ── */
+  --color-brand:   #FF6B00;
+  --color-surface: #F9FAFB;
+  --color-card:    #FFFFFF;
+  --color-ink:     #1F2937;
+  --color-muted:   #6B7280;
+}
+
+/* Hard-lock to light mode — prevents OS dark mode from bleeding in */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light only;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
 }
