@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "dev:wrangler": "wrangler pages dev . -- npm run dev"
+    "pages:build": "npx @cloudflare/next-on-pages"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.0.0",
