@@ -1,6 +1,14 @@
 // app/api/passages/route.ts
-export const runtime = 'edge';
 import { NextResponse } from 'next/server';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+
+type D1DatabaseBinding = {
+  prepare: (q: string) => {
+    bind: (...a: unknown[]) => {
+      all: () => Promise<{ results: Array<{ passage: string }> }>;
+    };
+  };
+};
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -8,25 +16,37 @@ export async function GET(request: Request) {
   const sql = 'SELECT passage FROM typing_passages WHERE language = ? ORDER BY RANDOM() LIMIT 1';
 
   try {
-    // 1. Production / Cloudflare Worker Runtime Binding
-    const env = process.env as unknown as {
-      DB?: {
-        prepare: (q: string) => {
-          bind: (...a: unknown[]) => {
-            all: () => Promise<{ results: Array<{ passage: string }> }>;
-          };
-        };
-      };
-    };
+    const isDev = process.env.NODE_ENV === 'development';
 
-    if (env.DB && typeof env.DB.prepare === 'function') {
-      const { results } = await env.DB.prepare(sql).bind(lang).all();
-      if (results?.[0]?.passage) {
-        return NextResponse.json({ passage: results[0].passage, source: 'd1-binding' });
+    // 1. Production / Cloudflare Worker Runtime Binding (OpenNext)
+    // Only attempt to use the local D1 binding if we are NOT in development
+    if (!isDev) {
+      let d1: D1DatabaseBinding | undefined;
+
+      try {
+        const { env } = await getCloudflareContext({ async: true });
+        d1 = (env as { DB?: D1DatabaseBinding })?.DB;
+      } catch {
+        // getCloudflareContext may throw in pure local Node environments without dev context
+      }
+
+      if (!d1 && typeof process !== 'undefined') {
+        d1 = (process.env as unknown as { DB?: D1DatabaseBinding })?.DB;
+      }
+
+      if (d1 && typeof d1.prepare === 'function') {
+        try {
+          const { results } = await d1.prepare(sql).bind(lang).all();
+          if (results?.[0]?.passage) {
+            return NextResponse.json({ passage: results[0].passage, source: 'd1-binding' });
+          }
+        } catch (d1Error) {
+          console.warn('Production D1 Binding failed, falling back to HTTP...', d1Error);
+        }
       }
     }
 
-    // 2. Local Development (`npm run dev`) -> Direct query to remote 'marvel' D1 via HTTP API
+    // 2. Local Development (`npm run dev`) or Fallback -> Direct query to remote 'marvel' D1 via HTTP API
     const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
     const databaseId = process.env.CLOUDFLARE_DATABASE_ID;
     const apiToken = process.env.CLOUDFLARE_API_TOKEN;
