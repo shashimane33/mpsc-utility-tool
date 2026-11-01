@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "dev:wrangler": "wrangler pages dev . -- npm run dev"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.0.0",
