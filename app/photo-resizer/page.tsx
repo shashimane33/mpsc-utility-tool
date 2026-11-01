@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type Pica from 'pica';
-import { Upload, Download, RotateCcw, RefreshCw, Check, Info, X } from 'lucide-react';
+import { Upload, Download, ChevronDown, RotateCcw, RefreshCw, Check, Info, X } from 'lucide-react';
 import type { DragEvent, SyntheticEvent } from 'react';
 import ReactCrop, {
   centerCrop,
@@ -19,22 +19,20 @@ import { AdSpace } from '@/components/AdSpace';
  * Types
  * ──────────────────────────────────────────────────────────────────────────── */
 
-type PresetId = 'photo' | 'signature';
-type ActivePresetId = PresetId | 'custom';
+type PresetId = 'mpsc-photo' | 'mpsc-signature' | 'upsc-photo' | 'upsc-signature';
+type ActivePresetId = PresetId | 'custom'; // 'custom' = manual width / height / KB
 
-interface Box {
-  w: number;
-  h: number;
+interface Size {
+  width: number;
+  height: number;
 }
 
-interface Preset {
+interface Preset extends Size {
   id: PresetId;
+  exam: 'MPSC' | 'UPSC';
   label: string;
-  kb: number;
-  minKB: number;
-  crop?: Box; // exact output size, source is cropped to this ratio
-  fit?: Box; // maximum output size, source is never upscaled
-  summary: string;
+  maxKB: number;
+  minKB: number; // 0 = no minimum known
 }
 
 interface SourceImage {
@@ -43,6 +41,8 @@ interface SourceImage {
   width: number;
   height: number;
 }
+
+type ImageSource = HTMLImageElement | HTMLCanvasElement;
 
 interface Plan {
   sx: number;
@@ -89,33 +89,39 @@ const CUSTOM_MAX_EDGE = 1600; // custom mode: cap the longest edge before compre
 
 const PICA_OPTIONS = { unsharpAmount: 80, unsharpRadius: 0.6, unsharpThreshold: 2 };
 
+const EXAMS = ['MPSC', 'UPSC'] as const;
+const DEFAULT_PRESET_ID: PresetId = 'mpsc-photo';
+const MIN_DIM_PX = 20;
+const MAX_DIM_PX = 4000;
+
 const PRESETS: Record<PresetId, Preset> = {
-  photo: {
-    id: 'photo',
-    label: 'MPSC Photo',
-    kb: 50,
-    minKB: 20,
-    // 3.5 cm × 4.5 cm at 200 DPI → 276 × 354 px
-    crop: { w: 276, h: 354 },
-    summary: '3.5 × 4.5 cm (276 × 354 px). Cropped to fit.',
+  'mpsc-photo': {
+    id: 'mpsc-photo', exam: 'MPSC', label: 'MPSC Photo',
+    maxKB: 50, minKB: 20, width: 275, height: 354,
   },
-  signature: {
-    id: 'signature',
-    label: 'MPSC Signature',
-    kb: 20,
-    minKB: 10,
-    fit: { w: 600, h: 240 },
-    summary: 'Scaled to fit within 600 × 240 px.',
+  'mpsc-signature': {
+    id: 'mpsc-signature', exam: 'MPSC', label: 'MPSC Signature',
+    maxKB: 20, minKB: 10, width: 275, height: 118,
+  },
+  'upsc-photo': {
+    id: 'upsc-photo', exam: 'UPSC', label: 'UPSC Photo',
+    maxKB: 200, minKB: 0, width: 350, height: 450,
+  },
+  'upsc-signature': {
+    id: 'upsc-signature', exam: 'UPSC', label: 'UPSC Signature',
+    maxKB: 100, minKB: 0, width: 500, height: 500,
   },
 };
 
-const CUSTOM_SUMMARY = `Keeps your proportions. Scaled down to ${CUSTOM_MAX_EDGE}px if larger.`;
-type ImageSource = HTMLImageElement | HTMLCanvasElement;
+const aspectOf = (p: Size): number => p.width / p.height;
 
-const PRESET_ASPECT: Record<PresetId, number> = {
-  photo: 3.5 / 4.5,
-  signature: 3 / 1,
-};
+/** Both fields valid → exact size. Otherwise null (= keep the crop's own proportions). */
+function parseSize(w: string, h: string): Size | null {
+  const width = Number(w);
+  const height = Number(h);
+  const ok = (n: number) => Number.isInteger(n) && n >= MIN_DIM_PX && n <= MAX_DIM_PX;
+  return ok(width) && ok(height) ? { width, height } : null;
+}
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Helpers
@@ -183,11 +189,41 @@ function makeInitialCrop(aspect: number | undefined, width: number, height: numb
  * on a temporary canvas. `crop` is measured in on-screen pixels, so it is
  * scaled up to the image's real pixels first.
  */
-function getCroppedImg(
+interface PicaInstance {
+  resize: (
+    from: HTMLImageElement | HTMLCanvasElement,
+    to: HTMLCanvasElement,
+    options?: { alpha?: boolean; unsharpAmount?: number; unsharpRadius?: number; unsharpThreshold?: number }
+  ) => Promise<HTMLCanvasElement>;
+  toBlob: (canvas: HTMLCanvasElement, mimeType: string, quality?: number) => Promise<Blob>;
+}
+
+
+async function createPica(): Promise<PicaInstance> {
+  // Loaded on demand so pica never touches the server render.
+  const mod = await import('pica');
+  const PicaCtor = ((mod as unknown as { default?: unknown }).default ?? mod) as {
+    new(options?: { features?: string[] }): PicaInstance;
+  };
+
+  // Web-worker mode ('ww') is skipped on purpose: it depends on bundler-specific
+  // worker packaging, a common source of Next.js build errors.
+  return new PicaCtor({ features: ['js', 'wasm'] });
+}
+
+/**
+ * 1. Cuts the selected region out of the full-resolution image.
+ * 2. If `size` is given, uses pica to force the canvas to EXACTLY
+ *    size.width × size.height pixels.
+ * The returned canvas is what goes into the compression engine.
+ */
+async function getCroppedImg(
   image: HTMLImageElement, // full-resolution decoded image (imgRef.current)
   displayed: HTMLImageElement, // the <img> rendered inside <ReactCrop>
-  crop: PixelCrop
-): HTMLCanvasElement {
+  crop: PixelCrop,
+  size?: Size
+): Promise<HTMLCanvasElement> {
+  // The crop is in on-screen pixels; scale it up to the image's real pixels.
   const scaleX = image.naturalWidth / displayed.clientWidth;
   const scaleY = image.naturalHeight / displayed.clientHeight;
 
@@ -196,13 +232,25 @@ function getCroppedImg(
   const sw = Math.max(1, Math.min(image.naturalWidth - sx, Math.round(crop.width * scaleX)));
   const sh = Math.max(1, Math.min(image.naturalHeight - sy, Math.round(crop.height * scaleY)));
 
-  const canvas = document.createElement('canvas');
-  canvas.width = sw;
-  canvas.height = sh;
-  const ctx = get2dContext(canvas);
-  ctx.imageSmoothingQuality = 'high';
+  // Temporary canvas holding just the cropped region. Flattened onto white
+  // first: pica ignores alpha, so transparent PNG pixels would turn black.
+  const cropped = document.createElement('canvas');
+  cropped.width = sw;
+  cropped.height = sh;
+  const ctx = get2dContext(cropped);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, sw, sh);
   ctx.drawImage(image, sx, sy, sw, sh, 0, 0, sw, sh);
-  return canvas;
+
+  if (!size) return cropped; // custom mode with no dimensions: keep the crop as is
+
+  // Force the exact pixel dimensions with pica (high-quality Lanczos resize).
+  const exact = document.createElement('canvas');
+  exact.width = size.width;
+  exact.height = size.height;
+  const pica = await createPica();
+  await pica.resize(cropped, exact, PICA_OPTIONS);
+  return exact;
 }
 
 /**
@@ -211,44 +259,16 @@ function getCroppedImg(
  *  - signature preset: scale down to fit inside the box (never upscale)
  *  - custom:           keep proportions, cap the longest edge
  */
-function planOutput(img: ImageSource, preset: Preset | null): Plan {
+function planOutput(img: ImageSource, exact: boolean): Plan {
   const { width: iw, height: ih } = getSourceSize(img);
-
-  if (preset?.crop) {
-    const { w, h } = preset.crop;
-    const targetRatio = w / h;
-    const srcRatio = iw / ih;
-    let sw = iw;
-    let sh = ih;
-    let sx = 0;
-    let sy = 0;
-
-    if (srcRatio > targetRatio) {
-      // Source is too wide: trim the sides equally.
-      sw = Math.round(ih * targetRatio);
-      sx = Math.round((iw - sw) / 2);
-    } else {
-      // Source is too tall: trim mostly from the bottom, since faces sit near the top.
-      sh = Math.round(iw / targetRatio);
-      sy = Math.round((ih - sh) * 0.25);
-    }
-    return { sx, sy, sw, sh, outW: w, outH: h };
-  }
-
-  const scale = preset?.fit
-    ? Math.min(1, preset.fit.w / iw, preset.fit.h / ih)
-    : Math.min(1, CUSTOM_MAX_EDGE / Math.max(iw, ih));
-
+  // Exact-size targets were already resized by getCroppedImg: keep them as they are.
+  const scale = exact ? 1 : Math.min(1, CUSTOM_MAX_EDGE / Math.max(iw, ih));
   return {
-    sx: 0,
-    sy: 0,
-    sw: iw,
-    sh: ih,
+    sx: 0, sy: 0, sw: iw, sh: ih,
     outW: Math.max(1, Math.round(iw * scale)),
     outH: Math.max(1, Math.round(ih * scale)),
   };
 }
-
 /**
  * Binary search on JPEG quality to find the HIGHEST quality whose file size
  * is still <= targetBytes.
@@ -302,30 +322,11 @@ async function findBestQuality(
  */
 async function processImage(
   img: ImageSource,
-  preset: Preset | null,
-  targetBytes: number
+  targetBytes: number,
+  exact: boolean
 ): Promise<ProcessedImage> {
-  // Loaded on demand so pica never touches the server render.
-  const mod = await import('pica');
-  // const PicaCtor = ((mod as unknown as { default?: unknown }).default ??
-  //   mod) as unknown as typeof Pica;
-  const PicaCtor = ((mod as unknown as { default?: unknown }).default ?? mod) as {
-    new(options?: { features?: string[] }): {
-      resize: (
-        from: HTMLImageElement | HTMLCanvasElement,
-        to: HTMLCanvasElement,
-        options?: { alpha?: boolean; unsharpAmount?: number; unsharpRadius?: number; unsharpThreshold?: number }
-      ) => Promise<HTMLCanvasElement>;
-      toBlob: (canvas: HTMLCanvasElement, mimeType: string, quality?: number) => Promise<Blob>;
-    };
-  };
-
-  // Web-worker mode ('ww') is skipped on purpose: it depends on bundler-specific
-  // worker packaging, a common source of Next.js build errors. Resizing a
-  // photo on the main thread only takes a moment.
-  const pica = new PicaCtor({ features: ['js', 'wasm'] });
-
-  const plan = planOutput(img, preset);
+  const pica = await createPica();
+  const plan = planOutput(img, exact);
 
   // JPEG has no transparency, so flatten onto white while applying the crop.
   const src = document.createElement('canvas');
@@ -363,6 +364,13 @@ async function processImage(
         height: h,
         reduced,
       };
+    }
+
+    if (exact) {
+      // Shrinking would break the exact pixel requirement, so fail clearly instead.
+      throw new Error(
+        `Couldn't reach ${Math.round(targetBytes / 1024)} KB at exactly ${w} × ${h} px. Try a higher KB limit or smaller dimensions.`
+      );
     }
 
     // JPEG size scales roughly with pixel count, so jump straight to a
@@ -409,15 +417,92 @@ function RequirementsGuide() {
   );
 }
 
+function WorkflowGuide() {
+  const steps = [
+    {
+      step: '01',
+      title: 'Upload Image',
+      desc: 'Drop your photo or signature (JPG, PNG, WebP).',
+    },
+    {
+      step: '02',
+      title: 'Select Exam & Crop',
+      desc: 'Choose your preset (MPSC/UPSC) and adjust the box.',
+    },
+    {
+      step: '03',
+      title: 'Compress & Download',
+      desc: 'Get exact KB and cm dimensions instantly.',
+    },
+  ];
+
+  return (
+    <section aria-labelledby="workflow-heading" className="rounded-2xl border border-slate-200 bg-card p-4">
+      <h2 id="workflow-heading" className="text-xs font-bold uppercase tracking-wider text-muted">
+        How it works
+      </h2>
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {steps.map((s) => (
+          <div key={s.step} className="flex items-start gap-3 rounded-xl bg-slate-50 p-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-xs font-extrabold text-brand">
+              {s.step}
+            </span>
+            <div>
+              <p className="text-sm font-bold text-ink">{s.title}</p>
+              <p className="mt-0.5 text-xs text-muted">{s.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /* ────────────────────────────────────────────────────────────────────────────
  * Page
  * ──────────────────────────────────────────────────────────────────────────── */
+function NumberField(props: {
+  id: string;
+  label: string;
+  value: string;
+  min: number;
+  max: number;
+  disabled: boolean;
+  onChange: (value: string) => void;
+  onEnter: () => void;
+}) {
+  return (
+    <div>
+      <label htmlFor={props.id} className="block text-xs font-semibold text-ink">
+        {props.label}
+      </label>
+      <input
+        id={props.id}
+        type="number"
+        inputMode="numeric"
+        min={props.min}
+        max={props.max}
+        step={1}
+        value={props.value}
+        disabled={props.disabled}
+        onChange={(e) => props.onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') props.onEnter();
+        }}
+        className="mt-1 w-full rounded-lg border border-slate-200 bg-card px-2.5 py-1.5 text-sm font-semibold text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-60"
+      />
+    </div>
+  );
+}
 
 export default function PhotoResizerPage() {
   const [source, setSource] = useState<SourceImage | null>(null);
   const [result, setResult] = useState<ResultState | null>(null);
-  const [presetId, setPresetId] = useState<ActivePresetId>('photo');
-  const [targetKB, setTargetKB] = useState<string>(String(PRESETS.photo.kb));
+  const [presetId, setPresetId] = useState<ActivePresetId>(DEFAULT_PRESET_ID);
+  const [targetKB, setTargetKB] = useState<string>(String(PRESETS[DEFAULT_PRESET_ID].maxKB));
+  const [aspectRatio, setAspectRatio] = useState<number | undefined>(aspectOf(PRESETS[DEFAULT_PRESET_ID]));
+  const [customW, setCustomW] = useState<string>('');
+  const [customH, setCustomH] = useState<string>('');
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
@@ -427,11 +512,18 @@ export default function PhotoResizerPage() {
 
   const [crop, setCrop] = useState<Crop>();
   const [completedCrop, setCompletedCrop] = useState<PixelCrop | null>(null);
-  const [aspectRatio, setAspectRatio] = useState<number | undefined>(PRESET_ASPECT.photo);
   const cropImgRef = useRef<HTMLImageElement>(null); // the <img> shown inside <ReactCrop>
 
   const preset: Preset | null = presetId === 'custom' ? null : PRESETS[presetId];
   const view: 'drop' | 'config' | 'done' = result ? 'done' : source ? 'config' : 'drop';
+
+  const presetSize = preset ? pixelsToCm(preset.width, preset.height) : null;
+  const customSize = parseSize(customW, customH);
+  const customSizeCm = customSize ? pixelsToCm(customSize.width, customSize.height) : null;
+
+  const targetSummary = preset
+    ? `Target: ${preset.width} × ${preset.height} px (~${presetSize?.widthCm} × ${presetSize?.heightCm} cm), under ${preset.maxKB} KB`
+    : `Target: ${customSize ? `${customSize.width} × ${customSize.height} px (~${customSizeCm?.widthCm} × ${customSizeCm?.heightCm} cm)` : "your crop's proportions"}, under ${targetKB || '…'} KB`;
 
   // Free blob URLs when they are replaced or the page unmounts.
   const sourceUrl = source?.url;
@@ -484,19 +576,26 @@ export default function PhotoResizerPage() {
     void handleFile(e.dataTransfer.files[0]);
   }
 
-  function choosePreset(id: PresetId): void {
+  function selectTarget(id: ActivePresetId): void {
     setPresetId(id);
-    setTargetKB(String(PRESETS[id].kb));
-    setAspectRatio(PRESET_ASPECT[id]);
-    resetCrop(PRESET_ASPECT[id]);
     setError('');
+
+    if (id === 'custom') {
+      const size = parseSize(customW, customH);
+      setAspectRatio(size ? aspectOf(size) : undefined);
+      if (size) resetCrop(aspectOf(size));
+      return;
+    }
+
+    const p = PRESETS[id];
+    setTargetKB(String(p.maxKB));
+    setAspectRatio(aspectOf(p));
+    resetCrop(aspectOf(p));
   }
 
   function onTargetChange(value: string): void {
     setTargetKB(value);
-    setPresetId('custom');
     setError('');
-    setAspectRatio(undefined);
   }
 
   function resetCrop(
@@ -520,12 +619,53 @@ export default function PhotoResizerPage() {
     }
   }
 
+  // Typing both width and height locks the crop box to that ratio, so the
+  // exact-pixel resize never stretches the image.
+  function onCustomDimChange(field: 'w' | 'h', value: string): void {
+    const nextW = field === 'w' ? value : customW;
+    const nextH = field === 'h' ? value : customH;
+    if (field === 'w') setCustomW(value);
+    else setCustomH(value);
+
+    const size = parseSize(nextW, nextH);
+    setAspectRatio(size ? aspectOf(size) : undefined);
+    if (size) resetCrop(aspectOf(size));
+    setError('');
+  }
+
+  /** Converts pixel dimensions to centimeter equivalents (based on standard 96 DPI screen resolution: 1 inch = 2.54 cm = 96 px). */
+  function pixelsToCm(width: number, height: number): { widthCm: string; heightCm: string } {
+    const DPI = 200;
+    const CM_PER_INCH = 2.54;
+    const widthCm = ((width / DPI) * CM_PER_INCH).toFixed(1);
+    const heightCm = ((height / DPI) * CM_PER_INCH).toFixed(1);
+    return { widthCm, heightCm };
+  }
+
   async function handleCompress(): Promise<void> {
     const img = imgRef.current;
+    const displayed = cropImgRef.current;
     if (isProcessing || !img || !source) return;
+    if (!displayed || displayed.clientWidth === 0) {
+      setError('The image is still loading. Try again in a moment.');
+      return;
+    }
     setError('');
 
-    const kb = Number(targetKB);
+    // 1. Resolve the target: a preset (exact px + KB) or the custom fields.
+    let size: Size | null = null;
+    let kb: number;
+    if (preset) {
+      size = { width: preset.width, height: preset.height };
+      kb = preset.maxKB;
+    } else {
+      kb = Number(targetKB);
+      size = parseSize(customW, customH);
+      if ((customW !== '' || customH !== '') && !size) {
+        setError(`Enter both width and height (${MIN_DIM_PX}–${MAX_DIM_PX} px), or leave both empty.`);
+        return;
+      }
+    }
     if (!Number.isFinite(kb) || kb < MIN_TARGET_KB || kb > MAX_TARGET_KB) {
       setError(`Enter a size between ${MIN_TARGET_KB} and ${MAX_TARGET_KB} KB.`);
       return;
@@ -533,19 +673,15 @@ export default function PhotoResizerPage() {
 
     setIsProcessing(true);
     try {
-      // Floor so the output is never even a single byte over the limit.
-      let input: ImageSource = img;
-      const displayed = cropImgRef.current;
-      if (
-        completedCrop &&
-        completedCrop.width >= 1 &&
-        completedCrop.height >= 1 &&
-        displayed &&
-        displayed.clientWidth > 0
-      ) {
-        input = getCroppedImg(img, displayed, completedCrop);
-      }
-      const out = await processImage(input, preset, Math.floor(kb * 1024));
+      // 2. Crop, then force the exact pixel size with pica.
+      const pixelCrop: PixelCrop =
+        completedCrop && completedCrop.width >= 1 && completedCrop.height >= 1
+          ? completedCrop
+          : { unit: 'px', x: 0, y: 0, width: displayed.clientWidth, height: displayed.clientHeight };
+      const input = await getCroppedImg(img, displayed, pixelCrop, size ?? undefined);
+
+      // 3. Existing binary-search compression (floored so it never goes over).
+      const out = await processImage(input, Math.floor(kb * 1024), size !== null);
       setResult({ ...out, url: URL.createObjectURL(out.blob), presetId, targetKB: kb });
     } catch (e) {
       setError(getErrorMessage(e, 'Something went wrong while processing the image.'));
@@ -559,11 +695,13 @@ export default function PhotoResizerPage() {
     setSource(null);
     setError('');
     setIsProcessing(false);
-    setPresetId('photo');
-    setTargetKB(String(PRESETS.photo.kb));
+    setPresetId(DEFAULT_PRESET_ID);
+    setTargetKB(String(PRESETS[DEFAULT_PRESET_ID].maxKB));
+    setAspectRatio(aspectOf(PRESETS[DEFAULT_PRESET_ID]));
+    setCustomW('');
+    setCustomH('');
     setCrop(undefined);
     setCompletedCrop(null);
-    setAspectRatio(PRESET_ASPECT.photo);
     imgRef.current = null;
     if (inputRef.current) inputRef.current.value = ''; // allow re-selecting the same file
   }
@@ -578,25 +716,28 @@ export default function PhotoResizerPage() {
   const downloadName = source
     ? `${source.file.name.replace(/\.[^.]+$/, '') || 'image'}-${result?.targetKB ?? ''}KB.jpg`
     : 'image.jpg';
+  const finalSizeCm = result ? pixelsToCm(result.width, result.height) : { widthCm: '0', heightCm: '0' };
 
   /* ── Render ───────────────────────────────────────────────────────────── */
 
   return (
     <main
-      className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8"
+      className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8"
       suppressHydrationWarning
     >
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
         {/* ── Main column ─────────────────────────────────────────────── */}
         <div className="min-w-0 flex-1 space-y-3">
-          <div className="text-center">
-            <h1 className="text-2xl font-extrabold tracking-tight text-ink">
-              Photo &amp; Signature Resizer
-            </h1>
-            <p className="mt-0.5 text-sm text-muted">
-              Compress to the exact file size your form asks for. Your image never
-              leaves your device.
-            </p>
+          {/* Ultra-compact header */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-slate-200 pb-2">
+            <div suppressHydrationWarning>
+              <h1 className="text-xl font-extrabold tracking-tight text-ink">
+                Photo &amp; Signature Resizer
+              </h1>
+              <p className="text-xs text-muted">
+                Exact KB &amp; pixel sizing for MPSC &amp; UPSC. 100% private &amp; client-side.
+              </p>
+            </div>
           </div>
 
           {/* Hidden file input, shared by every state */}
@@ -628,20 +769,26 @@ export default function PhotoResizerPage() {
                 }}
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={onDrop}
-                className={`flex h-56 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-4 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand md:h-64 ${isDragging
+                className={`flex h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-4 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand md:h-52 ${isDragging
                   ? 'border-brand bg-orange-50'
                   : 'border-slate-300 bg-card hover:border-brand'
                   }`}
               >
-                <Upload className="h-10 w-10 text-brand" strokeWidth={1.5} aria-hidden="true" />
-                <p className="mt-3 text-xl font-bold text-ink">
+                <Upload className="h-8 w-8 text-brand" strokeWidth={1.5} aria-hidden="true" />
+                <p className="mt-2 text-lg font-bold text-ink">
                   Drop your photo or signature here
                 </p>
-                <span className="mt-4 inline-block rounded-xl bg-brand px-8 py-2.5 text-base font-bold text-white">
+                <span className="mt-2 inline-block rounded-xl bg-brand px-6 py-2 text-sm font-bold text-white">
                   Select Image
                 </span>
-                <p className="mt-3 text-xs text-muted">JPG, PNG or WebP, up to 25 MB</p>
+                <p className="mt-2 text-xs text-muted">JPG, PNG or WebP, up to 25 MB</p>
               </div>
+
+              {error && (
+                <p role="alert" className="mt-2 text-center text-sm font-medium text-red-600">
+                  {error}
+                </p>
+              )}
 
               {error && (
                 <p role="alert" className="mt-2 text-center text-sm font-medium text-red-600">
@@ -703,55 +850,82 @@ export default function PhotoResizerPage() {
               <div className="flex flex-col rounded-2xl border border-slate-200 bg-card p-4">
                 <h2 className="text-base font-bold text-ink">Compression settings</h2>
 
-                <p className="mt-3 text-sm font-semibold text-ink">Quick presets</p>
-                <div className="mt-1.5 space-y-1.5">
-                  {Object.values(PRESETS).map((p) => {
-                    const active = presetId === p.id;
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        aria-pressed={active}
-                        disabled={isProcessing}
-                        onClick={() => choosePreset(p.id)}
-                        className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60 ${active
-                          ? 'border-brand bg-orange-50 text-ink'
-                          : 'border-slate-200 text-ink hover:border-brand'
-                          }`}
-                      >
-                        {p.label}: {p.kb}KB
-                        {active && <Check className="h-4 w-4 text-brand" aria-hidden="true" />}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <label htmlFor="max-kb" className="mt-3 text-sm font-semibold text-ink">
-                  Max file size (KB)
+                <label htmlFor="target-exam" className="mt-3 text-sm font-semibold text-ink">
+                  Select Target Exam
                 </label>
-                <div className="relative mt-1.5">
-                  <input
-                    id="max-kb"
-                    type="number"
-                    inputMode="numeric"
-                    min={MIN_TARGET_KB}
-                    max={MAX_TARGET_KB}
-                    step={1}
-                    value={targetKB}
+                <div className="relative mt-1.5 w-full overflow-hidden">
+                  <select
+                    id="target-exam"
+                    value={presetId}
                     disabled={isProcessing}
-                    onChange={(e) => onTargetChange(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') void handleCompress();
-                    }}
-                    className="w-full rounded-xl border border-slate-200 bg-card py-2 pl-3 pr-12 text-sm font-semibold text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-60"
+                    onChange={(e) => selectTarget(e.target.value as ActivePresetId)}
+                    className="w-full appearance-none truncate rounded-xl border border-slate-200 bg-card py-2 pl-3 pr-10 text-sm font-semibold text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-60"
+                  >
+                    {EXAMS.map((exam) => (
+                      <optgroup key={exam} label={exam}>
+                        {Object.values(PRESETS)
+                          .filter((p) => p.exam === exam)
+                          .map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.label} ({p.width}×{p.height}px, &lt;{p.maxKB}KB)
+                            </option>
+                          ))}
+                      </optgroup>
+                    ))}
+                    <option value="custom">Custom size…</option>
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                    aria-hidden="true"
                   />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">
-                    KB
+                </div>
+                <p className="mt-1.5 text-xs text-muted">{targetSummary}</p>
+                <div className="mt-2 flex items-center gap-1.5 rounded-lg bg-orange-50/60 px-3 py-2 text-xs text-ink">
+                  <Info className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                  <span>
+                    {preset ? (
+                      <>
+                        Meets official standard of approximately{' '}
+                        <strong>
+                          {presetSize?.widthCm} × {presetSize?.heightCm} cm
+                        </strong>{' '}
+                        at standard print resolution.
+                      </>
+                    ) : (
+                      <>
+                        Custom dimensions optimized for web portal upload limits.
+                      </>
+                    )}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs text-muted">
-                  {preset ? preset.summary : CUSTOM_SUMMARY}
-                </p>
+
+                {presetId === 'custom' && (
+                  <>
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      <NumberField
+                        id="custom-w" label="Width (px)" value={customW}
+                        min={MIN_DIM_PX} max={MAX_DIM_PX} disabled={isProcessing}
+                        onChange={(v) => onCustomDimChange('w', v)}
+                        onEnter={() => void handleCompress()}
+                      />
+                      <NumberField
+                        id="custom-h" label="Height (px)" value={customH}
+                        min={MIN_DIM_PX} max={MAX_DIM_PX} disabled={isProcessing}
+                        onChange={(v) => onCustomDimChange('h', v)}
+                        onEnter={() => void handleCompress()}
+                      />
+                      <NumberField
+                        id="custom-kb" label="Max KB" value={targetKB}
+                        min={MIN_TARGET_KB} max={MAX_TARGET_KB} disabled={isProcessing}
+                        onChange={onTargetChange}
+                        onEnter={() => void handleCompress()}
+                      />
+                    </div>
+                    <p className="mt-1.5 text-xs text-muted">
+                      Leave width and height empty to keep your crop&apos;s proportions.
+                    </p>
+                  </>
+                )}
 
                 {error && (
                   <p role="alert" className="mt-2 text-sm font-medium text-red-600">
@@ -792,7 +966,7 @@ export default function PhotoResizerPage() {
                   />
                 </div>
                 <p className="mt-3 text-xs text-muted">
-                  Final image: {result.width} × {result.height} px, JPEG
+                  Final image: {result.width} × {result.height} px (~{finalSizeCm.widthCm} × {finalSizeCm.heightCm} cm), JPEG
                 </p>
               </div>
 
@@ -872,6 +1046,7 @@ export default function PhotoResizerPage() {
           )}
 
           <RequirementsGuide />
+
 
           {/* Mobile / tablet ad */}
           <div className="lg:hidden">

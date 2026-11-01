@@ -41,7 +41,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               href="/"
               className="text-2xl font-extrabold tracking-tight text-ink"
             >
-              MPSC<span className="text-brand">.</span>ai
+              <span className="text-brand">MPSC</span>.ai
             </Link>
 
             <div className="group relative">

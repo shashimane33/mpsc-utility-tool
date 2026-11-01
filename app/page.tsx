@@ -51,11 +51,11 @@ export default function HomePage() {
   return (
     <main
       aria-label="MPSC Tools Homepage"
-      className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
+      className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8"
       suppressHydrationWarning
     >
-      <h1 className="mx-auto max-w-4xl text-center text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-6xl">
-        Every tool you need for MPSC prep.
+      <h1 className="mx-auto max-w-6xl text-center text-4xl font-extrabold tracking-tight text-ink sm:text-3xl lg:text-5xl">
+        Every tool you need for <span className="text-brand">MPSC</span> prep.
       </h1>
 
       <ul className="mt-14 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
