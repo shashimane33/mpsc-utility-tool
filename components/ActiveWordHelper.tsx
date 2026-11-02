@@ -16,7 +16,7 @@ export default function ActiveWordHelper({ activeWord, language }: ActiveWordHel
       <span className="text-muted-foreground font-medium">Target:</span>
       <span className="text-xl font-bold text-foreground">{activeWord}</span>
       
-      <span className="text-muted-foreground font-medium ml-4">Type:</span>
+      <span className="text-muted-foreground font-medium ml-4">Hint:</span>
       <div className="flex flex-wrap gap-1.5">
         {keystrokes.map((key, index) => (
           <kbd 
