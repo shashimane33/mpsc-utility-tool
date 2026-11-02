@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import "./globals.css";
+import Footer from "@/components/Footer";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
@@ -73,6 +74,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </header>
 
         <div>{children}</div>
+        <Footer></Footer>
       </body>
     </html>
   );

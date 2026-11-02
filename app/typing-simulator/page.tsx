@@ -419,6 +419,48 @@ export default function TypingSimulatorPage() {
                 </div>
             </div>
             <div className="mt-12 opacity-50"><AdSpace type="bottom" /></div>
+            {/* Place this directly below your Typing Simulator tool container */}
+            <section className="mt-16 max-w-4xl mx-auto prose prose-slate dark:prose-invert">
+                <h2 className="text-2xl font-bold border-b pb-2">MPSC Typing Skill Test: Rules & Calculation Methodology</h2>
+                <p>
+                    The MPSC Tax Assistant and Clerk-Typist examinations require candidates to pass a rigorous typing skill test.
+                    Unlike standard online typing games, the official exam focuses heavily on accuracy and follows strict evaluation criteria.
+                </p>
+                {/* line gap */}
+                <div className="h-4"></div>
+
+                <h3 className="text-lg font-semibold">Speed and Keyboard Layout Requirements</h3>
+                <ul>
+                    <li><strong>English Typing:</strong> Minimum speed of 40 Words Per Minute (WPM).</li>
+                    <li><strong>Marathi Typing:</strong> Minimum speed of 30 Words Per Minute (WPM).</li>
+                    <li><strong>Keyboard Layout:</strong> The Marathi typing test mandates the use of the <strong>Remington Unicode</strong> keyboard layout. Standard phonetic typing is not allowed.</li>
+                </ul>
+                {/* line gap */}
+                <div className="h-4"></div>
+                <h3 className="text-lg font-semibold">The 7% Error Threshold (Disqualification Rule)</h3>
+                <p>
+                    The most critical aspect of the MPSC typing test is the error limit. Candidates are permitted a maximum error margin
+                    of <strong>7%</strong>. If your total mistakes exceed 7% of the total words typed, you are immediately disqualified,
+                    regardless of how high your Gross WPM is. Accuracy must always be prioritized over raw speed.
+                </p>
+                {/* line gap */}
+                <div className="h-4"></div>
+                <h3 className="text-lg font-semibold">How MPSC Calculates WPM</h3>
+                <p>Official government typing assessments calculate speed based on character strokes rather than visual words:</p>
+                <ul>
+                    <li><strong>1 Word = 5 Keystrokes:</strong> Every 5 characters (including spaces) is counted as one standard word.</li>
+                    <li><strong>Gross WPM:</strong> (Total Keystrokes / 5) / Total Time in Minutes.</li>
+                    <li><strong>Net WPM (Actual Speed):</strong> Gross WPM - (Total Errors / Total Time in Minutes).</li>
+                </ul>
+                {/* line gap */}
+                <div className="h-4"></div>
+                <h3 className="text-lg font-semibold">Common Mistakes During the Exam</h3>
+                <p>
+                    Aspirants often fail because they lose track of the passage line, resulting in skipped lines (which counts as massive errors).
+                    Additionally, hitting the backspace key excessively reduces your gross keystrokes. It is highly recommended to practice
+                    in a distraction-free, exam-like UI rather than highly gamified typing platforms.
+                </p>
+            </section>
         </div>
     );
 }

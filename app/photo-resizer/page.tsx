@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type Pica from 'pica';
-import { Upload, Download, ChevronDown, RotateCcw, RefreshCw, Check, Info, X } from 'lucide-react';
+import { Upload, Download, ChevronDown, RotateCcw, RefreshCw, Check, Info, X, Bold } from 'lucide-react';
 import type { DragEvent, SyntheticEvent } from 'react';
 import ReactCrop, {
   centerCrop,
@@ -1046,6 +1046,42 @@ export default function PhotoResizerPage() {
           )}
 
           <RequirementsGuide />
+          {/* Place this directly below your Resizer tool container */}
+          <section className="mt-16 max-w-4xl mx-auto prose prose-slate dark:prose-invert">
+            <h2 className="text-2xl font-bold border-b pb-2">Official MPSC Photo & Signature Specifications</h2>
+            <p>
+              Uploading the correct photograph and signature is a critical step in the MPSC application process.
+              Incorrect dimensions or file sizes are one of the leading causes of form rejection. Our auto-resizer
+              strictly adheres to the guidelines mandated by the Maharashtra Public Service Commission online portal.
+            </p>
+             {/* line gap */}
+            <div className="h-4"></div>
+
+            <h3 className="text-lg font-semibold">1. Passport Photograph Guidelines</h3>
+            <ul>
+              <li><strong>File Format:</strong> Must be in <code>.jpg</code> or <code>.jpeg</code> format.</li>
+              <li><strong>File Size:</strong> Strictly between <strong>20 KB and 50 KB</strong>.</li>
+              <li><strong>Dimensions:</strong> Width of 3.5 cm and Height of 4.5 cm (Aspect Ratio of ~3:4).</li>
+              <li><strong>Visual Quality:</strong> The photo must be a recent color passport-size photograph with a light background (preferably white). The applicant&apos;s face should cover 70-80% of the image area without any hats or dark sunglasses.</li>
+            </ul>
+            {/* line gap */}
+            <div className="h-4"></div>
+            <h3 className="text-lg font-semibold">2. Signature Guidelines</h3>
+            <ul>
+              <li><strong>File Format:</strong> Must be in <code>.jpg</code> or <code>.jpeg</code> format.</li>
+              <li><strong>File Size:</strong> Strictly between <strong>10 KB and 20 KB</strong>.</li>
+              <li><strong>Dimensions:</strong> Width of 3.5 cm and Height of 1.5 cm.</li>
+              <li><strong>Execution:</strong> The signature must be done by the applicant on white paper with a black or dark blue ink pen. Block letters are not permitted.</li>
+            </ul>
+            {/* line gap */}
+            <div className="h-4"></div>
+            <h3 className="text-lg font-semibold">Common Rejection Reasons</h3>
+            <p>
+              Applications are frequently rejected if the uploaded photograph is blurred, too dark, or taken via a mobile
+              selfie camera with a skewed angle. Ensure you crop out any messy backgrounds and maintain high DPI (Dots Per Inch)
+              clarity before compressing the image size.
+            </p>
+          </section>
 
 
           {/* Mobile / tablet ad */}
