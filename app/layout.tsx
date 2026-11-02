@@ -81,14 +81,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
             {/* Auth & Mobile Menu */}
             <div className="flex items-center gap-4">
-              <div className="hidden sm:flex items-center gap-3 border-r border-slate-200 pr-4 mr-1">
+              {/* <div className="hidden sm:flex items-center gap-3 border-r border-slate-200 pr-4 mr-1">
                 <Link href="/" className="text-sm font-bold text-ink hover:text-brand px-3 py-2">
                   Login
                 </Link>
                 <Link href="/" className="rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-orange-600">
                   Sign up
                 </Link>
-              </div>
+              </div> */}
               <button className="lg:hidden text-ink p-1">
                 <Grid3x3 className="h-7 w-7" />
               </button>
