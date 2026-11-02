@@ -85,7 +85,7 @@ const MARATHI_MAP: Record<string, string> = {
     '`': 'त्र', '~': 'ऋ', '-': 'रु', '_': 'ः', '=': 'ृ', '+': '्',
     '[': 'ख', '{': 'क्ष', ']': ',', '}': 'द्व',
     ';': 'य', ':': 'य्', "'": 'श', '"': 'ष्',
-    ',': 'ए', '<': 'ढ', '.': 'ण्', '>': 'झ', '/': 'ध', '?': 'घ'
+    ',': 'ए', '<': 'ढ', '.': 'ण', '>': 'झ', '/': 'ध', '?': 'घ'
 };
 
 /* -------------------------------------------------------------------------- */
@@ -209,59 +209,59 @@ export default function TypingSimulatorPage() {
 
     /* --------------------------- Interceptor ------------------------- */
 
-const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (phase !== 'active') return;
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (phase !== 'active') return;
 
-    const hasModifier = e.ctrlKey || e.metaKey || e.altKey;
-    const isPrintable = e.key.length === 1 && !hasModifier;
+        const hasModifier = e.ctrlKey || e.metaKey || e.altKey;
+        const isPrintable = e.key.length === 1 && !hasModifier;
 
-    if (language === 'mr' && isPrintable) {
-        e.preventDefault();
-        const mapped = MARATHI_MAP[e.key];
+        if (language === 'mr' && isPrintable) {
+            e.preventDefault();
+            const mapped = MARATHI_MAP[e.key];
 
-        if (mapped || e.key === 'f') {
-            setKeystrokes((k) => k + 1);
-            setInput((prev) => {
-                // RULE 1: Resolve dangling Velanti (tagged with \uE000)
-                if (prev.endsWith('\uE000')) {
-                    if (mapped && ['ा', 'े', 'ै', 'ो', 'ौ', 'ं', 'ः', '्'].includes(mapped)) {
-                        // If they type a matra instead of a consonant next, just resolve it normally
-                        return prev.slice(0, -1) + 'ि' + mapped;
+            if (mapped || e.key === 'f') {
+                setKeystrokes((k) => k + 1);
+                setInput((prev) => {
+                    // RULE 1: Resolve dangling Velanti (tagged with \uE000)
+                    if (prev.endsWith('\uE000')) {
+                        if (mapped && ['ा', 'े', 'ै', 'ो', 'ौ', 'ं', 'ः', '्'].includes(mapped)) {
+                            // If they type a matra instead of a consonant next, just resolve it normally
+                            return prev.slice(0, -1) + 'ि' + mapped;
+                        }
+                        // It's a consonant! Swap them cleanly.
+                        return prev.slice(0, -1) + mapped + 'ि';
                     }
-                    // It's a consonant! Swap them cleanly.
-                    return prev.slice(0, -1) + mapped + 'ि';
-                }
 
-                // If user types 'f' (Velanti), insert our hidden tracker instead of a permanent 'ि'
-                if (e.key === 'f') return prev + '\uE000';
+                    // If user types 'f' (Velanti), insert our hidden tracker instead of a permanent 'ि'
+                    if (e.key === 'f') return prev + '\uE000';
 
-                if (!mapped) return prev;
+                    if (!mapped) return prev;
 
-                // RULE 2: Composite Matras (ो, ौ)
-                if (prev.endsWith('ा') && mapped === 'े') return prev.slice(0, -1) + 'ो';
-                if (prev.endsWith('ा') && mapped === 'ै') return prev.slice(0, -1) + 'ौ';
-                
-                // RULE 3: Composite 'Aa' Vowel (आ)
-                if (prev.endsWith('अ') && mapped === 'ा') return prev.slice(0, -1) + 'आ';
+                    // RULE 2: Composite Matras (ो, ौ)
+                    if (prev.endsWith('ा') && mapped === 'े') return prev.slice(0, -1) + 'ो';
+                    if (prev.endsWith('ा') && mapped === 'ै') return prev.slice(0, -1) + 'ौ';
 
-                // RULE 4: Completing Half-Characters
-                if (prev.endsWith('्') && mapped === 'ा') return prev.slice(0, -1);
+                    // RULE 3: Composite 'Aa' Vowel (आ)
+                    if (prev.endsWith('अ') && mapped === 'ा') return prev.slice(0, -1) + 'आ';
 
-                return prev + mapped;
-            });
-        } else if (e.key === ' ') {
-            setKeystrokes((k) => k + 1);
-            // If they hit space while a velanti is dangling, convert it safely
-            setInput((prev) => prev.replace(/\uE000$/, 'ि') + ' ');
+                    // RULE 4: Completing Half-Characters
+                    if (prev.endsWith('्') && mapped === 'ा') return prev.slice(0, -1);
+
+                    return prev + mapped;
+                });
+            } else if (e.key === ' ') {
+                setKeystrokes((k) => k + 1);
+                // If they hit space while a velanti is dangling, convert it safely
+                setInput((prev) => prev.replace(/\uE000$/, 'ि') + ' ');
+            }
+            return;
         }
-        return;
-    }
 
-    if (isPrintable || e.key === 'Backspace') {
-        if (isPrintable) setKeystrokes((k) => k + 1);
-        // Native Backspace deletes the hidden marker smoothly
-    }
-};
+        if (isPrintable || e.key === 'Backspace') {
+            if (isPrintable) setKeystrokes((k) => k + 1);
+            // Native Backspace deletes the hidden marker smoothly
+        }
+    };
 
     const blockClipboard = (e: React.ClipboardEvent | React.DragEvent) => e.preventDefault();
 
@@ -275,7 +275,7 @@ const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     /* ---------------------------------- UI Renderers ------------------------- */
 
     const renderWord = (targetWord: string, typedWord: string | undefined, isActive: boolean, wordIdx: number) => {
-        // 1. INACTIVE WORDS (Already typed or not yet reached)
+        // 1. INACTIVE WORDS (Past or Future)
         if (!isActive) {
             let cls = 'text-muted/40';
             if (typedWord !== undefined) {
@@ -288,10 +288,11 @@ const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
             );
         }
 
-        // 2. ACTIVE WORD (Currently being typed)
+        // 2. ACTIVE WORD
+        // Convert the hidden Velanti marker back to 'ि' just for visual rendering
         const typed = (typedWord || '').replace(/\uE000/g, 'ि');
 
-        // Calculate how many raw characters match exactly so far
+        // Calculate exact string match length
         let matchLen = 0;
         for (let i = 0; i < typed.length; i++) {
             if (typed[i] === targetWord[i]) matchLen++;
@@ -304,16 +305,19 @@ const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
 
         return (
             <div key={wordIdx} className="inline-block mr-3 mb-3 text-2xl tracking-wide">
-                {/* Correctly typed portion */}
+                {/* Correctly typed portion stays joined */}
                 <span className="text-ink">{correctPart}</span>
 
-                {/* Incorrectly typed portion (shows red) */}
+                {/* Incorrectly typed portion */}
                 {wrongPart.length > 0 && (
                     <span className="text-red-500 bg-red-500/10 rounded-sm">{wrongPart}</span>
                 )}
 
-                {/* Inline Blinking Caret that seamlessly tracks the raw string */}
-                <span className="inline-block w-[2px] h-[1.1em] bg-brand animate-pulse align-middle -mx-[1px]" style={{ marginBottom: '2px' }} />
+                {/* Blinking Caret */}
+                <span
+                    className="inline-block w-[2px] h-[1.1em] bg-brand animate-pulse align-middle -mx-[1px]"
+                    style={{ marginBottom: '2px' }}
+                />
 
                 {/* Untyped portion */}
                 <span className="text-muted/40">{remainingPart}</span>
@@ -346,6 +350,8 @@ const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
                             End Test
                         </button>
                     </div>
+                    {/* Dynamic Cheat Code appears exactly above the typing box */}
+                    <ActiveWordHelper activeWord={activeWord} language={language} />
 
                     <div className="font-mono relative select-none leading-relaxed">
                         {visibleWords.map((targetWord, i) => {
@@ -371,8 +377,6 @@ const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
                         spellCheck={false}
                     />
                 </div>
-                {/* Dynamic Cheat Code appears exactly above the typing box */}
-                <ActiveWordHelper activeWord={activeWord} language={language} />
             </div>
         );
     }
