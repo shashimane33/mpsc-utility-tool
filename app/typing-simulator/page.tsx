@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import ActiveWordHelper from '@/components/ActiveWordHelper';
 import {
     Keyboard,
     Timer,
@@ -67,11 +68,24 @@ const DURATIONS: { label: string; value: DurationKey }[] = [
     { label: '10 Minutes', value: 600 },
 ];
 
-// Expanded sample Remington map to test correct typing. 
 const MARATHI_MAP: Record<string, string> = {
-    e: 'म', u: 'ह', k: 'ा', j: 'र', '"': 'ष्', '+': '्', v: 'ट', z: '्र',
-    y: 'ल', s: 'े', d: 'क', m: 'स', o: 'व',
-    // Add full dictionary later
+    // Lowercase (Base Characters)
+    'a': 'ं', 'b': 'इ', 'c': 'ब', 'd': 'क', 'e': 'म', 'f': 'ि', 'g': 'ह',
+    'h': 'ी', 'i': 'प', 'j': 'र', 'k': 'ा', 'l': 'स', 'm': 'उ', 'n': 'द',
+    'o': 'व', 'p': 'च', 'q': 'ु', 'r': 'त', 's': 'े', 't': 'ज', 'u': 'न',
+    'v': 'अ', 'w': 'ू', 'x': 'ग', 'y': 'ल', 'z': '्र',
+
+    // Uppercase (Shift - Half Characters & Hard Consonants)
+    'A': 'ँ', 'B': 'ठ', 'C': 'छ', 'D': 'क्', 'E': 'म्', 'F': 'थ्', 'G': 'ळ',
+    'H': 'भ्', 'I': 'प्', 'J': 'श्र', 'K': 'ज्ञ', 'L': 'स्', 'M': 'ड', 'N': 'छ',
+    'O': 'व्', 'P': 'च्', 'Q': 'फ', 'R': 'त्', 'S': 'ै', 'T': 'ज्', 'U': 'न्',
+    'V': 'ट', 'W': 'ॅ', 'X': 'ग्', 'Y': 'ल्', 'Z': 'र्',
+
+    // Symbols & Special Keys
+    '`': 'त्र', '~': 'ऋ', '-': 'रु', '_': 'ः', '=': 'ृ', '+': '्',
+    '[': 'ख', '{': 'क्ष', ']': ',', '}': 'द्व',
+    ';': 'य', ':': 'य्', "'": 'श', '"': 'ष्',
+    ',': 'ए', '<': 'ढ', '.': 'ण', '>': 'झ', '/': 'ध', '?': 'घ'
 };
 
 /* -------------------------------------------------------------------------- */
@@ -129,13 +143,11 @@ export default function TypingSimulatorPage() {
     const lang = LANGUAGES[language];
     const [activeWords, setActiveWords] = useState<string[]>([]);
 
-    // Initialize Intl.Segmenter to safely split Marathi characters without breaking ligatures
-    const segmenter = useMemo(() => new Intl.Segmenter(language, { granularity: 'grapheme' }), [language]);
-
     const typedWords = input.split(' ');
     const currentWordIdx = typedWords.length - 1;
     const chunkStart = Math.floor(currentWordIdx / CHUNK) * CHUNK;
     const visibleWords = activeWords.slice(chunkStart, chunkStart + CHUNK);
+    const activeWord = activeWords[currentWordIdx];
 
     /* ---------------------------- Test Lifecycle ---------------------------- */
 
@@ -207,18 +219,47 @@ export default function TypingSimulatorPage() {
             e.preventDefault();
             const mapped = MARATHI_MAP[e.key];
 
-            if (mapped) {
+            if (mapped || e.key === 'f') {
                 setKeystrokes((k) => k + 1);
-                setInput((prev) => prev + mapped);
+                setInput((prev) => {
+                    // RULE 1: Resolve dangling Velanti (tagged with \uE000)
+                    if (prev.endsWith('\uE000')) {
+                        if (mapped && ['ा', 'े', 'ै', 'ो', 'ौ', 'ं', 'ः', '्'].includes(mapped)) {
+                            // If they type a matra instead of a consonant next, just resolve it normally
+                            return prev.slice(0, -1) + 'ि' + mapped;
+                        }
+                        // It's a consonant! Swap them cleanly.
+                        return prev.slice(0, -1) + mapped + 'ि';
+                    }
+
+                    // If user types 'f' (Velanti), insert our hidden tracker instead of a permanent 'ि'
+                    if (e.key === 'f') return prev + '\uE000';
+
+                    if (!mapped) return prev;
+
+                    // RULE 2: Composite Matras (ो, ौ)
+                    if (prev.endsWith('ा') && mapped === 'े') return prev.slice(0, -1) + 'ो';
+                    if (prev.endsWith('ा') && mapped === 'ै') return prev.slice(0, -1) + 'ौ';
+
+                    // RULE 3: Composite 'Aa' Vowel (आ)
+                    if (prev.endsWith('अ') && mapped === 'ा') return prev.slice(0, -1) + 'आ';
+
+                    // RULE 4: Completing Half-Characters
+                    if (prev.endsWith('्') && mapped === 'ा') return prev.slice(0, -1);
+
+                    return prev + mapped;
+                });
             } else if (e.key === ' ') {
                 setKeystrokes((k) => k + 1);
-                setInput((prev) => prev + ' ');
+                // If they hit space while a velanti is dangling, convert it safely
+                setInput((prev) => prev.replace(/\uE000$/, 'ि') + ' ');
             }
             return;
         }
 
         if (isPrintable || e.key === 'Backspace') {
             if (isPrintable) setKeystrokes((k) => k + 1);
+            // Native Backspace deletes the hidden marker smoothly
         }
     };
 
@@ -234,40 +275,52 @@ export default function TypingSimulatorPage() {
     /* ---------------------------------- UI Renderers ------------------------- */
 
     const renderWord = (targetWord: string, typedWord: string | undefined, isActive: boolean, wordIdx: number) => {
-        // We split using graphemes so complex Marathi characters (like ष्ट्र) stay together
-        const tChars = Array.from(segmenter.segment(targetWord)).map(s => s.segment);
-        const uChars = typedWord ? Array.from(segmenter.segment(typedWord)).map(s => s.segment) : [];
-
-        const chars = Math.max(tChars.length, uChars.length);
-        const charElements = [];
-
-        for (let i = 0; i < chars; i++) {
-            const tChar = tChars[i];
-            const uChar = uChars[i];
-
-            let cls = 'text-muted/40'; // Untyped
-            if (uChar !== undefined) {
-                if (!tChar) cls = 'text-red-700 opacity-80'; // Extra typed character
-                else if (uChar === tChar) cls = 'text-ink'; // Correct
-                else cls = 'text-red-500 bg-red-500/10'; // Incorrect
+        // 1. INACTIVE WORDS (Past or Future)
+        if (!isActive) {
+            let cls = 'text-muted/40';
+            if (typedWord !== undefined) {
+                cls = typedWord === targetWord ? 'text-ink' : 'text-red-500 bg-red-500/10 rounded-sm';
             }
-
-            const isCaret = isActive && i === uChars.length;
-
-            charElements.push(
-                <span key={i} className={`relative ${cls}`}>
-                    {isCaret && <span className="absolute -left-[1px] top-0.5 bottom-0.5 w-[2px] bg-brand animate-pulse" />}
-                    {tChar || uChar}
-                </span>
+            return (
+                <div key={wordIdx} className={`inline-block mr-3 mb-3 text-2xl tracking-wide ${cls}`}>
+                    {targetWord}
+                </div>
             );
         }
 
-        const isEndCaret = isActive && uChars.length === tChars.length;
+        // 2. ACTIVE WORD
+        // Convert the hidden Velanti marker back to 'ि' just for visual rendering
+        const typed = (typedWord || '').replace(/\uE000/g, 'ि');
+
+        // Calculate exact string match length
+        let matchLen = 0;
+        for (let i = 0; i < typed.length; i++) {
+            if (typed[i] === targetWord[i]) matchLen++;
+            else break;
+        }
+
+        const correctPart = targetWord.slice(0, matchLen);
+        const wrongPart = typed.slice(matchLen);
+        const remainingPart = targetWord.slice(typed.length);
 
         return (
-            <div key={wordIdx} className={`inline-block mr-3 mb-3 text-2xl tracking-wide ${isActive ? '' : ''}`}>
-                {charElements}
-                {isEndCaret && <span className="absolute w-[2px] h-6 bg-brand animate-pulse mt-1" />}
+            <div key={wordIdx} className="inline-block mr-3 mb-3 text-2xl tracking-wide">
+                {/* Correctly typed portion stays joined */}
+                <span className="text-ink">{correctPart}</span>
+
+                {/* Incorrectly typed portion */}
+                {wrongPart.length > 0 && (
+                    <span className="text-red-500 bg-red-500/10 rounded-sm">{wrongPart}</span>
+                )}
+
+                {/* Blinking Caret */}
+                <span
+                    className="inline-block w-[2px] h-[1.1em] bg-brand animate-pulse align-middle -mx-[1px]"
+                    style={{ marginBottom: '2px' }}
+                />
+
+                {/* Untyped portion */}
+                <span className="text-muted/40">{remainingPart}</span>
             </div>
         );
     };
@@ -297,6 +350,8 @@ export default function TypingSimulatorPage() {
                             End Test
                         </button>
                     </div>
+                    {/* Dynamic Cheat Code appears exactly above the typing box */}
+                    <ActiveWordHelper activeWord={activeWord} language={language} />
 
                     <div className="font-mono relative select-none leading-relaxed">
                         {visibleWords.map((targetWord, i) => {
@@ -419,6 +474,85 @@ export default function TypingSimulatorPage() {
                 </div>
             </div>
             <div className="mt-12 opacity-50"><AdSpace type="bottom" /></div>
+
+            {/* Place this directly below your Typing Simulator tool container */}
+            <section className="mt-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="text-center mb-12">
+                    <h2 className="text-3xl font-extrabold text-foreground mb-4">
+                        MPSC Typing Skill Test: Rules & Calculation
+                    </h2>
+                    <p className="text-muted-foreground max-w-2xl mx-auto">
+                        The MPSC Tax Assistant and Clerk-Typist examinations require passing a rigorous typing test.
+                        Unlike standard online games, the official exam heavily penalizes inaccuracies.
+                    </p>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-8 mb-8">
+                    {/* Speed & Layout Card */}
+                    <div className="bg-card border border-border rounded-2xl p-8 shadow-sm">
+                        <h3 className="text-xl font-bold text-foreground mb-6">Speed & Layout Requirements</h3>
+                        <ul className="space-y-4 text-muted-foreground text-sm">
+                            <li className="flex items-center justify-between border-b border-border pb-2">
+                                <span>English Typing Minimum</span>
+                                <strong className="text-foreground">40 WPM</strong>
+                            </li>
+                            <li className="flex items-center justify-between border-b border-border pb-2">
+                                <span>Marathi Typing Minimum</span>
+                                <strong className="text-foreground">30 WPM</strong>
+                            </li>
+                            <li className="pt-2">
+                                <strong className="text-foreground block mb-1">Mandatory Keyboard Layout:</strong>
+                                The Marathi typing test strictly mandates the use of the <span className="font-semibold text-primary">Remington Unicode</span> layout. Standard phonetic typing is strictly prohibited.
+                            </li>
+                        </ul>
+                    </div>
+
+                    {/* The 7% Disqualification Card */}
+                    <div className="bg-destructive/5 border border-destructive/20 rounded-2xl p-8 shadow-sm">
+                        <h3 className="text-xl font-bold text-destructive flex items-center mb-4">
+                            <svg className="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            The 7% Disqualification Rule
+                        </h3>
+                        <p className="text-sm text-foreground/80 leading-relaxed mb-4">
+                            The most critical aspect of the MPSC typing test is the strict error limit. Candidates are permitted a maximum error margin of <strong>7%</strong>.
+                        </p>
+                        <p className="text-sm font-medium text-destructive-foreground">
+                            If your total mistakes exceed 7% of the total words typed, you are immediately disqualified, regardless of how high your Gross WPM is. Accuracy beats raw speed.
+                        </p>
+                    </div>
+                </div>
+
+                {/* WPM Calculation Methodology */}
+                <div className="bg-secondary/30 border border-border rounded-2xl p-8 mb-8">
+                    <h3 className="text-xl font-bold text-foreground mb-6">How MPSC Calculates WPM</h3>
+                    <div className="grid sm:grid-cols-3 gap-6">
+                        <div className="bg-background p-4 rounded-lg border border-border">
+                            <div className="text-sm text-muted-foreground mb-1">Standard Word Definition</div>
+                            <div className="font-mono text-primary font-bold">1 Word = 5 Keystrokes</div>
+                            <div className="text-xs text-muted-foreground mt-2">Includes spaces and punctuation.</div>
+                        </div>
+                        <div className="bg-background p-4 rounded-lg border border-border">
+                            <div className="text-sm text-muted-foreground mb-1">Gross WPM</div>
+                            <div className="font-mono text-primary font-bold">(Keys ÷ 5) ÷ Minutes</div>
+                            <div className="text-xs text-muted-foreground mt-2">Your total raw speed.</div>
+                        </div>
+                        <div className="bg-background p-4 rounded-lg border border-border">
+                            <div className="text-sm text-muted-foreground mb-1">Net WPM (Final Score)</div>
+                            <div className="font-mono text-primary font-bold">Gross WPM - Errors</div>
+                            <div className="text-xs text-muted-foreground mt-2">Deductions applied per minute.</div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Common Mistakes */}
+                <div className="bg-card border border-border rounded-2xl p-8 shadow-sm">
+                    <h3 className="text-lg font-bold text-foreground mb-3">Common Exam Pitfalls</h3>
+                    <p className="text-sm text-muted-foreground">
+                        Aspirants frequently fail by losing their place in the physical passage, resulting in skipped lines—which counts as a massive, unrecoverable block of errors. Additionally, relying heavily on the backspace key drastically reduces your gross keystrokes. Practice in a rigid, distraction-free UI to build muscle memory for continuous forward typing.
+                    </p>
+                </div>
+            </section>
+
         </div>
     );
 }
