@@ -1046,43 +1046,62 @@ export default function PhotoResizerPage() {
           )}
 
           <RequirementsGuide />
+
           {/* Place this directly below your Resizer tool container */}
-          <section className="mt-16 max-w-4xl mx-auto prose prose-slate dark:prose-invert">
-            <h2 className="text-2xl font-bold border-b pb-2">Official MPSC Photo & Signature Specifications</h2>
-            <p>
-              Uploading the correct photograph and signature is a critical step in the MPSC application process.
-              Incorrect dimensions or file sizes are one of the leading causes of form rejection. Our auto-resizer
-              strictly adheres to the guidelines mandated by the Maharashtra Public Service Commission online portal.
-            </p>
-             {/* line gap */}
-            <div className="h-4"></div>
+          <section className="mt-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-extrabold text-foreground mb-4">
+                Official MPSC Photo & Signature Specifications
+              </h2>
+              <p className="text-muted-foreground max-w-2xl mx-auto">
+                Uploading the correct photograph and signature is a critical step in the MPSC application process.
+                Incorrect dimensions or file sizes are the leading causes of form rejection. Our auto-resizer
+                strictly adheres to the guidelines mandated by the official portal.
+              </p>
+            </div>
 
-            <h3 className="text-lg font-semibold">1. Passport Photograph Guidelines</h3>
-            <ul>
-              <li><strong>File Format:</strong> Must be in <code>.jpg</code> or <code>.jpeg</code> format.</li>
-              <li><strong>File Size:</strong> Strictly between <strong>20 KB and 50 KB</strong>.</li>
-              <li><strong>Dimensions:</strong> Width of 3.5 cm and Height of 4.5 cm (Aspect Ratio of ~3:4).</li>
-              <li><strong>Visual Quality:</strong> The photo must be a recent color passport-size photograph with a light background (preferably white). The applicant&apos;s face should cover 70-80% of the image area without any hats or dark sunglasses.</li>
-            </ul>
-            {/* line gap */}
-            <div className="h-4"></div>
-            <h3 className="text-lg font-semibold">2. Signature Guidelines</h3>
-            <ul>
-              <li><strong>File Format:</strong> Must be in <code>.jpg</code> or <code>.jpeg</code> format.</li>
-              <li><strong>File Size:</strong> Strictly between <strong>10 KB and 20 KB</strong>.</li>
-              <li><strong>Dimensions:</strong> Width of 3.5 cm and Height of 1.5 cm.</li>
-              <li><strong>Execution:</strong> The signature must be done by the applicant on white paper with a black or dark blue ink pen. Block letters are not permitted.</li>
-            </ul>
-            {/* line gap */}
-            <div className="h-4"></div>
-            <h3 className="text-lg font-semibold">Common Rejection Reasons</h3>
-            <p>
-              Applications are frequently rejected if the uploaded photograph is blurred, too dark, or taken via a mobile
-              selfie camera with a skewed angle. Ensure you crop out any messy backgrounds and maintain high DPI (Dots Per Inch)
-              clarity before compressing the image size.
-            </p>
+            <div className="grid md:grid-cols-2 gap-8 mb-10">
+              {/* Photo Guidelines Card */}
+              <div className="bg-card border border-border rounded-2xl p-8 shadow-sm">
+                <div className="flex items-center mb-6">
+                  <div className="w-10 h-10 bg-primary/10 text-primary rounded-lg flex items-center justify-center mr-4">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                  </div>
+                  <h3 className="text-xl font-bold text-foreground">1. Passport Photograph</h3>
+                </div>
+                <ul className="space-y-4 text-muted-foreground text-sm">
+                  <li className="flex items-start"><strong className="text-foreground w-28 shrink-0">File Format:</strong> <span>Strictly .jpg or .jpeg format.</span></li>
+                  <li className="flex items-start"><strong className="text-foreground w-28 shrink-0">File Size:</strong> <span className="font-semibold text-primary">20 KB to 50 KB.</span></li>
+                  <li className="flex items-start"><strong className="text-foreground w-28 shrink-0">Dimensions:</strong> <span>Width 3.5 cm × Height 4.5 cm (Aspect Ratio ~3:4).</span></li>
+                  <li className="flex items-start"><strong className="text-foreground w-28 shrink-0">Visual Quality:</strong> <span>Recent color photo with a light background (preferably white). Face must cover 70-80% of the area without hats or dark glasses.</span></li>
+                </ul>
+              </div>
+
+              {/* Signature Guidelines Card */}
+              <div className="bg-card border border-border rounded-2xl p-8 shadow-sm">
+                <div className="flex items-center mb-6">
+                  <div className="w-10 h-10 bg-primary/10 text-primary rounded-lg flex items-center justify-center mr-4">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                  </div>
+                  <h3 className="text-xl font-bold text-foreground">2. Signature Guidelines</h3>
+                </div>
+                <ul className="space-y-4 text-muted-foreground text-sm">
+                  <li className="flex items-start"><strong className="text-foreground w-28 shrink-0">File Format:</strong> <span>Strictly .jpg or .jpeg format.</span></li>
+                  <li className="flex items-start"><strong className="text-foreground w-28 shrink-0">File Size:</strong> <span className="font-semibold text-primary">10 KB to 20 KB.</span></li>
+                  <li className="flex items-start"><strong className="text-foreground w-28 shrink-0">Dimensions:</strong> <span>Width 3.5 cm × Height 1.5 cm.</span></li>
+                  <li className="flex items-start"><strong className="text-foreground w-28 shrink-0">Execution:</strong> <span>Must be signed on white paper with a black or dark blue ink pen. Block letters are not permitted.</span></li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Rejection Warning Banner */}
+            <div className="bg-destructive/10 border-l-4 border-destructive p-6 rounded-r-2xl">
+              <h3 className="text-lg font-bold text-destructive-foreground mb-2">Common Rejection Reasons</h3>
+              <p className="text-sm text-destructive-foreground/90">
+                Applications are frequently rejected if the uploaded photograph is blurred, too dark, or taken via a mobile selfie camera with a skewed angle. Ensure you crop out messy backgrounds and maintain high DPI (Dots Per Inch) clarity before compressing the image size.
+              </p>
+            </div>
           </section>
-
 
           {/* Mobile / tablet ad */}
           <div className="lg:hidden">
