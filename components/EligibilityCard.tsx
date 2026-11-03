@@ -10,6 +10,7 @@ import {
   FileCheck2,
   ArrowRight,
   Keyboard,
+  Crop,
 } from 'lucide-react';
 
 export default function EligibilityCard({ exam }: { exam: ExamEvaluation }) {
@@ -20,18 +21,20 @@ export default function EligibilityCard({ exam }: { exam: ExamEvaluation }) {
     <div
       className={`flex flex-col justify-between rounded-2xl border bg-card transition-all ${
         isEligible || isConditional
-          ? 'border-slate-200 shadow-sm'
-          : 'border-slate-200/70 opacity-75'
+          ? 'border-slate-200 shadow-xs hover:border-slate-300'
+          : 'border-slate-200/70 bg-card/60 opacity-75'
       }`}
     >
       <div className="p-5">
         {/* Top Header & Status Pill */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-muted">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-muted">
               {exam.group}
             </span>
-            <h3 className="text-lg font-extrabold text-ink mt-0.5">{exam.title}</h3>
+            <h3 className="text-base sm:text-lg font-extrabold text-ink mt-0.5">
+              {exam.title}
+            </h3>
           </div>
 
           {isEligible && (
@@ -57,7 +60,7 @@ export default function EligibilityCard({ exam }: { exam: ExamEvaluation }) {
         </div>
 
         {/* Age Ceiling & Countdown Metric */}
-        <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl bg-surface px-4 py-2.5 border border-slate-200/80">
+        <div className="mt-3.5 flex flex-wrap items-center gap-4 rounded-xl bg-surface px-3.5 py-2.5 border border-slate-200/80">
           <div className="flex items-center gap-2 text-xs font-bold text-ink">
             <Clock className="h-4 w-4 text-brand shrink-0" />
             {isEligible || isConditional ? (
@@ -66,7 +69,7 @@ export default function EligibilityCard({ exam }: { exam: ExamEvaluation }) {
               </span>
             ) : (
               <span className="text-muted">
-                Allowed Age Window: {exam.minAge} to {exam.maxAge} Years
+                Official Age Window: {exam.minAge} to {exam.maxAge} Years
               </span>
             )}
           </div>
@@ -86,7 +89,7 @@ export default function EligibilityCard({ exam }: { exam: ExamEvaluation }) {
 
         {/* Missing / Required Document Banner */}
         {exam.documents.length > 0 && (
-          <div className="mt-3.5 rounded-xl bg-blue-50/80 border border-blue-100 px-3.5 py-2.5 text-xs text-blue-900 space-y-1">
+          <div className="mt-3.5 rounded-xl bg-blue-50/80 border border-blue-100 px-3.5 py-2.5 text-xs text-blue-950 space-y-1">
             {exam.documents.map((doc, idx) => (
               <div key={idx} className="flex items-start gap-2 font-medium">
                 <FileCheck2 className="h-3.5 w-3.5 text-blue-600 shrink-0 mt-0.5" />
@@ -97,23 +100,35 @@ export default function EligibilityCard({ exam }: { exam: ExamEvaluation }) {
         )}
       </div>
 
-      {/* Action Footer */}
-      <div className="flex items-center justify-between border-t border-slate-200 bg-surface/60 px-5 py-3 rounded-b-2xl">
-        <Link
-          href="/cut-off-history"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-ink hover:text-brand transition-colors"
-        >
-          View Cut-offs
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
+      {/* Contextual Bridge Footer */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 bg-surface/60 px-5 py-2.5 rounded-b-2xl">
+        <div className="flex items-center gap-4">
+          <Link
+            href="/cut-off-history"
+            className="inline-flex items-center gap-1 text-xs font-bold text-ink/80 hover:text-brand transition-colors"
+          >
+            Cut-off Trends
+            <ArrowRight className="h-3 w-3" />
+          </Link>
+
+          {(isEligible || isConditional) && (
+            <Link
+              href="/photo-resizer"
+              className="inline-flex items-center gap-1 text-xs font-bold text-ink/80 hover:text-brand transition-colors"
+            >
+              <Crop className="h-3 w-3 text-brand" />
+              Prep Photo (20-50KB)
+            </Link>
+          )}
+        </div>
 
         {exam.showTypingLink && (
           <Link
             href="/typing-simulator"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand/10 px-3 py-1.5 text-xs font-bold text-brand hover:bg-brand hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1 text-xs font-bold text-white shadow-2xs hover:bg-brand/90 transition-colors"
           >
             <Keyboard className="h-3.5 w-3.5" />
-            Practice Typing
+            Launch Marathi Typing Test
           </Link>
         )}
       </div>

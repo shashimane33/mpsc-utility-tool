@@ -12,7 +12,7 @@ import EligibilityForm from '@/components/EligibilityForm';
 import EligibilityCard from '@/components/EligibilityCard';
 import EligibilitySeoGuide from '@/components/EligibilitySeoGuide';
 import { AdSpace } from '@/components/AdSpace';
-import { CalendarCheck, CalendarClock, Sparkles, UserCheck } from 'lucide-react';
+import { CalendarCheck, CalendarClock, Sparkles, UserCheck, Zap } from 'lucide-react';
 
 const INITIAL_PROFILE: CandidateProfile = {
   dobDay: '',
@@ -27,6 +27,24 @@ const INITIAL_PROFILE: CandidateProfile = {
   isGovtOrOrphan: false,
   qualification: 'any_graduate',
 };
+
+const SAMPLE_PRESETS: { label: string; desc: string; data: Partial<CandidateProfile> }[] = [
+  {
+    label: '24yr OBC Graduate',
+    desc: 'Eligible across Rajyaseva, PSI, Group B & C',
+    data: { dobDay: '15', dobMonth: '6', dobYear: '2001', category: 'obc', qualification: 'any_graduate', isDomicile: true },
+  },
+  {
+    label: '33yr Open Aspirant',
+    desc: 'Tests PSI 31yr cap vs Rajyaseva 38yr cap',
+    data: { dobDay: '10', dobMonth: '3', dobYear: '1993', category: 'open', qualification: 'any_graduate', isDomicile: true },
+  },
+  {
+    label: '23yr B.Tech Engineer',
+    desc: 'Unlocks Maharashtra Engineering Services (MES)',
+    data: { dobDay: '8', dobMonth: '4', dobYear: '2003', category: 'ews', qualification: 'engineering', isDomicile: true },
+  },
+];
 
 export default function EligibilityCalculatorPage() {
   const [profile, setProfile] = useState<CandidateProfile>(INITIAL_PROFILE);
@@ -80,12 +98,9 @@ export default function EligibilityCalculatorPage() {
         </p>
       </div>
 
-      {/* Bounded Split-Screen Workspace:
-          - Mobile (<lg): Normal vertical stacking, no nested scrollbars.
-          - Desktop (lg+): 680px bounded height where Left & Right columns scroll independently. */}
+      {/* Bounded Split-Screen Workspace */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:h-[680px]">
-        
-        {/* Left Column: Independently Scrollable Form + Ad Below Profile Card */}
+        {/* Left Column: Form + Native Promo Slot */}
         <div className="lg:col-span-4 lg:h-full lg:overflow-y-auto lg:pr-2 space-y-4 scrollbar-thin">
           <EligibilityForm
             profile={profile}
@@ -93,22 +108,15 @@ export default function EligibilityCalculatorPage() {
             onReset={resetProfile}
           />
 
-          {/* Compact Ad Slot directly below Profile Card (Desktop) */}
-          <div className="hidden lg:block rounded-2xl border border-slate-200/80 bg-card p-3">
-            <span className="block text-[10px] font-bold uppercase tracking-widest text-muted/60 text-center mb-1.5">
-              Sponsored
-            </span>
-            <div className="overflow-hidden rounded-xl flex justify-center">
-              <AdSpace type="bottom" />
-            </div>
+          <div className="hidden lg:block">
+            <AdSpace type="bottom" />
           </div>
         </div>
 
-        {/* Right Column: Independently Scrollable Output Matrix */}
+        {/* Right Column: Dynamic Matrix */}
         <div className="lg:col-span-8 lg:h-full lg:overflow-y-auto lg:pl-1 space-y-4 scrollbar-thin">
-          
-          {/* Sticky Cutoff Reference Bar inside Right Scroll Pane */}
-          <div className=" lg:sticky lg:top-0 z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-slate-200 bg-card/95 backdrop-blur-sm p-4 shadow-sm">
+          {/* Sticky Cutoff Reference Bar */}
+          <div className="lg:sticky lg:top-0 z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-slate-200 bg-card/95 backdrop-blur-sm p-4 shadow-xs">
             <div className="flex items-start sm:items-center gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
                 <CalendarClock className="h-5 w-5" />
@@ -151,21 +159,44 @@ export default function EligibilityCalculatorPage() {
           </div>
 
           {!exactAge ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-card px-6 py-20 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand/10 text-brand mb-4">
-                <Sparkles className="h-7 w-7" />
+            /* Upgraded Interactive Empty State with 1-Click Sample Profiles */
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-card px-6 py-12 text-center shadow-2xs">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-brand mb-3">
+                <Sparkles className="h-6 w-6" />
               </div>
               <h2 className="text-lg font-extrabold text-ink">
-                Enter your Date of Birth to start
+                Select your Date of Birth to generate your matrix
               </h2>
-              <p className="mt-1.5 max-w-md text-sm text-muted leading-relaxed">
-                Select your birth date, category, and degree on the left to generate your personalized MPSC eligibility matrix as of <strong>{formattedCutoff}</strong>.
+              <p className="mt-1 max-w-md text-xs sm:text-sm text-muted leading-relaxed">
+                Enter your details on the left to evaluate 7 MPSC streams as of <strong>{formattedCutoff}</strong>, or test the engine immediately with a sample profile below:
               </p>
+
+              {/* 1-Click Sample Presets */}
+              <div className="mt-6 w-full max-w-xl grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left">
+                {SAMPLE_PRESETS.map((sample) => (
+                  <button
+                    key={sample.label}
+                    type="button"
+                    onClick={() => updateProfile(sample.data)}
+                    className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-surface/70 p-3 transition-all hover:border-brand hover:bg-card hover:shadow-xs"
+                  >
+                    <div className="flex items-center justify-between gap-1 w-full">
+                      <span className="text-xs font-extrabold text-ink group-hover:text-brand">
+                        {sample.label}
+                      </span>
+                      <Zap className="h-3.5 w-3.5 text-brand shrink-0" />
+                    </div>
+                    <span className="mt-1 text-[11px] text-muted leading-snug">
+                      {sample.desc}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
             <div className="space-y-4 pb-2">
               {/* Summary Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-card p-4 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-card p-4 shadow-xs">
                 <div className="flex items-center gap-3.5">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand font-extrabold text-base">
                     {exactAge.years}y
@@ -199,17 +230,12 @@ export default function EligibilityCalculatorPage() {
         </div>
       </div>
 
-      {/* Mobile-Only Ad Slot (Shows cleanly after results before SEO section on phones) */}
-      <div className="mt-8 lg:hidden rounded-2xl border border-slate-200/80 bg-card p-3">
-        <span className="block text-[10px] font-bold uppercase tracking-widest text-muted/60 text-center mb-1.5">
-          Sponsored
-        </span>
-        <div className="overflow-hidden rounded-xl flex justify-center">
-          <AdSpace type="bottom" />
-        </div>
+      {/* Mobile-Only Promo Fallback */}
+      <div className="mt-8 lg:hidden">
+        <AdSpace type="bottom" />
       </div>
 
-      {/* Clean SEO Guide Section Below the Fold */}
+      {/* SEO Guide Section */}
       <EligibilitySeoGuide />
     </main>
   );
