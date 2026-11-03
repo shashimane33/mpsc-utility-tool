@@ -88,9 +88,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             {/* Left: Brand Identity + Primary Utilities */}
             <div className="flex items-center gap-8">
               <Link href="/" className="flex items-center gap-2.5 group">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white font-black text-sm tracking-tighter shadow-xs">
-                  M
-                </div>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 256 256"
+                  className="h-8 w-8 drop-shadow-sm"
+                >
+                  <rect width="256" height="256" rx="56" fill="#FF6B00" />
+                  <path
+                    d="M 58 190 L 58 66 L 88 66 L 128 134 L 168 66 L 198 66 L 198 190 L 168 190 L 168 116 L 136 170 L 120 170 L 88 116 L 88 190 Z"
+                    fill="#FFFFFF"
+                  />
+                </svg>
                 <div className="flex items-baseline">
                   <span className="text-xl font-black tracking-tight text-ink">
                     MPSC
