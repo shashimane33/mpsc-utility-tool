@@ -67,7 +67,7 @@ const allTools = [
   {
     name: "Standard Booklist Directory",
     desc: "Verified Prelims & Mains sources",
-    href: "/booklist",
+    href: "/mpsc-booklist",
     icon: Library,
     live: false,
   },

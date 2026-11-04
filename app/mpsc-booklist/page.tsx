@@ -1,0 +1,144 @@
+import React from 'react';
+import type { Metadata } from 'next';
+import { BookMarked, ShieldCheck } from 'lucide-react';
+import BooklistExplorerClient from '@/components/BooklistExplorerClient';
+import rawBooks from '@/data/mpscBooklist.json';
+
+export const metadata: Metadata = {
+  title: 'MPSC Toppers Booklist in Marathi (2026) | राज्यसेवा व कम्बाईन पुस्तकांची यादी',
+  description:
+    'अधिकारी झालेले विद्यार्थी नेमकी कोणती पुस्तके वाचतात? MPSC राज्यसेवा (DC, DySP) आणि कम्बाईन गट-ब/क (PSI, STI, ASO) साठी १००% टॉपर्सनी वापरलेली प्रमाणित मराठी संदर्भ पुस्तकांची यादी.',
+  alternates: {
+    canonical: 'https://mpsc.ai/mpsc-booklist',
+  },
+  openGraph: {
+    title: 'MPSC Toppers Booklist in Marathi | अधिकारी वाचतात तीच प्रमाणित पुस्तके',
+    description:
+      'एम. लक्ष्मीकांत, रंजन कोळंबे, किरण देसले, ए. बी. सवदी, सचिन भस्के आणि मो. रा. वाळिंबे यांच्या नवीन सुधारित आवृत्त्यांची संपूर्ण यादी.',
+    url: 'https://mpsc.ai/mpsc-booklist',
+    siteName: 'MPSC.ai',
+    type: 'website',
+  },
+};
+
+export default function MpscBooklistPage() {
+  const itemListSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'MPSC Toppers Standard Marathi Booklist (Rajyaseva & Combined Group B/C)',
+    description:
+      'Curated list of standard Marathi medium reference books recommended by MPSC State Services and Combined exam toppers.',
+    numberOfItems: rawBooks.length,
+    itemListElement: rawBooks.map((book, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'Book',
+        name: `${book.titleMarathi} (${book.titleEnglish})`,
+        author: {
+          '@type': 'Person',
+          name: book.author,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: book.publisher,
+        },
+        inLanguage: 'mr',
+        bookEdition: book.latestEdition,
+      },
+    })),
+  };
+
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'MPSC राज्यसेवा आणि कम्बाईन परीक्षेसाठी कोणती मराठी पुस्तके सर्वात महत्त्वाची आहेत?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'राज्यशास्त्रासाठी एम. लक्ष्मीकांत (के सागर अनुवाद) किंवा डॉ. रंजन कोळंबे, अर्थशास्त्रासाठी डॉ. किरण देसले (भाग १), महाराष्ट्राच्या भूगोलासाठी ए. बी. सवदी, इतिहासासाठी डॉ. अनिल कठारे व समाधान महाजन, आणि सामान्य विज्ञानासाठी डॉ. सचिन भस्के यांची पुस्तके सर्व MPSC टॉपर्स वापरतात.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'MPSC साठी स्टेट बोर्डाची पुस्तके वाचणे गरजेचे आहे का?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'होय. संदर्भ पुस्तके वाचण्यापूर्वी इयत्ता ६ वी ते १२ वी ची जुनी व नवीन महाराष्ट्र स्टेट बोर्डाची (विशेषतः इतिहास, भूगोल आणि सामान्य विज्ञान) पुस्तके वाचल्यास पाया भक्कम होतो.',
+        },
+      },
+    ],
+  };
+
+  return (
+    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+
+      {/* Page Header */}
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <BookMarked className="h-6 w-6 text-brand shrink-0" strokeWidth={2.2} />
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">
+              MPSC Toppers Booklist (अधिकारी झालेले विद्यार्थी वाचतात तीच पुस्तके)
+            </h1>
+          </div>
+          <p className="mt-1 text-xs sm:text-sm text-muted max-w-3xl leading-relaxed">
+            राज्यसेवा (DC, DySP, तहसीलदार) आणि कम्बाईन गट-ब व क (PSI, STI, ASO, लिपिक) परीक्षेसाठी १००% टॉपर्सनी शिफारस केलेली प्रमाणित मराठी संदर्भ पुस्तके आणि त्यांच्या लेटेस्ट आवृत्त्या.
+          </p>
+        </div>
+
+        <div className="hidden md:flex items-center gap-2 rounded-xl border border-slate-200 bg-card px-3.5 py-2 shadow-2xs shrink-0">
+          <ShieldCheck className="h-4 w-4 text-emerald-600" />
+          <div className="text-left">
+            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-muted">
+              Medium &amp; Edition
+            </span>
+            <span className="text-xs font-bold text-ink">
+              100% मराठी माध्यम • Latest Editions
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Interactive Booklist Client Engine */}
+      <BooklistExplorerClient />
+
+      {/* SEO & Study Strategy Footer Section (Marathi + English Keywords) */}
+      <section className="mt-10 rounded-2xl border border-slate-200 bg-card p-6 shadow-2xs space-y-4">
+        <h2 className="text-sm font-extrabold uppercase tracking-wider text-ink">
+          MPSC पुस्तकांची निवड आणि वाचण्याची ३-स्टेप टॉपर स्ट्रॅटेजी (Study Strategy)
+        </h2>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 text-xs text-muted leading-relaxed">
+          <div className="rounded-xl bg-surface p-4 border border-slate-200/70">
+            <strong className="block text-ink font-bold mb-1">
+              १. आधी स्टेट बोर्ड + PYQ विश्लेषण (पायाभरणी)
+            </strong>
+            कोणतेही मोठे संदर्भ पुस्तक घेण्यापूर्वी मागील वर्षीच्या प्रश्नपत्रिकांचे विश्लेषण (Lokseva 21000+) आणि ८ वी ते ११ वी ची महाराष्ट्र स्टेट बोर्ड पुस्तके वाचा. यामुळे आयोगाला नेमके काय अपेक्षित आहे हे कळते.
+          </div>
+          <div className="rounded-xl bg-surface p-4 border border-slate-200/70">
+            <strong className="block text-ink font-bold mb-1">
+              २. एका विषयासाठी एकच प्रमाणित पुस्तक (One Subject, One Book)
+            </strong>
+            राज्यशास्त्रासाठी लक्ष्मीकांत किंवा कोळंबे, अर्थशास्त्रासाठी किरण देसले, भूगोलासाठी सवदी आणि विज्ञानासाठी सचिन भस्के—प्रत्येक विषयाचे एकच मुख्य पुस्तक ठरवा आणि त्याची किमान ५ वेळा उजळणी (Revision) करा.
+          </div>
+          <div className="rounded-xl bg-surface p-4 border border-slate-200/70">
+            <strong className="block text-ink font-bold mb-1">
+              ३. जुन्या आवृत्त्या (Old Editions) टाळा
+            </strong>
+            अर्थशास्त्र, राज्यघटना आणि भूगोल या विषयांमध्ये दरवर्षी नवीन आकडेवारी व घटनादुरुस्त्या जोडल्या जातात. त्यामुळे खरेदी करताना नेहमी नवीन सुधारित आवृत्तीच (Latest Edition) तपासून घ्या.
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

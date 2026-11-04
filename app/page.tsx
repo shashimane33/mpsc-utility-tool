@@ -63,7 +63,7 @@ const secondaryTools = [
     title: "Verified Booklist Directory",
     specs: "Subject-Wise Standard Sources",
     description: "Curated Marathi and English reference books mapped directly to the revised MPSC syllabus.",
-    href: "/booklist",
+    href: "/mpsc-booklist",
     icon: Library,
   },
 ];
