@@ -42,29 +42,40 @@ const primaryTools = [
     cta: "Check Eligibility",
     icon: CalendarCheck,
   },
-];
-
-const secondaryTools = [
   {
     title: "Historical MPSC Cut-Off Explorer",
-    specs: "Prelims & Mains Category Archive",
-    description: "Compare category-wise and post-wise cut-off trends across Rajyaseva, PSI, STI, and ASO.",
+    badge: "Prelims & Mains",
+    specs: ["Rajyaseva", "PSI", "STI", "ASO"],
+    description:
+      "Compare category-wise and post-wise cut-off trends across Rajyaseva, PSI, STI, and ASO.",
     href: "/mpsc-cut-offs",
+    cta: "Check Cut-Offs",
     icon: TrendingUp,
   },
   {
     title: "Printable OMR Sheet Generator",
-    specs: "100 & 200 Question A4 PDFs",
-    description: "Download MPSC-accurate negative marking OMR bubble sheets for offline timed mock tests.",
+    badge: "Offline Mock Tests",
+    specs: ["50-100 Questions", "A4 PDF"],
+    description:
+      "Download MPSC-accurate OMR bubble sheets for offline timed mock tests.",
     href: "/omr-generator",
+    cta: "Generate OMR Sheets",
     icon: ClipboardCheck,
   },
   {
-    title: "Verified Booklist Directory",
-    specs: "Subject-Wise Standard Sources",
-    description: "Curated Marathi and English reference books mapped directly to the revised MPSC syllabus.",
+    title: "MPSC Booklist suite",
+    badge: "curated reference books",
+    specs: ["Marathi & English", "Topper Recommendations"],
+    description:
+      "Curated booklist for MPSC aspirants with verified references, toppers' recommendations, and direct purchase links.",
     href: "/mpsc-booklist",
+    cta: "View Booklist",
     icon: Library,
+  },
+];
+
+const secondaryTools = [
+  {
   },
 ];
 
@@ -169,7 +180,7 @@ export default function HomePage() {
       </div>
 
       {/* Secondary / Reference Suite */}
-      <div>
+      {/* <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xs font-extrabold uppercase tracking-wider text-muted">
             Preparation &amp; Reference Tools
@@ -201,7 +212,7 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
-      </div>
+      </div> */}
     </main>
   );
 }
