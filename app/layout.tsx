@@ -51,9 +51,9 @@ const allTools = [
     live: true,
   },
   {
-    name: "Historical Cut-Off Explorer",
+    name: "Historical MPSC Cut-Off Explorer",
     desc: "Prelims & Mains category trends",
-    href: "/cut-off-history",
+    href: "/mpsc-cut-offs",
     icon: TrendingUp,
     live: false,
   },

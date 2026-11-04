@@ -46,10 +46,10 @@ const primaryTools = [
 
 const secondaryTools = [
   {
-    title: "Historical Cut-Off Explorer",
+    title: "Historical MPSC Cut-Off Explorer",
     specs: "Prelims & Mains Category Archive",
     description: "Compare category-wise and post-wise cut-off trends across Rajyaseva, PSI, STI, and ASO.",
-    href: "/cut-off-history",
+    href: "/mpsc-cut-offs",
     icon: TrendingUp,
   },
   {
