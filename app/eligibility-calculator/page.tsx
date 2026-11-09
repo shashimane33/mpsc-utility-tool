@@ -1,3 +1,4 @@
+// app/eligibility-calculator/page.tsx
 'use client';
 
 import React, { useMemo, useState } from 'react';
