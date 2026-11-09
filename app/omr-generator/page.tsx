@@ -14,14 +14,16 @@ import {
   Sparkles,
   Printer,
   Crop,
-  ArrowUpRight
+  BarChart3,
+  BookMarked,
+  ArrowUpRight,
 } from 'lucide-react';
 import { downloadOmrPdf, OmrPresetCount } from '@/utils/omrPdfGenerator';
 
-const PRESET_META: { count: OmrPresetCount; tag: string }[] = [
-  { count: 50, tag: 'Sectional Mock' },
-  { count: 80, tag: 'CSAT Paper II' },
-  { count: 100, tag: 'GS / Combine' },
+const PRESET_META: { count: OmrPresetCount; tag: string; desc: string }[] = [
+  { count: 50, tag: 'Sectional Mock', desc: 'Subject Test' },
+  { count: 80, tag: 'CSAT Paper II', desc: 'Rajyaseva' },
+  { count: 100, tag: 'GS / Combine', desc: 'Full Length' },
 ];
 
 export default function OmrGeneratorPage() {
@@ -41,42 +43,51 @@ export default function OmrGeneratorPage() {
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <FileText className="h-6 w-6 text-brand shrink-0" strokeWidth={2} />
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">
-              MPSC Printable OMR Sheet Generator
-            </h1>
+    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-8">
+      {/* Standardized Enterprise Page Header */}
+      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-card text-brand shadow-2xs mt-0.5">
+            <FileText className="h-5 w-5" strokeWidth={2.2} />
           </div>
-          <p className="mt-1 text-xs sm:text-sm text-muted max-w-3xl leading-relaxed">
-            Generate print-ready, 300-DPI A4 OMR answer sheets with official 5×5 question block geometry and 7-digit roll number grids.
-          </p>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">
+              MPSC Printable OMR Answer Sheet Generator (सराव OMR शीट)
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm font-medium text-muted max-w-3xl leading-relaxed">
+              Generate clean A4 practice OMR sheets with official 5-question block geometry, 7-digit roll number grids, and evaluation footers—ready for any local print shop.
+            </p>
+          </div>
         </div>
 
-        <div className="hidden md:flex items-center gap-2 rounded-xl border border-slate-200 bg-card px-3.5 py-2 shadow-2xs shrink-0">
-          <Printer className="h-4 w-4 text-brand" />
+        <div className="hidden md:flex items-center gap-2.5 rounded-xl border border-slate-200 bg-card px-4 py-2.5 shadow-2xs shrink-0">
+          <Printer className="h-4 w-4 text-emerald-600 shrink-0" />
           <div className="text-left">
             <span className="block text-[10px] font-extrabold uppercase tracking-wider text-muted">
               Print Standard
             </span>
-            <span className="text-xs font-bold text-ink">True A4 • 300 DPI Vector PDF</span>
+            <span className="text-xs font-extrabold text-ink">
+              Standard A4 • Crisp Vector PDF
+            </span>
           </div>
         </div>
-      </div>
+      </header>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        
-        {/* Left Column: Compact Controls */}
-        <div className="lg:col-span-4 space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-card p-5 shadow-xs">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        {/* Left Column: Standardized p-5 sm:p-6 Controls */}
+        <div className="lg:col-span-4 space-y-6">
+          <section
+            aria-label="OMR Sheet Configuration"
+            className="rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs"
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3.5 mb-5">
               <div className="flex items-center gap-2">
-                <LayoutTemplate className="h-4 w-4 text-brand" />
-                <h2 className="text-sm font-bold text-ink">Configuration</h2>
+                <LayoutTemplate className="h-4 w-4 text-ink" />
+                <h2 className="text-sm font-extrabold uppercase tracking-wider text-ink">
+                  Sheet Setup (पॅटर्न निवडा)
+                </h2>
               </div>
-              <span className="rounded-md bg-brand/10 px-2 py-0.5 text-[10px] font-extrabold uppercase text-brand">
+              <span className="rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-extrabold uppercase text-ink">
                 Instant PDF
               </span>
             </div>
@@ -84,10 +95,10 @@ export default function OmrGeneratorPage() {
             <div className="space-y-5">
               {/* 1. Presets */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-muted mb-2">
-                  1. Select Question Count
+                <label className="block text-xs font-extrabold uppercase tracking-wider text-muted mb-2.5">
+                  1. प्रश्न संख्या निवडा (Question Count)
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-2.5">
                   {PRESET_META.map((item) => {
                     const active = qCount === item.count;
                     return (
@@ -95,17 +106,17 @@ export default function OmrGeneratorPage() {
                         key={item.count}
                         type="button"
                         onClick={() => setQCount(item.count)}
-                        className={`flex flex-col items-center justify-center rounded-xl border p-2.5 transition-all ${
+                        className={`flex flex-col items-center justify-center rounded-xl border p-3 transition-all cursor-pointer ${
                           active
                             ? 'border-brand bg-brand/5 text-brand shadow-2xs ring-1 ring-brand'
                             : 'border-slate-200 bg-surface text-ink hover:border-slate-300'
                         }`}
                       >
                         <span className="text-xl font-black leading-none">{item.count}</span>
-                        <span className="mt-1 text-[9px] font-bold uppercase tracking-wider opacity-80">
+                        <span className="mt-1 text-[10px] font-extrabold uppercase tracking-wider">
                           Questions
                         </span>
-                        <span className="mt-1 rounded bg-white/80 px-1.5 py-0.5 text-[8.5px] font-semibold text-muted border border-slate-200/60 text-center leading-tight">
+                        <span className="mt-1.5 rounded bg-card px-1.5 py-0.5 text-[9px] font-bold text-muted border border-slate-200 text-center leading-tight">
                           {item.tag}
                         </span>
                       </button>
@@ -115,51 +126,57 @@ export default function OmrGeneratorPage() {
               </div>
 
               {/* 2. Optional Pre-Fill Data */}
-              <div className="rounded-xl border border-slate-200 bg-surface/50 p-3.5 space-y-3">
+              <div className="rounded-xl border border-slate-200 bg-surface p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-ink">
-                    2. Pre-Fill Details
+                  <label className="block text-xs font-extrabold uppercase tracking-wider text-ink">
+                    2. नाव व टेस्टचे नाव (Pre-Fill)
                   </label>
-                  <span className="text-[10px] font-semibold text-muted">(Optional)</span>
+                  <span className="text-[11px] font-bold text-muted">ऐच्छिक (Optional)</span>
                 </div>
-                
+
                 <div>
+                  <label htmlFor="omr-candidate-name" className="sr-only">
+                    Candidate Name
+                  </label>
                   <input
+                    id="omr-candidate-name"
                     type="text"
                     maxLength={35}
                     value={candidateName}
                     onChange={(e) => setCandidateName(e.target.value)}
                     placeholder="Candidate Name (e.g., Ramesh Jadhav)"
-                    className="w-full rounded-lg border border-slate-200 bg-card px-3 py-2.5 text-xs font-bold text-ink placeholder:font-medium placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                    className="w-full rounded-xl border border-slate-300 bg-card px-3.5 py-2.5 text-xs sm:text-sm font-bold text-ink placeholder:font-medium placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-slate-900/10"
                   />
                 </div>
                 <div>
+                  <label htmlFor="omr-custom-title" className="sr-only">
+                    Test or Subject Name
+                  </label>
                   <input
+                    id="omr-custom-title"
                     type="text"
                     maxLength={42}
                     value={customTitle}
                     onChange={(e) => setCustomTitle(e.target.value)}
-                    placeholder="Test / Subject (e.g., Rajyaseva Mock #4)"
-                    className="w-full rounded-lg border border-slate-200 bg-card px-3 py-2.5 text-xs font-bold text-ink placeholder:font-medium placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                    placeholder="Test / Subject (e.g., Rajyaseva GS Mock #4)"
+                    className="w-full rounded-xl border border-slate-300 bg-card px-3.5 py-2.5 text-xs sm:text-sm font-bold text-ink placeholder:font-medium placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-slate-900/10"
                   />
                 </div>
               </div>
 
               {/* 3. Included Specs */}
-              <div className="space-y-1.5 px-1">
-                <ul className="space-y-1.5 text-xs font-semibold text-muted">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                    <span>7-Digit Roll No. &amp; Booklet Grid</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                    <span>Official 5-Question Box Geometry</span>
-                  </li>
-                </ul>
-              </div>
+              <ul className="space-y-2 text-xs font-bold text-muted px-1">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <span>7-Digit Roll Number &amp; Booklet Series Grid</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <span>Official 5-Question Block Matrix &amp; Score Footer</span>
+                </li>
+              </ul>
 
-              {/* 4. Download */}
+              {/* 4. Primary Action Button */}
               <button
                 type="button"
                 onClick={handleDownloadPdf}
@@ -169,131 +186,156 @@ export default function OmrGeneratorPage() {
                 {isGenerating ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Building 300-DPI PDF...
+                    Preparing Print-Ready PDF...
                   </>
                 ) : (
                   <>
                     <Download className="h-4 w-4" />
-                    Download {qCount}-Q OMR (PDF)
+                    Download {qCount}-Question OMR (PDF)
                   </>
                 )}
               </button>
             </div>
-          </div>
+          </section>
 
-          {/* Desktop Only: High-Converting App Promo Card */}
-          <div className="hidden lg:block rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg relative overflow-hidden mt-4">
-            <div className="absolute -right-4 -top-4 h-24 w-24 rounded-full bg-brand/20 blur-2xl" />
-            <div className="relative z-10">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-brand/10 border border-brand/20 px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-brand mb-3">
-                <Crop className="h-3 w-3" />
-                MPSC Portal Utility
-              </span>
-              <h3 className="text-base font-extrabold text-white leading-tight mb-2">
-                Failing Profile Uploads?
-              </h3>
-              <p className="text-xs text-slate-300 leading-relaxed mb-4">
-                Resize your passport photo and signature to exact mpsconline.gov.in dimensions (20-50KB) directly in your browser.
-              </p>
-              <Link
-                href="/photo-resizer"
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-white/10 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-white/20 border border-white/10"
-              >
-                Launch Resizer
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+          {/* Desktop Contextual Utility Card */}
+          <div className="hidden lg:block rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 border border-slate-200 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-ink mb-3">
+              <Crop className="h-3.5 w-3.5 text-brand" />
+              mpsconline.gov.in Utility
+            </span>
+            <h3 className="text-base font-extrabold text-ink leading-snug">
+              Filling Your Exam Form?
+            </h3>
+            <p className="mt-1.5 text-xs font-medium text-muted leading-relaxed mb-4">
+              Resize your passport photo (20–50 KB) and signature (10–20 KB) to exact MPSC portal specifications in 1 click.
+            </p>
+            <Link
+              href="/photo-resizer"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-surface px-4 py-2.5 text-xs font-extrabold text-ink transition-colors hover:bg-slate-100"
+            >
+              Open Photo &amp; Sign Resizer
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </div>
 
         {/* Right Column: Contained SaaS Document Viewer */}
         <div className="lg:col-span-8">
-          <div className="overflow-hidden rounded-2xl border border-slate-300 bg-slate-800 shadow-md">
+          <div className="overflow-hidden rounded-2xl border border-slate-300 bg-slate-900 shadow-md">
             {/* Toolbar */}
-            <div className="flex items-center justify-between border-b border-slate-700 bg-slate-900 px-4 py-2.5 text-white">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-950 px-4 py-3 text-white">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-brand" />
-                <span className="text-xs font-bold tracking-wide">
-                  A4 Print Preview
+                <Sparkles className="h-4 w-4 text-brand shrink-0" />
+                <span className="text-xs font-extrabold tracking-wide">
+                  Live A4 Sheet Preview ({qCount} Questions)
                 </span>
               </div>
 
-              <div className="flex items-center gap-1 rounded-lg bg-slate-800 p-1 border border-slate-700">
+              <div className="flex items-center gap-1 rounded-lg bg-slate-900 p-1 border border-slate-800">
                 <button
                   type="button"
                   onClick={() => setZoomMode('fit')}
-                  className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
                     zoomMode === 'fit' ? 'bg-brand text-white' : 'text-slate-300 hover:text-white'
                   }`}
                 >
                   <ZoomOut className="h-3 w-3" />
-                  Fit Page
+                  Fit Screen
                 </button>
                 <button
                   type="button"
                   onClick={() => setZoomMode('actual')}
-                  className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
                     zoomMode === 'actual' ? 'bg-brand text-white' : 'text-slate-300 hover:text-white'
                   }`}
                 >
                   <ZoomIn className="h-3 w-3" />
-                  100% Zoom
+                  100% Size
                 </button>
               </div>
             </div>
 
-            {/* Bounded Preview Area (Fixed: text-center + inline-block prevents clipping on left side) */}
-            <div className="overflow-auto bg-slate-800/90 p-4 sm:p-6 h-[580px] text-center whitespace-nowrap">
+            {/* Bounded Preview Area — Responsive Scale for 320px+ Mobile Viewports */}
+            <div className="overflow-auto bg-slate-800/95 p-3 sm:p-6 h-[520px] sm:h-[600px] text-center whitespace-nowrap">
               <div
                 className={`inline-block text-left align-top transition-all duration-200 ${
-                  zoomMode === 'fit' 
-                    ? 'w-[317px] h-[449px] sm:w-[386px] sm:h-[546px]' // Mobile uses 0.4 scale, Desktop 0.486
+                  zoomMode === 'fit'
+                    ? 'w-[278px] h-[393px] sm:w-[386px] sm:h-[546px]'
                     : 'w-[794px] h-[1123px]'
                 }`}
               >
                 <div
                   className={`origin-top-left bg-white shadow-2xl ${
-                    zoomMode === 'fit' 
-                      ? 'scale-[0.4] sm:scale-[0.486]' 
+                    zoomMode === 'fit'
+                      ? 'scale-[0.35] sm:scale-[0.486]'
                       : 'scale-100'
                   }`}
                   style={{ width: '794px', height: '1123px' }}
                 >
-                  <OmrSheetPreview 
-                    questions={qCount} 
-                    customTitle={customTitle} 
-                    candidateName={candidateName} 
+                  <OmrSheetPreview
+                    questions={qCount}
+                    customTitle={customTitle}
+                    candidateName={candidateName}
                   />
                 </div>
               </div>
             </div>
           </div>
-
-          {/* Mobile Only: App Promo Card rendered BELOW the preview so it doesn't interrupt flow */}
-          <div className="block lg:hidden rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg relative overflow-hidden mt-6">
-            <div className="absolute -right-4 -top-4 h-24 w-24 rounded-full bg-brand/20 blur-2xl" />
-            <div className="relative z-10">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-brand/10 border border-brand/20 px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-brand mb-3">
-                <Crop className="h-3 w-3" />
-                MPSC Portal Utility
-              </span>
-              <h3 className="text-base font-extrabold text-white leading-tight mb-2">
-                Failing Profile Uploads?
-              </h3>
-              <p className="text-xs text-slate-300 leading-relaxed mb-4">
-                Resize your passport photo and signature to exact mpsconline.gov.in dimensions (20-50KB) directly in your browser.
-              </p>
-              <Link
-                href="/photo-resizer"
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-white/10 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-white/20 border border-white/10"
-              >
-                Launch Resizer
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
         </div>
       </div>
+
+      {/* Bottom SEO Cross-Link Mesh */}
+      <section
+        aria-label="Related MPSC Utilities"
+        className="grid grid-cols-1 gap-4 md:grid-cols-2"
+      >
+        <Link
+          href="/mpsc-cut-offs"
+          className="group flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
+        >
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-surface text-brand">
+              <BarChart3 className="h-5 w-5" />
+            </div>
+            <div>
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted">
+                Benchmark Your Mock Score
+              </span>
+              <h2 className="text-sm sm:text-base font-extrabold text-ink mt-0.5">
+                MPSC Historical Cut-Off &amp; Vacancy Explorer
+              </h2>
+              <p className="text-xs font-medium text-muted mt-1">
+                Compare your practice OMR score against official 2021–2026 Rajyaseva &amp; Combine cut-offs.
+              </p>
+            </div>
+          </div>
+          <ArrowUpRight className="h-5 w-5 text-muted shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
+        </Link>
+
+        <Link
+          href="/mpsc-booklist"
+          className="group flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
+        >
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-surface text-brand">
+              <BookMarked className="h-5 w-5" />
+            </div>
+            <div>
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted">
+                100% Marathi Reference List
+              </span>
+              <h2 className="text-sm sm:text-base font-extrabold text-ink mt-0.5">
+                MPSC Toppers Standard Booklist (मराठी पुस्तकांची यादी)
+              </h2>
+              <p className="text-xs font-medium text-muted mt-1">
+                Revise weak subjects from the exact Marathi books recommended by selected officers.
+              </p>
+            </div>
+          </div>
+          <ArrowUpRight className="h-5 w-5 text-muted shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
+        </Link>
+      </section>
     </main>
   );
 }

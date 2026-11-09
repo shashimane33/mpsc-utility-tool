@@ -2,22 +2,24 @@
 @import "tailwindcss";
 
 /*
- * CRITICAL FIX: Tailwind v4 does NOT auto-scan files.
- * You must explicitly declare every directory that contains class names.
+ * CRITICAL: Explicitly scan all directories containing Tailwind class names,
+ * including /data so dynamic spine/badge classes in JSON are compiled.
  */
 @source "../app/**/*.{js,jsx,ts,tsx}";
 @source "../components/**/*.{js,jsx,ts,tsx}";
+@source "../data/**/*.{json}";
 
 @theme {
   /* Sans font stack — maps to font-sans utility */
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  /* ── Brand palette ──────────────────────────────────────────────── */
-  --color-brand:   #FF6B00;
-  --color-surface: #F9FAFB;
-  --color-card:    #FFFFFF;
-  --color-ink:     #1F2937;
-  --color-muted:   #6B7280;
+  /* ── Enterprise Brand Palette (WCAG AA/AAA Compliant) ─────────────────── */
+  --color-brand:   #FF6B00; /* Reserved strictly for Primary CTAs & Active States */
+  --color-surface: #F8FAFC; /* Cool Alabaster Slate Background */
+  --color-card:    #FFFFFF; /* Pure White Surface Containers */
+  --color-ink:     #0F172A; /* Deep Slate-900 Primary Typography */
+  --color-muted:   #475569; /* Slate-600 Secondary Text (Passes WCAG AA > 5.8:1) */
+  --color-border:  #E2E8F0; /* Slate-200 Structural Hairline */
 }
 
 /* Hard-lock to light mode — prevents OS dark mode from bleeding in */
@@ -25,8 +27,14 @@
   color-scheme: light only;
 }
 
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
 html,
 body {
   background-color: var(--color-surface);
   color: var(--color-ink);
+  overflow-x: hidden;
 }
