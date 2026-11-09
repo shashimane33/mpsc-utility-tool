@@ -1,3 +1,4 @@
+// app/photo-resizer/page.tsx
 'use client';
 
 import { useEffect, useRef, useState, DragEvent, SyntheticEvent } from 'react';

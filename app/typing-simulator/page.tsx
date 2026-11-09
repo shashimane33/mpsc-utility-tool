@@ -1,3 +1,4 @@
+// app/typing-simulator/page.tsx
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';

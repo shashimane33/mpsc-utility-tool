@@ -1,3 +1,4 @@
+// app/mpsc-booklist/page.tsx
 import React from 'react';
 import type { Metadata } from 'next';
 import { BookMarked, ShieldCheck } from 'lucide-react';

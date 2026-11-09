@@ -1,3 +1,4 @@
+// app/eligibility-calculator/layout.tsx
 import type { ReactNode } from 'react';
 
 export const metadata = {

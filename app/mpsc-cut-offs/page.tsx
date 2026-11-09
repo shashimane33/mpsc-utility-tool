@@ -1,3 +1,4 @@
+// app/mpsc-cut-offs/page.tsx
 import React from 'react';
 import type { Metadata } from 'next';
 import { BarChart3, ShieldCheck } from 'lucide-react';

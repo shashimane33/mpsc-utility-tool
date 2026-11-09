@@ -1,3 +1,4 @@
+// app/omr-generator/page.tsx
 'use client';
 
 import React, { useState } from 'react';

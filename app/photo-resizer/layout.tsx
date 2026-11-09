@@ -1,3 +1,4 @@
+// app/photo-resizer/layout.tsx
 import type { ReactNode } from "react";
 
 export const metadata = { title: "Photo & Signature Resizer – MPSC.ai" };
