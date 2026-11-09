@@ -1,0 +1,470 @@
+[
+  {
+    "streamId": "rajyaseva-prelims",
+    "streamName": "MPSC State Services (Rajyaseva)",
+    "shortName": "Rajyaseva Prelims",
+    "stage": "Preliminary Examination",
+    "maxMarks": 200,
+    "negativeMarking": "1/4th (25%)",
+    "posts": [
+      {
+        "postId": "state-services-combined",
+        "postName": "All State Services Cadres (DC, DySP, Tahsildar, BDO)",
+        "shortCode": "RAJYASEVA",
+        "cycles": [
+          {
+            "year": 2026,
+            "advtNo": "132/2025",
+            "vacancies": 385,
+            "status": "Official Released",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 98.00 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 92.00 },
+              { "category": "OPEN", "subCategory": "Sports Group-A", "marks": 40.50 },
+              { "category": "OPEN", "subCategory": "Sports Group-B", "marks": 81.50 },
+              { "category": "SC", "subCategory": "General", "marks": 94.00 },
+              { "category": "SC", "subCategory": "Female", "marks": 91.00 },
+              { "category": "ST", "subCategory": "General", "marks": 86.50 },
+              { "category": "ST", "subCategory": "Female", "marks": 79.00 },
+              { "category": "DT (A)", "subCategory": "General", "marks": 98.00 },
+              { "category": "DT (A)", "subCategory": "Female", "marks": 92.00 },
+              { "category": "NT (B)", "subCategory": "General", "marks": 98.00 },
+              { "category": "NT (B)", "subCategory": "Female", "marks": 92.00 },
+              { "category": "SBC", "subCategory": "General", "marks": 93.50 },
+              { "category": "NT (C)", "subCategory": "General", "marks": 98.00 },
+              { "category": "NT (C)", "subCategory": "Female", "marks": 92.00 },
+              { "category": "NT (D)", "subCategory": "General", "marks": 98.00 },
+              { "category": "NT (D)", "subCategory": "Female", "marks": 92.00 },
+              { "category": "OBC", "subCategory": "General", "marks": 98.00 },
+              { "category": "OBC", "subCategory": "Female", "marks": 92.00 },
+              { "category": "OBC", "subCategory": "Sports Group-B", "marks": 75.50 },
+              { "category": "EWS", "subCategory": "General", "marks": 85.50 },
+              { "category": "EWS", "subCategory": "Female", "marks": 78.00 },
+              { "category": "SEBC", "subCategory": "General", "marks": 98.00 },
+              { "category": "SEBC", "subCategory": "Female", "marks": 92.00 },
+              { "category": "Divyang", "subCategory": "Group-A", "marks": 81.50 },
+              { "category": "Divyang", "subCategory": "Group-B", "marks": 57.00 },
+              { "category": "Divyang", "subCategory": "Group-C", "marks": 85.50 },
+              { "category": "Divyang", "subCategory": "Group-D/E", "marks": 54.00 },
+              { "category": "Orphan", "subCategory": "Group-A/B", "marks": 58.50 }
+            ]
+          },
+          {
+            "year": 2024,
+            "advtNo": "044/2024",
+            "vacancies": 524,
+            "status": "Official Released",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 117.50 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 110.50 },
+              { "category": "OPEN", "subCategory": "Sports Group-A", "marks": 26.00 },
+              { "category": "OPEN", "subCategory": "Sports Group-B", "marks": 92.50 },
+              { "category": "SC", "subCategory": "General", "marks": 115.00 },
+              { "category": "SC", "subCategory": "Female", "marks": 107.00 },
+              { "category": "ST", "subCategory": "General", "marks": 104.00 },
+              { "category": "ST", "subCategory": "Female", "marks": 94.50 },
+              { "category": "DT (A)", "subCategory": "General", "marks": 117.50 },
+              { "category": "DT (A)", "subCategory": "Female", "marks": 110.50 },
+              { "category": "NT (B)", "subCategory": "General", "marks": 117.50 },
+              { "category": "NT (B)", "subCategory": "Female", "marks": 110.50 },
+              { "category": "SBC", "subCategory": "General", "marks": 115.50 },
+              { "category": "NT (C)", "subCategory": "General", "marks": 117.50 },
+              { "category": "NT (C)", "subCategory": "Female", "marks": 110.50 },
+              { "category": "NT (D)", "subCategory": "General", "marks": 117.50 },
+              { "category": "NT (D)", "subCategory": "Female", "marks": 110.50 },
+              { "category": "OBC", "subCategory": "General", "marks": 117.50 },
+              { "category": "OBC", "subCategory": "Female", "marks": 110.50 },
+              { "category": "EWS", "subCategory": "General", "marks": 117.50 },
+              { "category": "EWS", "subCategory": "Female", "marks": 110.50 },
+              { "category": "SEBC", "subCategory": "General", "marks": 117.50 },
+              { "category": "SEBC", "subCategory": "Female", "marks": 110.50 },
+              { "category": "Divyang", "subCategory": "Group-A", "marks": 95.00 },
+              { "category": "Divyang", "subCategory": "Group-B", "marks": 72.50 },
+              { "category": "Divyang", "subCategory": "Group-C", "marks": 101.00 },
+              { "category": "Orphan", "subCategory": "Group-A/B", "marks": 76.50 }
+            ]
+          },
+          {
+            "year": 2023,
+            "advtNo": "001/2023",
+            "vacancies": 295,
+            "status": "Official Released",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 108.50 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 101.50 },
+              { "category": "OPEN", "subCategory": "Sports Group-B", "marks": 84.00 },
+              { "category": "SC", "subCategory": "General", "marks": 103.50 },
+              { "category": "SC", "subCategory": "Female", "marks": 96.00 },
+              { "category": "ST", "subCategory": "General", "marks": 94.50 },
+              { "category": "ST", "subCategory": "Female", "marks": 85.00 },
+              { "category": "DT (A)", "subCategory": "General", "marks": 108.50 },
+              { "category": "DT (A)", "subCategory": "Female", "marks": 101.50 },
+              { "category": "NT (B)", "subCategory": "General", "marks": 108.50 },
+              { "category": "NT (B)", "subCategory": "Female", "marks": 101.50 },
+              { "category": "SBC", "subCategory": "General", "marks": 106.00 },
+              { "category": "NT (C)", "subCategory": "General", "marks": 108.50 },
+              { "category": "NT (C)", "subCategory": "Female", "marks": 101.50 },
+              { "category": "NT (D)", "subCategory": "General", "marks": 108.50 },
+              { "category": "NT (D)", "subCategory": "Female", "marks": 101.50 },
+              { "category": "OBC", "subCategory": "General", "marks": 108.50 },
+              { "category": "OBC", "subCategory": "Female", "marks": 101.50 },
+              { "category": "EWS", "subCategory": "General", "marks": 108.50 },
+              { "category": "EWS", "subCategory": "Female", "marks": 101.50 },
+              { "category": "Divyang", "subCategory": "Group-A", "marks": 88.00 },
+              { "category": "Divyang", "subCategory": "Group-C", "marks": 93.50 },
+              { "category": "Orphan", "subCategory": "Group-A/B", "marks": 64.50 }
+            ]
+          },
+          {
+            "year": 2022,
+            "advtNo": "045/2022",
+            "vacancies": 623,
+            "status": "Official Released",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 106.50 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 96.50 },
+              { "category": "OPEN", "subCategory": "Sports Group-A", "marks": 27.50 },
+              { "category": "OPEN", "subCategory": "Sports Group-B", "marks": 81.50 },
+              { "category": "SC", "subCategory": "General", "marks": 101.50 },
+              { "category": "SC", "subCategory": "Female", "marks": 92.50 },
+              { "category": "ST", "subCategory": "General", "marks": 91.00 },
+              { "category": "ST", "subCategory": "Female", "marks": 81.00 },
+              { "category": "DT (A)", "subCategory": "General", "marks": 106.50 },
+              { "category": "DT (A)", "subCategory": "Female", "marks": 96.50 },
+              { "category": "NT (B)", "subCategory": "General", "marks": 106.50 },
+              { "category": "NT (B)", "subCategory": "Female", "marks": 96.50 },
+              { "category": "SBC", "subCategory": "General", "marks": 104.50 },
+              { "category": "NT (C)", "subCategory": "General", "marks": 106.50 },
+              { "category": "NT (C)", "subCategory": "Female", "marks": 96.50 },
+              { "category": "NT (D)", "subCategory": "General", "marks": 106.50 },
+              { "category": "NT (D)", "subCategory": "Female", "marks": 96.50 },
+              { "category": "OBC", "subCategory": "General", "marks": 106.50 },
+              { "category": "OBC", "subCategory": "Female", "marks": 96.50 },
+              { "category": "EWS", "subCategory": "General", "marks": 106.50 },
+              { "category": "EWS", "subCategory": "Female", "marks": 96.50 },
+              { "category": "Divyang", "subCategory": "Group-A", "marks": 84.00 },
+              { "category": "Divyang", "subCategory": "Group-C", "marks": 89.50 },
+              { "category": "Orphan", "subCategory": "Group-A/B", "marks": 56.50 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "streamId": "combine-group-b-prelims",
+    "streamName": "MPSC Combined Group B (Prelims)",
+    "shortName": "Group B Prelims",
+    "stage": "Preliminary Examination",
+    "maxMarks": 100,
+    "negativeMarking": "1/4th (25%)",
+    "posts": [
+      {
+        "postId": "aso-prelims",
+        "postName": "Assistant Section Officer (ASO)",
+        "shortCode": "ASO",
+        "cycles": [
+          {
+            "year": 2023,
+            "advtNo": "001/2023",
+            "vacancies": 78,
+            "status": "Official Released",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 54.25 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 49.75 },
+              { "category": "OPEN", "subCategory": "Sports", "marks": 34.75 },
+              { "category": "SC", "subCategory": "General", "marks": 51.00 },
+              { "category": "SC", "subCategory": "Female", "marks": 47.25 },
+              { "category": "ST", "subCategory": "General", "marks": 46.50 },
+              { "category": "ST", "subCategory": "Female", "marks": 40.25 },
+              { "category": "DT (A)", "subCategory": "General", "marks": 54.25 },
+              { "category": "NT (B)", "subCategory": "General", "marks": 54.25 },
+              { "category": "NT (C)", "subCategory": "General", "marks": 54.25 },
+              { "category": "NT (D)", "subCategory": "General", "marks": 54.25 },
+              { "category": "OBC", "subCategory": "General", "marks": 54.25 },
+              { "category": "OBC", "subCategory": "Female", "marks": 49.75 },
+              { "category": "EWS", "subCategory": "General", "marks": 54.25 },
+              { "category": "EWS", "subCategory": "Female", "marks": 49.75 },
+              { "category": "Divyang", "subCategory": "Group-A", "marks": 47.48 },
+              { "category": "Divyang", "subCategory": "Group-B", "marks": 40.75 },
+              { "category": "Divyang", "subCategory": "Group-C", "marks": 46.75 },
+              { "category": "Orphan", "subCategory": "Group-A/B", "marks": 29.75 }
+            ]
+          },
+          {
+            "year": 2022,
+            "advtNo": "048/2022",
+            "vacancies": 52,
+            "status": "Official Released",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 59.25 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 53.50 },
+              { "category": "SC", "subCategory": "General", "marks": 55.00 },
+              { "category": "SC", "subCategory": "Female", "marks": 50.25 },
+              { "category": "ST", "subCategory": "General", "marks": 48.75 },
+              { "category": "ST", "subCategory": "Female", "marks": 42.50 },
+              { "category": "DT (A)", "subCategory": "General", "marks": 59.25 },
+              { "category": "NT (B)", "subCategory": "General", "marks": 59.25 },
+              { "category": "NT (C)", "subCategory": "General", "marks": 59.25 },
+              { "category": "NT (D)", "subCategory": "General", "marks": 59.25 },
+              { "category": "OBC", "subCategory": "General", "marks": 59.25 },
+              { "category": "OBC", "subCategory": "Female", "marks": 53.50 },
+              { "category": "EWS", "subCategory": "General", "marks": 59.25 },
+              { "category": "EWS", "subCategory": "Female", "marks": 53.50 }
+            ]
+          },
+          {
+            "year": 2021,
+            "advtNo": "249/2021",
+            "vacancies": 107,
+            "status": "Official Released",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 53.75 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 49.00 },
+              { "category": "OPEN", "subCategory": "Sports", "marks": 37.25 },
+              { "category": "SC", "subCategory": "General", "marks": 50.25 },
+              { "category": "SC", "subCategory": "Female", "marks": 46.50 },
+              { "category": "ST", "subCategory": "General", "marks": 46.00 },
+              { "category": "ST", "subCategory": "Female", "marks": 39.50 },
+              { "category": "DT (A)", "subCategory": "General", "marks": 53.75 },
+              { "category": "DT (A)", "subCategory": "Female", "marks": 45.75 },
+              { "category": "NT (B)", "subCategory": "General", "marks": 53.75 },
+              { "category": "NT (C)", "subCategory": "General", "marks": 53.75 },
+              { "category": "NT (C)", "subCategory": "Female", "marks": 49.00 },
+              { "category": "OBC", "subCategory": "General", "marks": 53.75 },
+              { "category": "OBC", "subCategory": "Female", "marks": 49.00 },
+              { "category": "EWS", "subCategory": "General", "marks": 53.75 },
+              { "category": "EWS", "subCategory": "Female", "marks": 49.00 },
+              { "category": "Orphan", "subCategory": "Group-A/B", "marks": 41.75 }
+            ]
+          }
+        ]
+      },
+      {
+        "postId": "sti-prelims",
+        "postName": "State Tax Inspector (STI)",
+        "shortCode": "STI",
+        "cycles": [
+          {
+            "year": 2023,
+            "advtNo": "001/2023",
+            "vacancies": 159,
+            "status": "Official Released",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 52.50 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 47.75 },
+              { "category": "SC", "subCategory": "General", "marks": 49.50 },
+              { "category": "SC", "subCategory": "Female", "marks": 45.00 },
+              { "category": "ST", "subCategory": "General", "marks": 44.25 },
+              { "category": "ST", "subCategory": "Female", "marks": 38.50 },
+              { "category": "OBC", "subCategory": "General", "marks": 52.50 },
+              { "category": "OBC", "subCategory": "Female", "marks": 47.75 },
+              { "category": "EWS", "subCategory": "General", "marks": 52.50 },
+              { "category": "EWS", "subCategory": "Female", "marks": 47.75 }
+            ]
+          },
+          {
+            "year": 2022,
+            "advtNo": "048/2022",
+            "vacancies": 77,
+            "status": "Official Released",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 61.00 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 55.25 },
+              { "category": "SC", "subCategory": "General", "marks": 57.50 },
+              { "category": "SC", "subCategory": "Female", "marks": 52.00 },
+              { "category": "ST", "subCategory": "General", "marks": 50.25 },
+              { "category": "ST", "subCategory": "Female", "marks": 44.00 },
+              { "category": "OBC", "subCategory": "General", "marks": 61.00 },
+              { "category": "OBC", "subCategory": "Female", "marks": 55.25 },
+              { "category": "EWS", "subCategory": "General", "marks": 61.00 },
+              { "category": "EWS", "subCategory": "Female", "marks": 55.25 }
+            ]
+          },
+          {
+            "year": 2021,
+            "advtNo": "249/2021",
+            "vacancies": 190,
+            "status": "Official Released",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 53.25 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 46.75 },
+              { "category": "SC", "subCategory": "General", "marks": 49.75 },
+              { "category": "SC", "subCategory": "Female", "marks": 44.50 },
+              { "category": "ST", "subCategory": "General", "marks": 45.25 },
+              { "category": "ST", "subCategory": "Female", "marks": 38.75 },
+              { "category": "OBC", "subCategory": "General", "marks": 53.25 },
+              { "category": "OBC", "subCategory": "Female", "marks": 46.75 },
+              { "category": "EWS", "subCategory": "General", "marks": 53.25 },
+              { "category": "EWS", "subCategory": "Female", "marks": 46.75 }
+            ]
+          }
+        ]
+      },
+      {
+        "postId": "psi-prelims",
+        "postName": "Police Sub-Inspector (PSI)",
+        "shortCode": "PSI",
+        "cycles": [
+          {
+            "year": 2023,
+            "advtNo": "001/2023",
+            "vacancies": 374,
+            "status": "Official Released",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 46.50 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 41.25 },
+              { "category": "SC", "subCategory": "General", "marks": 44.00 },
+              { "category": "SC", "subCategory": "Female", "marks": 39.00 },
+              { "category": "ST", "subCategory": "General", "marks": 38.50 },
+              { "category": "ST", "subCategory": "Female", "marks": 33.75 },
+              { "category": "OBC", "subCategory": "General", "marks": 46.50 },
+              { "category": "OBC", "subCategory": "Female", "marks": 41.25 },
+              { "category": "EWS", "subCategory": "General", "marks": 46.50 },
+              { "category": "EWS", "subCategory": "Female", "marks": 41.25 }
+            ]
+          },
+          {
+            "year": 2022,
+            "advtNo": "048/2022",
+            "vacancies": 603,
+            "status": "Official Released",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 48.25 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 42.50 },
+              { "category": "SC", "subCategory": "General", "marks": 45.75 },
+              { "category": "SC", "subCategory": "Female", "marks": 40.00 },
+              { "category": "ST", "subCategory": "General", "marks": 39.75 },
+              { "category": "ST", "subCategory": "Female", "marks": 34.50 },
+              { "category": "OBC", "subCategory": "General", "marks": 48.25 },
+              { "category": "OBC", "subCategory": "Female", "marks": 42.50 },
+              { "category": "EWS", "subCategory": "General", "marks": 48.25 },
+              { "category": "EWS", "subCategory": "Female", "marks": 42.50 }
+            ]
+          },
+          {
+            "year": 2021,
+            "advtNo": "249/2021",
+            "vacancies": 376,
+            "status": "Official Released",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 48.25 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 42.25 },
+              { "category": "SC", "subCategory": "General", "marks": 45.50 },
+              { "category": "SC", "subCategory": "Female", "marks": 39.75 },
+              { "category": "ST", "subCategory": "General", "marks": 40.25 },
+              { "category": "ST", "subCategory": "Female", "marks": 34.00 },
+              { "category": "OBC", "subCategory": "General", "marks": 48.25 },
+              { "category": "OBC", "subCategory": "Female", "marks": 42.25 },
+              { "category": "EWS", "subCategory": "General", "marks": 48.25 },
+              { "category": "EWS", "subCategory": "Female", "marks": 42.25 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "streamId": "final-merit-recommendations",
+    "streamName": "MPSC Mains / Final Recommendation Cut-Offs",
+    "shortName": "Mains & Final Merit",
+    "stage": "Final Selection (Out of 400 Marks)",
+    "maxMarks": 400,
+    "negativeMarking": "1/4th (25%)",
+    "posts": [
+      {
+        "postId": "group-b-sti-final",
+        "postName": "State Tax Inspector (STI) - Final Merit",
+        "shortCode": "STI FINAL",
+        "cycles": [
+          {
+            "year": 2024,
+            "advtNo": "Group-B Final",
+            "vacancies": 159,
+            "status": "Final Recommendation",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 303.50 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 288.50 },
+              { "category": "OPEN", "subCategory": "Sports", "marks": 255.00 },
+              { "category": "SC", "subCategory": "General", "marks": 273.00 },
+              { "category": "SC", "subCategory": "Female", "marks": 257.50 },
+              { "category": "SC", "subCategory": "Sports", "marks": 207.00 },
+              { "category": "ST", "subCategory": "General", "marks": 265.50 },
+              { "category": "ST", "subCategory": "Female", "marks": 242.50 },
+              { "category": "DT (A)", "subCategory": "General", "marks": null },
+              { "category": "DT (A)", "subCategory": "Female", "marks": 264.00 },
+              { "category": "NT (B)", "subCategory": "General", "marks": 289.50 },
+              { "category": "NT (B)", "subCategory": "Female", "marks": 270.50 },
+              { "category": "SBC", "subCategory": "General", "marks": 287.50 },
+              { "category": "SBC", "subCategory": "Female", "marks": 274.50 },
+              { "category": "NT (C)", "subCategory": "General", "marks": 297.00 },
+              { "category": "NT (C)", "subCategory": "Female", "marks": 274.00 },
+              { "category": "NT (D)", "subCategory": "General", "marks": 293.00 },
+              { "category": "NT (D)", "subCategory": "Female", "marks": 272.50 },
+              { "category": "OBC", "subCategory": "General", "marks": 295.50 },
+              { "category": "OBC", "subCategory": "Female", "marks": 278.50 }
+            ]
+          },
+          {
+            "year": 2023,
+            "advtNo": "048/2022 Mains",
+            "vacancies": 77,
+            "status": "Final Recommendation",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 276.50 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 260.00 },
+              { "category": "OPEN", "subCategory": "Sports", "marks": 255.50 },
+              { "category": "SC", "subCategory": "General", "marks": 248.50 },
+              { "category": "SC", "subCategory": "Female", "marks": 233.00 },
+              { "category": "ST", "subCategory": "General", "marks": 238.00 },
+              { "category": "OBC", "subCategory": "General", "marks": 271.50 },
+              { "category": "OBC", "subCategory": "Female", "marks": 254.00 }
+            ]
+          }
+        ]
+      },
+      {
+        "postId": "tech-assistant-final",
+        "postName": "Technical Assistant (Group C) - Final Merit",
+        "shortCode": "TECH ASST",
+        "cycles": [
+          {
+            "year": 2025,
+            "advtNo": "Group-C Final",
+            "vacancies": 14,
+            "status": "Final Recommendation",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 310.00 },
+              { "category": "EWS", "subCategory": "General", "marks": 294.00 },
+              { "category": "DT (A)", "subCategory": "General", "marks": 289.50 },
+              { "category": "ST", "subCategory": "General", "marks": 288.00 }
+            ]
+          }
+        ]
+      },
+      {
+        "postId": "clerk-typist-mains",
+        "postName": "Clerk-Typist (Group C) - Final Merit",
+        "shortCode": "CLERK MAINS",
+        "cycles": [
+          {
+            "year": 2024,
+            "advtNo": "001/2023 Mains",
+            "vacancies": 7034,
+            "status": "Final Recommendation",
+            "cutoffs": [
+              { "category": "OPEN", "subCategory": "General", "marks": 280.00 },
+              { "category": "OPEN", "subCategory": "Female", "marks": 260.00 },
+              { "category": "OPEN", "subCategory": "Sports", "marks": 212.50 },
+              { "category": "OBC", "subCategory": "General", "marks": 274.50 },
+              { "category": "OBC", "subCategory": "Female", "marks": 254.00 },
+              { "category": "EWS", "subCategory": "General", "marks": 276.00 },
+              { "category": "SC", "subCategory": "General", "marks": 262.00 },
+              { "category": "ST", "subCategory": "General", "marks": 244.50 }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

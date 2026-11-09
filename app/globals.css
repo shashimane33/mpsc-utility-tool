@@ -1,10 +1,8 @@
-/* Tailwind v4: single import replaces all three @tailwind directives */
 @import "tailwindcss";
 
 /*
  * CRITICAL FIX: Tailwind v4 does NOT auto-scan files.
  * You must explicitly declare every directory that contains class names.
- * Without @source, NO utility classes are generated — exactly what you saw.
  */
 @source "../app/**/*.{js,jsx,ts,tsx}";
 @source "../components/**/*.{js,jsx,ts,tsx}";
@@ -13,14 +11,7 @@
   /* Sans font stack — maps to font-sans utility */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  /* ── Brand palette ────────────────────────────────────────────────
-     These map 1-to-1 to Tailwind utilities:
-       --color-brand   →  bg-brand, text-brand, ring-brand, border-brand
-       --color-surface →  bg-surface, text-surface
-       --color-card    →  bg-card
-       --color-ink     →  text-ink
-       --color-muted   →  text-muted
-  ── */
+  /* ── Brand palette ──────────────────────────────────────────────── */
   --color-brand:   #FF6B00;
   --color-surface: #F9FAFB;
   --color-card:    #FFFFFF;
