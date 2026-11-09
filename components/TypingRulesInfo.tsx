@@ -1,78 +1,77 @@
 import React from 'react';
+import { ShieldAlert, Keyboard, TerminalSquare, AlertTriangle } from 'lucide-react';
 
 export default function TypingRulesInfo() {
-    return (
-        <section className="mt-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-                <h2 className="text-3xl font-extrabold text-foreground mb-4">
-                    MPSC Typing Skill Test: Rules & Calculation
-                </h2>
-                <p className="text-muted-foreground max-w-2xl mx-auto">
-                    The MPSC Tax Assistant and Clerk-Typist examinations require passing a rigorous typing test.
-                    Unlike standard online games, the official exam heavily penalizes inaccuracies.
-                </p>
-            </div>
+  return (
+    <section className="space-y-5 rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs">
+      <div>
+        <h2 className="text-lg font-extrabold text-ink">
+          MPSC Typing Skill Test: Rules &amp; Calculation
+        </h2>
+        <p className="mt-1 text-xs sm:text-sm font-medium text-muted leading-relaxed">
+          The MPSC Tax Assistant and Clerk-Typist skill tests severely penalize inaccuracies. Speed is irrelevant if your error rate exceeds the official limit.
+        </p>
+      </div>
 
-            <div className="grid md:grid-cols-2 gap-8 mb-8">
-                <div className="bg-card border border-border rounded-2xl p-8 shadow-sm">
-                    <h3 className="text-xl font-bold text-foreground mb-6">Speed & Layout Requirements</h3>
-                    <ul className="space-y-4 text-muted-foreground text-sm">
-                        <li className="flex items-center justify-between border-b border-border pb-2">
-                            <span>English Typing Minimum</span>
-                            <strong className="text-foreground">40 WPM</strong>
-                        </li>
-                        <li className="flex items-center justify-between border-b border-border pb-2">
-                            <span>Marathi Typing Minimum</span>
-                            <strong className="text-foreground">30 WPM</strong>
-                        </li>
-                        <li className="pt-2">
-                            <strong className="text-foreground block mb-1">Mandatory Keyboard Layout:</strong>
-                            The Marathi typing test strictly mandates the use of the <span className="font-semibold text-primary">Remington Unicode</span> layout. Standard phonetic typing is strictly prohibited.
-                        </li>
-                    </ul>
-                </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="rounded-xl border border-slate-200 bg-surface p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <Keyboard className="h-4 w-4 text-brand" />
+            <h3 className="text-sm font-extrabold text-ink">Speed &amp; Layout</h3>
+          </div>
+          <ul className="space-y-2.5 text-xs font-semibold text-muted">
+            <li className="flex justify-between border-b border-slate-200 pb-1.5">
+              <span>English Requirement</span>
+              <strong className="text-ink">40 WPM</strong>
+            </li>
+            <li className="flex justify-between border-b border-slate-200 pb-1.5">
+              <span>Marathi Requirement</span>
+              <strong className="text-ink">30 WPM</strong>
+            </li>
+            <li className="pt-1">
+              <strong className="text-ink block">Mandatory Keyboard:</strong>
+              Marathi requires the <span className="font-extrabold text-brand">Remington Unicode</span> layout. Phonetic typing is prohibited.
+            </li>
+          </ul>
+        </div>
 
-                <div className="bg-destructive/5 border border-destructive/20 rounded-2xl p-8 shadow-sm">
-                    <h3 className="text-xl font-bold text-destructive flex items-center mb-4">
-                        <svg className="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                        The 7% Disqualification Rule
-                    </h3>
-                    <p className="text-sm text-foreground/80 leading-relaxed mb-4">
-                        The most critical aspect of the MPSC typing test is the strict error limit. Candidates are permitted a maximum error margin of <strong>7%</strong>.
-                    </p>
-                    <p className="text-sm font-medium text-destructive-foreground">
-                        If your total mistakes exceed 7% of the total words typed, you are immediately disqualified, regardless of how high your Gross WPM is. Accuracy beats raw speed.
-                    </p>
-                </div>
-            </div>
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+          <div className="flex items-center gap-2 mb-2.5">
+            <AlertTriangle className="h-4 w-4 text-red-600" />
+            <h3 className="text-sm font-extrabold text-red-950">The 7% Disqualification Rule</h3>
+          </div>
+          <p className="text-[11px] sm:text-xs font-medium text-red-900 leading-relaxed mb-2.5">
+            The most critical aspect of the MPSC typing test is the strict error limit. You are permitted a maximum error margin of <strong className="font-extrabold">7%</strong>.
+          </p>
+          <p className="text-[11px] sm:text-xs font-extrabold text-red-950">
+            If total mistakes exceed 7%, you are immediately disqualified, regardless of how high your Gross WPM is.
+          </p>
+        </div>
+      </div>
 
-            <div className="bg-secondary/30 border border-border rounded-2xl p-8 mb-8">
-                <h3 className="text-xl font-bold text-foreground mb-6">How MPSC Calculates WPM</h3>
-                <div className="grid sm:grid-cols-3 gap-6">
-                    <div className="bg-background p-4 rounded-lg border border-border">
-                        <div className="text-sm text-muted-foreground mb-1">Standard Word Definition</div>
-                        <div className="font-mono text-primary font-bold">1 Word = 5 Keystrokes</div>
-                        <div className="text-xs text-muted-foreground mt-2">Includes spaces and punctuation.</div>
-                    </div>
-                    <div className="bg-background p-4 rounded-lg border border-border">
-                        <div className="text-sm text-muted-foreground mb-1">Gross WPM</div>
-                        <div className="font-mono text-primary font-bold">(Keys ÷ 5) ÷ Minutes</div>
-                        <div className="text-xs text-muted-foreground mt-2">Your total raw speed.</div>
-                    </div>
-                    <div className="bg-background p-4 rounded-lg border border-border">
-                        <div className="text-sm text-muted-foreground mb-1">Net WPM (Final Score)</div>
-                        <div className="font-mono text-primary font-bold">Gross WPM - Errors</div>
-                        <div className="text-xs text-muted-foreground mt-2">Deductions applied per minute.</div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="bg-card border border-border rounded-2xl p-8 shadow-sm">
-                <h3 className="text-lg font-bold text-foreground mb-3">Common Exam Pitfalls</h3>
-                <p className="text-sm text-muted-foreground">
-                    Aspirants frequently fail by losing their place in the physical passage, resulting in skipped lines—which counts as a massive, unrecoverable block of errors. Additionally, relying heavily on the backspace key drastically reduces your gross keystrokes. Practice in a rigid, distraction-free UI to build muscle memory for continuous forward typing.
-                </p>
-            </div>
-        </section>
-    );
+      <div className="rounded-xl border border-slate-200 bg-surface p-4">
+        <div className="flex items-center gap-2 mb-3">
+          <TerminalSquare className="h-4 w-4 text-brand" />
+          <h3 className="text-sm font-extrabold text-ink">How MPSC Calculates WPM</h3>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="rounded-lg border border-slate-200 bg-card p-3">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-muted mb-0.5">Standard Word</div>
+            <div className="font-mono text-sm font-black text-brand">1 Word = 5 Keys</div>
+            <div className="text-[10px] font-medium text-muted mt-1">Includes spaces/punctuation.</div>
+          </div>
+          <div className="rounded-lg border border-slate-200 bg-card p-3">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-muted mb-0.5">Gross WPM</div>
+            <div className="font-mono text-sm font-black text-brand">(Keys ÷ 5) ÷ Mins</div>
+            <div className="text-[10px] font-medium text-muted mt-1">Total raw speed.</div>
+          </div>
+          <div className="rounded-lg border border-slate-200 bg-card p-3">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-muted mb-0.5">Net WPM (Final)</div>
+            <div className="font-mono text-sm font-black text-emerald-700">Gross WPM - Errors</div>
+            <div className="text-[10px] font-medium text-muted mt-1">Deductions applied per min.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }
