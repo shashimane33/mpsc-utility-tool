@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight, GraduationCap, CheckCircle, Sparkles } from 'lucide-react';
+import { ArrowUpRight, CheckCircle, Sparkles, ShieldCheck, FileCheck2, BookOpen, Crop, GraduationCap } from 'lucide-react';
 import { ACTIVE_SPONSOR } from '@/config/sponsor';
 
 export type CampaignId = 'photo-resizer' | 'mpsc-booklist' | 'omr-generator' | 'coaching-sponsor';
@@ -21,48 +21,52 @@ interface AdCampaign {
   gradientClasses: string;
   buttonClasses: string;
   badgeClasses: string;
+  icon: React.ElementType;
   isExternalSponsor?: boolean;
 }
 
 const AD_INVENTORY: Record<CampaignId, AdCampaign> = {
   'photo-resizer': {
     id: 'photo-resizer',
-    sponsorName: 'MPSC.ai Tools',
+    sponsorName: 'MPSC.ai Utility Suite',
     badge: 'MahaOnline Portal Ready',
     hook: 'अर्जात फोटो किंवा सही रिजेक्ट होण्याच्या टेन्शनमधून आत्ताच मुक्त व्हा!',
-    description: 'MahaOnline च्या अचूक पिक्सेल आणि KB च्या नियमानुसार सेकंदात फोटो आणि सही क्रॉप व कॉम्प्रेस करा.',
-    features: ['100% Client-Side Privacy', 'Exact MPSC Dimension Presets'],
+    description: 'MahaOnline च्या अचूक पिक्सेल आणि KB च्या नियमानुसार सेकंदात पासपोर्ट फोटो आणि सही क्रॉप व कॉम्प्रेस करा.',
+    features: ['100% Browser-Side Privacy (No Server Uploads)', 'Exact MPSC Dimension Presets'],
     ctaText: 'आता फोटो रिसाईज करा →',
     targetUrl: '/photo-resizer',
     gradientClasses: 'from-slate-950 via-slate-900 to-indigo-950 border-indigo-500/30',
-    buttonClasses: 'bg-white text-slate-950 hover:bg-slate-100',
+    buttonClasses: 'bg-white text-slate-950 hover:bg-slate-100 shadow-white/10',
     badgeClasses: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/30',
+    icon: Crop,
   },
   'mpsc-booklist': {
     id: 'mpsc-booklist',
     sponsorName: 'MPSC.ai Library',
     badge: 'Topper Verified • 2026 Edition',
     hook: 'पोलिस अधीक्षक किंवा डेप्युटी कलेक्टर होण्यासाठी कोणती पुस्तके वाचली पाहिजेत?',
-    description: 'लक्ष्मीकांत, रंजन कोळंबे आणि किरण देसले सर यांच्या MPSC प्रमाणित पुस्तकांची संपूर्ण यादी.',
-    features: ['Subject-wise Filtering', 'Direct Publisher Links'],
+    description: 'लक्ष्मीकांत, रंजन कोळंबे आणि किरण देसले सर यांच्या MPSC प्रमाणित पुस्तकांची आणि नवीन आवृत्तीची संपूर्ण यादी.',
+    features: ['Subject & Author Filtering', 'Direct Publisher & Store Links'],
     ctaText: 'अधिकृत बुकलिस्ट पहा →',
     targetUrl: '/mpsc-booklist',
     gradientClasses: 'from-slate-950 via-emerald-950 to-slate-900 border-emerald-500/30',
-    buttonClasses: 'bg-emerald-400 text-slate-950 hover:bg-emerald-300',
+    buttonClasses: 'bg-emerald-400 text-slate-950 hover:bg-emerald-300 shadow-emerald-400/20',
     badgeClasses: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
+    icon: BookOpen,
   },
   'omr-generator': {
     id: 'omr-generator',
-    sponsorName: 'MPSC.ai Practice',
+    sponsorName: 'MPSC.ai Exam Prep',
     badge: 'Printable PDF Sheets',
     hook: 'ऑफलाइन सरावासाठी अधिकृत पॅटर्नच्या MPSC OMR शीट डाउनलोड करा!',
-    description: 'राज्यसेवा आणि कंबाइन पूर्व परीक्षेच्या सरावासाठी ५०, ८० आणि १०० प्रश्नांच्या अचूक OMR उत्तरपत्रिका.',
-    features: ['Negative Marking Layout', 'Instant A4 Print Ready'],
+    description: 'राज्यसेवा आणि कंबाइन पूर्व परीक्षेच्या सरावासाठी ५०, ८० आणि १०० प्रश्नांच्या अचूक निगेटिव्ह मार्किंग OMR उत्तरपत्रिका.',
+    features: ['Official Commission Pattern', 'Instant A4 Print-Ready PDF'],
     ctaText: 'OMR शीट डाउनलोड करा →',
     targetUrl: '/omr-generator',
     gradientClasses: 'from-slate-950 via-amber-950/40 to-slate-900 border-amber-500/30',
-    buttonClasses: 'bg-amber-400 text-slate-950 hover:bg-amber-300',
+    buttonClasses: 'bg-amber-400 text-slate-950 hover:bg-amber-300 shadow-amber-400/20',
     badgeClasses: 'bg-amber-400/20 text-amber-300 border-amber-400/30',
+    icon: FileCheck2,
   },
   'coaching-sponsor': {
     id: 'coaching-sponsor',
@@ -77,41 +81,55 @@ const AD_INVENTORY: Record<CampaignId, AdCampaign> = {
     gradientClasses: 'from-slate-950 via-blue-950 to-amber-950/40 border-amber-500/40',
     buttonClasses: 'bg-amber-400 text-slate-950 hover:bg-amber-300 shadow-amber-400/20',
     badgeClasses: 'bg-amber-400 text-slate-950 font-black',
+    icon: GraduationCap,
     isExternalSponsor: true,
   },
 };
 
-export default function AdSpace() {
-  const pathname = usePathname();
+interface AdSpaceProps {
+  campaignId?: CampaignId;
+}
+
+export default function AdSpace({ campaignId }: AdSpaceProps) {
+  const pathname = usePathname() || '';
   const [imgError, setImgError] = useState(false);
 
-  // ── SCENARIO 1: Global Sponsor Override ──
   let activeCampaign: AdCampaign;
-  
+
+  // 1. Global Sponsor Override (Scenario 1)
   if (ACTIVE_SPONSOR.hasActiveSponsor && AD_INVENTORY[ACTIVE_SPONSOR.campaignId]) {
     activeCampaign = AD_INVENTORY[ACTIVE_SPONSOR.campaignId];
-  } else {
-    // ── SCENARIO 2: Dynamic Fallback Rotation (Excluding current page) ──
+  } 
+  // 2. Direct Prop Override
+  else if (campaignId && AD_INVENTORY[campaignId]) {
+    activeCampaign = AD_INVENTORY[campaignId];
+  } 
+  // 3. Smart House Ad Rotation (Scenario 2 - Excludes current page tool)
+  else {
     const housePool: CampaignId[] = ['photo-resizer', 'mpsc-booklist', 'omr-generator'];
     const eligible = housePool.filter((id) => AD_INVENTORY[id].targetUrl !== pathname);
     
-    // Pick an eligible house tool based on pathname length (deterministic rotation per page without re-renders)
     const fallbackId = eligible.length > 0 
-      ? eligible[pathname.length % eligible.length] 
+      ? eligible[Math.abs(pathname.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)) % eligible.length] 
       : 'photo-resizer';
 
     activeCampaign = AD_INVENTORY[fallbackId];
   }
 
+  const FallbackIcon = activeCampaign.icon;
+
   return (
     <aside
-      aria-label="Sponsored Academic Advertisement"
+      aria-label="Featured Platform Recommendation"
       className={`w-full my-8 overflow-hidden rounded-2xl border bg-gradient-to-r p-6 sm:p-8 text-white shadow-2xl relative ${activeCampaign.gradientClasses}`}
     >
+      {/* Decorative ambient background glows */}
       <div className="absolute right-0 top-0 h-64 w-64 rounded-full bg-white/5 blur-3xl pointer-events-none" />
       <div className="absolute left-0 bottom-0 h-48 w-48 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
 
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        
+        {/* Left Column: Icon/Logo & High-Impact Copy */}
         <div className="flex items-start gap-4 sm:gap-5 max-w-3xl">
           <div className="shrink-0 pt-1">
             {activeCampaign.logoSrc && !imgError ? (
@@ -122,8 +140,8 @@ export default function AdSpace() {
                 className="w-20 h-20 sm:w-20 sm:h-20 rounded-2xl object-cover bg-white/90 border border-white/30 p-2 shadow-lg"
               />
             ) : (
-              <div className="w-20 h-20 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg">
-                <GraduationCap className="h-10 w-10 stroke-[2.2]" />
+              <div className="w-20 h-20 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center text-white shadow-lg border border-indigo-400/30">
+                <FallbackIcon className="h-10 w-10 stroke-[2]" />
               </div>
             )}
           </div>
@@ -158,6 +176,7 @@ export default function AdSpace() {
           </div>
         </div>
 
+        {/* Right Column: High-Contrast Action Button */}
         <div className="shrink-0 flex items-center pt-3 lg:pt-0 border-t lg:border-t-0 border-white/10">
           <Link
             href={activeCampaign.targetUrl}
@@ -169,6 +188,7 @@ export default function AdSpace() {
             <ArrowUpRight className="h-4 w-4 shrink-0" />
           </Link>
         </div>
+
       </div>
     </aside>
   );

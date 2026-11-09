@@ -215,7 +215,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <AdSpace />
+      {/* <AdSpace /> */}
     </main>
   );
 }
