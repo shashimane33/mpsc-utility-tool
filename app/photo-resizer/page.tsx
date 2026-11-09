@@ -2,7 +2,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { Crop, ShieldCheck } from 'lucide-react';
-import PhotoResizerClient from '@/components/PhotoResizerClient';
+import PhotoResizerClient from '@/components/PhotoResizer';
 
 export const metadata: Metadata = {
   title: 'MPSC Photo & Signature Resizer (20–50 KB) | mpsconline.gov.in Tool',

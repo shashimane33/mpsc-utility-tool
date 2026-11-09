@@ -2,7 +2,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { FileText, Printer } from 'lucide-react';
-import OmrGeneratorClient from '@/components/OmrGeneratorClient';
+import OmrGeneratorClient from '@/components/OmrGenerator';
 
 export const metadata: Metadata = {
   title: 'MPSC Printable OMR Sheet Generator (50, 80, 100 Questions PDF)',

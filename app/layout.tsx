@@ -1,31 +1,27 @@
-import { Inter } from "next/font/google";
-import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { Inter, Mukta } from 'next/font/google';
+import './globals.css';
+import Footer from '@/components/Footer';
+import Navbar from '@/components/Navbar';
 
-const inter = Inter({ subsets: ["latin"], display: "swap" });
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+});
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://mpsc.ai"),
-  title: {
-    default: "MPSC.ai – Precision Utilities & Cut-Off Intelligence for Maharashtra Aspirants",
-    template: "%s | MPSC.ai",
-  },
-  description:
-    "Official-grade MPSC utilities: Historical Cut-Off & Vacancy Explorer, Topper Marathi Booklist, 300-DPI OMR Sheet Generator, Photo/Signature Resizer, Remington Typing Simulator, and Age Eligibility Calculator.",
-};
+const mukta = Mukta({
+  weight: ['400', '500', '600', '700'],
+  subsets: ['devanagari', 'latin'],
+  variable: '--font-mukta',
+  display: 'swap',
+});
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" style={{ colorScheme: "light" }} suppressHydrationWarning>
-      <body
-        className={`${inter.className} min-h-screen flex flex-col bg-surface text-ink antialiased selection:bg-brand/15 selection:text-brand`}
-        suppressHydrationWarning
-      >
+    <html lang="en" className={`${inter.variable} ${mukta.variable}`}>
+      <body className="font-sans antialiased bg-slate-50 text-slate-900 overflow-x-hidden min-w-[320px]">
         <Navbar />
-        <div className="flex-1">{children}</div>
+        {children}
         <Footer />
       </body>
     </html>

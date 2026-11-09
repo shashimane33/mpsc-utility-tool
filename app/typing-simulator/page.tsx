@@ -7,12 +7,13 @@ import ActiveWordHelper from '@/components/ActiveWordHelper';
 import TypingMetric from '@/components/TypingMetric';
 import WordRenderer from '@/components/WordRenderer';
 import TypingRulesInfo from '@/components/TypingRulesInfo';
-import { AdSpace } from '@/components/AdSpace';
+import AdSpace from '@/components/AdSpace';
 import { Keyboard, Play, RotateCcw, CheckCircle2, XCircle, ChevronDown, Square, ArrowUpRight, Loader2 } from 'lucide-react';
 
 import { LanguageKey, DurationKey, TestResult } from '@/types/typing';
 import { ERROR_LIMIT, CHUNK, LANGUAGES, DURATIONS, MARATHI_MAP } from '@/utils/typingConstants';
 import { formatTime, evaluate } from '@/utils/typingHelpers';
+import ToolLinkMesh from '@/components/ToolLinkMesh';
 
 export default function TypingSimulatorPage() {
   const [phase, setPhase] = useState<'setup' | 'active' | 'result'>('setup');
@@ -334,8 +335,8 @@ export default function TypingSimulatorPage() {
           <TypingRulesInfo />
         </div>
       </div>
-
-      <AdSpace type="grid" />
+      <ToolLinkMesh currentPath="/typing-simulator" />
+      <AdSpace />
     </main>
   );
 }

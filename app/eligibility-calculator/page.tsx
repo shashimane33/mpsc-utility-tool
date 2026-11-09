@@ -12,8 +12,9 @@ import {
 import EligibilityForm from '@/components/EligibilityForm';
 import EligibilityCard from '@/components/EligibilityCard';
 import EligibilitySeoGuide from '@/components/EligibilitySeoGuide';
-import { AdSpace } from '@/components/AdSpace';
+import  AdSpace from '@/components/AdSpace';
 import { CalendarCheck, CalendarClock, Sparkles, UserCheck, Zap } from 'lucide-react';
+import ToolLinkMesh from '@/components/ToolLinkMesh';
 
 const INITIAL_PROFILE: CandidateProfile = {
   dobDay: '',
@@ -223,7 +224,8 @@ export default function EligibilityCalculatorPage() {
       </div>
 
       <EligibilitySeoGuide />
-      <AdSpace type="grid" />
+      <ToolLinkMesh currentPath="/eligibility-calculator" />
+      <AdSpace />
     </main>
   );
 }

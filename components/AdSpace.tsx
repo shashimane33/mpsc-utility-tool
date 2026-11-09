@@ -1,173 +1,175 @@
-import React from 'react';
-import Link from 'next/link';
-import {
-  Keyboard,
-  Crop,
-  ArrowUpRight,
-  ShieldCheck,
-  BarChart3,
-  BookMarked,
-  FileText,
-} from 'lucide-react';
+"use client";
 
-interface AdSpaceProps {
-  type?: 'bottom' | 'sidebar' | 'grid';
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ArrowUpRight, GraduationCap, CheckCircle, Sparkles } from 'lucide-react';
+import { ACTIVE_SPONSOR } from '@/config/sponsor';
+
+export type CampaignId = 'photo-resizer' | 'mpsc-booklist' | 'omr-generator' | 'coaching-sponsor';
+
+interface AdCampaign {
+  id: CampaignId;
+  sponsorName: string;
+  badge: string;
+  hook: string;
+  description: string;
+  features: string[];
+  ctaText: string;
+  targetUrl: string;
+  logoSrc?: string;
+  gradientClasses: string;
+  buttonClasses: string;
+  badgeClasses: string;
+  isExternalSponsor?: boolean;
 }
 
-export function AdSpace({ type = 'bottom' }: AdSpaceProps) {
-  if (type === 'sidebar') {
-    return (
-      <div className="w-72 space-y-4">
-        {/* Primary Card: Remington Marathi Typing Simulator */}
-        <div className="rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs">
-          <div className="flex items-center justify-between mb-3">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-ink">
-              <Keyboard className="h-3 w-3 text-brand" />
-              Group C Skill Test
-            </span>
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
-          </div>
-          <h3 className="text-sm font-extrabold text-ink leading-snug">
-            लिपिक-टंकलेखक किंवा कर सहाय्यक मुख्य परीक्षा देताय?
-          </h3>
-          <p className="mt-1.5 text-xs font-medium text-muted leading-relaxed">
-            आयोगाच्या रेमिंग्टन मराठी (30 WPM) आणि इंग्रजी (40 WPM) टायपिंग टेस्टचा घरबसल्या अचूक सराव करा.
-          </p>
-          <Link
-            href="/typing-simulator"
-            className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-ink/90"
-          >
-            टायपिंग टेस्ट सुरू करा
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
+const AD_INVENTORY: Record<CampaignId, AdCampaign> = {
+  'photo-resizer': {
+    id: 'photo-resizer',
+    sponsorName: 'MPSC.ai Tools',
+    badge: 'MahaOnline Portal Ready',
+    hook: 'अर्जात फोटो किंवा सही रिजेक्ट होण्याच्या टेन्शनमधून आत्ताच मुक्त व्हा!',
+    description: 'MahaOnline च्या अचूक पिक्सेल आणि KB च्या नियमानुसार सेकंदात फोटो आणि सही क्रॉप व कॉम्प्रेस करा.',
+    features: ['100% Client-Side Privacy', 'Exact MPSC Dimension Presets'],
+    ctaText: 'आता फोटो रिसाईज करा →',
+    targetUrl: '/photo-resizer',
+    gradientClasses: 'from-slate-950 via-slate-900 to-indigo-950 border-indigo-500/30',
+    buttonClasses: 'bg-white text-slate-950 hover:bg-slate-100',
+    badgeClasses: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/30',
+  },
+  'mpsc-booklist': {
+    id: 'mpsc-booklist',
+    sponsorName: 'MPSC.ai Library',
+    badge: 'Topper Verified • 2026 Edition',
+    hook: 'पोलिस अधीक्षक किंवा डेप्युटी कलेक्टर होण्यासाठी कोणती पुस्तके वाचली पाहिजेत?',
+    description: 'लक्ष्मीकांत, रंजन कोळंबे आणि किरण देसले सर यांच्या MPSC प्रमाणित पुस्तकांची संपूर्ण यादी.',
+    features: ['Subject-wise Filtering', 'Direct Publisher Links'],
+    ctaText: 'अधिकृत बुकलिस्ट पहा →',
+    targetUrl: '/mpsc-booklist',
+    gradientClasses: 'from-slate-950 via-emerald-950 to-slate-900 border-emerald-500/30',
+    buttonClasses: 'bg-emerald-400 text-slate-950 hover:bg-emerald-300',
+    badgeClasses: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
+  },
+  'omr-generator': {
+    id: 'omr-generator',
+    sponsorName: 'MPSC.ai Practice',
+    badge: 'Printable PDF Sheets',
+    hook: 'ऑफलाइन सरावासाठी अधिकृत पॅटर्नच्या MPSC OMR शीट डाउनलोड करा!',
+    description: 'राज्यसेवा आणि कंबाइन पूर्व परीक्षेच्या सरावासाठी ५०, ८० आणि १०० प्रश्नांच्या अचूक OMR उत्तरपत्रिका.',
+    features: ['Negative Marking Layout', 'Instant A4 Print Ready'],
+    ctaText: 'OMR शीट डाउनलोड करा →',
+    targetUrl: '/omr-generator',
+    gradientClasses: 'from-slate-950 via-amber-950/40 to-slate-900 border-amber-500/30',
+    buttonClasses: 'bg-amber-400 text-slate-950 hover:bg-amber-300',
+    badgeClasses: 'bg-amber-400/20 text-amber-300 border-amber-400/30',
+  },
+  'coaching-sponsor': {
+    id: 'coaching-sponsor',
+    sponsorName: 'Physics Wallah (MPSC Wallah)',
+    badge: 'Featured Partner Batch • 2027',
+    hook: 'सक्षम (Saksham 4.0): MPSC Rajyaseva & Combined Foundation Batch',
+    description: 'महाराष्ट्रभरातील विद्यार्थ्यांसाठी मराठी व इंग्रजी माध्यमातून लाईव्ह लेक्चर्स, वैयक्तिक मेंटॉरशिप आणि टेस्ट सिरीज.',
+    features: ['5200+ Live Classes', '100+ Full Mock Tests'],
+    ctaText: 'बॅचची माहिती तपासा →',
+    targetUrl: 'https://www.pw.live/state-psc/mpsc/batches',
+    logoSrc: '/ads/coaching-sponsor.png',
+    gradientClasses: 'from-slate-950 via-blue-950 to-amber-950/40 border-amber-500/40',
+    buttonClasses: 'bg-amber-400 text-slate-950 hover:bg-amber-300 shadow-amber-400/20',
+    badgeClasses: 'bg-amber-400 text-slate-950 font-black',
+    isExternalSponsor: true,
+  },
+};
 
-        {/* Secondary Card: Historical Cut-Off Explorer */}
-        <div className="rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-ink mb-2.5">
-            <BarChart3 className="h-3 w-3 text-brand" />
-            2021–2026 डेटा
-          </span>
-          <h3 className="text-sm font-extrabold text-ink leading-snug">
-            मागील ४ वर्षांचा MPSC कट-ऑफ आणि जागांचा ट्रेंड
-          </h3>
-          <p className="mt-1 text-xs font-medium text-muted leading-relaxed">
-            राज्यसेवा आणि कम्बाईन परीक्षेतील प्रवर्गनिहाय कट-ऑफ गुणांची तुलना पहा.
-          </p>
-          <Link
-            href="/mpsc-cut-offs"
-            className="mt-3.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-surface px-4 py-2 text-xs font-extrabold text-ink transition-colors hover:bg-slate-100"
-          >
-            Cut-Offs पहा
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </div>
-    );
-  }
+export default function AdSpace() {
+  const pathname = usePathname();
+  const [imgError, setImgError] = useState(false);
 
-  if (type === 'grid') {
-    return (
-      <section
-        aria-label="Explore More MPSC Utilities"
-        className="grid grid-cols-1 gap-4 md:grid-cols-3"
-      >
-        <Link
-          href="/mpsc-cut-offs"
-          className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-ink">
-                <BarChart3 className="h-3.5 w-3.5 text-brand" />
-                Cut-Off Explorer
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
-            </div>
-            <h3 className="text-sm sm:text-base font-extrabold text-ink">
-              मागील ४ वर्षांचा MPSC कट-ऑफ आणि जागांचा ट्रेंड
-            </h3>
-            <p className="mt-1 text-xs font-medium text-muted leading-relaxed">
-              राज्यसेवा, PSI, STI, ASO आणि गट-क पदांचे अधिकृत प्रवर्गनिहाय कट-ऑफ तपासा.
-            </p>
-          </div>
-        </Link>
+  // ── SCENARIO 1: Global Sponsor Override ──
+  let activeCampaign: AdCampaign;
+  
+  if (ACTIVE_SPONSOR.hasActiveSponsor && AD_INVENTORY[ACTIVE_SPONSOR.campaignId]) {
+    activeCampaign = AD_INVENTORY[ACTIVE_SPONSOR.campaignId];
+  } else {
+    // ── SCENARIO 2: Dynamic Fallback Rotation (Excluding current page) ──
+    const housePool: CampaignId[] = ['photo-resizer', 'mpsc-booklist', 'omr-generator'];
+    const eligible = housePool.filter((id) => AD_INVENTORY[id].targetUrl !== pathname);
+    
+    // Pick an eligible house tool based on pathname length (deterministic rotation per page without re-renders)
+    const fallbackId = eligible.length > 0 
+      ? eligible[pathname.length % eligible.length] 
+      : 'photo-resizer';
 
-        <Link
-          href="/mpsc-booklist"
-          className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-ink">
-                <BookMarked className="h-3.5 w-3.5 text-brand" />
-                Toppers Booklist
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
-            </div>
-            <h3 className="text-sm sm:text-base font-extrabold text-ink">
-              अधिकारी झालेले विद्यार्थी वाचतात ती प्रमाणित मराठी पुस्तके
-            </h3>
-            <p className="mt-1 text-xs font-medium text-muted leading-relaxed">
-              लक्ष्मीकांत, रंजन कोळंबे, किरण देसले आणि सवदी यांच्या नवीन आवृत्त्यांची यादी.
-            </p>
-          </div>
-        </Link>
-
-        <Link
-          href="/omr-generator"
-          className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-ink">
-                <FileText className="h-3.5 w-3.5 text-brand" />
-                Practice Utility
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
-            </div>
-            <h3 className="text-sm sm:text-base font-extrabold text-ink">
-              सरावासाठी A4 MPSC OMR शीट डाउनलोड करा
-            </h3>
-            <p className="mt-1 text-xs font-medium text-muted leading-relaxed">
-              ५०, ८० आणि १०० प्रश्नांच्या सरावासाठी प्रिंट-रेडी A4 OMR उत्तरपत्रिका (PDF).
-            </p>
-          </div>
-        </Link>
-      </section>
-    );
+    activeCampaign = AD_INVENTORY[fallbackId];
   }
 
   return (
-    <div className="w-full rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-surface text-brand">
-            <Crop className="h-5 w-5" />
+    <aside
+      aria-label="Sponsored Academic Advertisement"
+      className={`w-full my-8 overflow-hidden rounded-2xl border bg-gradient-to-r p-6 sm:p-8 text-white shadow-2xl relative ${activeCampaign.gradientClasses}`}
+    >
+      <div className="absolute right-0 top-0 h-64 w-64 rounded-full bg-white/5 blur-3xl pointer-events-none" />
+      <div className="absolute left-0 bottom-0 h-48 w-48 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
+
+      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="flex items-start gap-4 sm:gap-5 max-w-3xl">
+          <div className="shrink-0 pt-1">
+            {activeCampaign.logoSrc && !imgError ? (
+              <img
+                src={activeCampaign.logoSrc}
+                alt={activeCampaign.sponsorName}
+                onError={() => setImgError(true)}
+                className="w-20 h-20 sm:w-20 sm:h-20 rounded-2xl object-cover bg-white/90 border border-white/30 p-2 shadow-lg"
+              />
+            ) : (
+              <div className="w-20 h-20 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg">
+                <GraduationCap className="h-10 w-10 stroke-[2.2]" />
+              </div>
+            )}
           </div>
-          <div className="min-w-0">
+
+          <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-brand">
-                mpsconline.gov.in टूल
+              <span className={`inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-md border ${activeCampaign.badgeClasses}`}>
+                <Sparkles className="h-3 w-3 fill-current" />
+                {activeCampaign.sponsorName}
               </span>
-              <span className="text-[11px] font-semibold text-muted">
-                • अधिकृत 20–50 KB निकष
+              <span className="text-[11px] font-medium text-slate-300">
+                • {activeCampaign.badge}
               </span>
             </div>
-            <p className="text-xs sm:text-sm font-extrabold text-ink mt-0.5">
-              MPSC फॉर्म भरताना फोटो (20–50 KB) किंवा स्वाक्षरी (10–20 KB) रिसाईझ करायची आहे?
+
+            <h3 className="text-base sm:text-xl font-black tracking-tight text-white leading-snug font-devanagari">
+              {activeCampaign.hook}
+            </h3>
+
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-devanagari opacity-90">
+              {activeCampaign.description}
             </p>
+
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              {activeCampaign.features.map((feat, idx) => (
+                <div key={idx} className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
+                  <CheckCircle className="h-3.5 w-3.5 shrink-0" />
+                  <span>{feat}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        <Link
-          href="/photo-resizer"
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-xs font-extrabold text-white shadow-2xs transition-colors hover:bg-brand/90"
-        >
-          फोटो रिसायझर उघडा
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </Link>
+        <div className="shrink-0 flex items-center pt-3 lg:pt-0 border-t lg:border-t-0 border-white/10">
+          <Link
+            href={activeCampaign.targetUrl}
+            target={activeCampaign.isExternalSponsor ? '_blank' : undefined}
+            rel={activeCampaign.isExternalSponsor ? 'sponsored noopener noreferrer' : undefined}
+            className={`w-full lg:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl text-xs sm:text-sm font-black transition-all shadow-xl hover:scale-[1.02] active:scale-[0.98] ${activeCampaign.buttonClasses}`}
+          >
+            <span>{activeCampaign.ctaText}</span>
+            <ArrowUpRight className="h-4 w-4 shrink-0" />
+          </Link>
+        </div>
       </div>
-    </div>
+    </aside>
   );
 }

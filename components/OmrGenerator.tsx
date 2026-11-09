@@ -21,6 +21,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { downloadOmrPdf, OmrPresetCount } from '@/utils/omrPdfGenerator';
+import ToolLinkMesh from './ToolLinkMesh';
 
 const PRESET_META: { count: OmrPresetCount; tag: string; marathiTag: string }[] = [
   { count: 50, tag: 'Sectional Mock', marathiTag: 'विषयनिहाय टेस्ट' },
@@ -320,74 +321,7 @@ export default function OmrGeneratorClient() {
         </div>
       </div>
 
-      {/* ── 2. INESCAPABLE SEO INTERNAL LINK MESH ── */}
-      <section
-        aria-label="Related MPSC Preparation Utilities"
-        className="grid grid-cols-1 gap-4 md:grid-cols-3"
-      >
-        <Link
-          href="/mpsc-cut-offs"
-          className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-ink">
-                <BarChart3 className="h-3.5 w-3.5 text-brand" />
-                Cut-Off Explorer
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
-            </div>
-            <h3 className="text-sm sm:text-base font-extrabold text-ink">
-              मागील ४ वर्षांचा MPSC कट-ऑफ आणि जागांचा ट्रेंड
-            </h3>
-            <p className="mt-1 text-xs font-medium text-muted leading-relaxed">
-              OMR वर सोडवलेल्या टेस्टचे गुण आयोगाच्या अधिकृत प्रवर्गनिहाय कट-ऑफशी तपासून पहा.
-            </p>
-          </div>
-        </Link>
-
-        <Link
-          href="/mpsc-booklist"
-          className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-ink">
-                <BookMarked className="h-3.5 w-3.5 text-brand" />
-                Toppers Booklist
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
-            </div>
-            <h3 className="text-sm sm:text-base font-extrabold text-ink">
-              MPSC टॉपर्सची प्रमाणित मराठी पुस्तकांची यादी
-            </h3>
-            <p className="mt-1 text-xs font-medium text-muted leading-relaxed">
-              राज्यसेवा आणि कम्बाईन परीक्षेसाठी १००% अधिकार्‍यांनी वापरलेली मूळ संदर्भ पुस्तके.
-            </p>
-          </div>
-        </Link>
-
-        <Link
-          href="/eligibility-calculator"
-          className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-ink">
-                <CalendarCheck className="h-3.5 w-3.5 text-brand" />
-                Eligibility Engine
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
-            </div>
-            <h3 className="text-sm sm:text-base font-extrabold text-ink">
-              MPSC वयोमर्यादा व पात्रता कॅल्क्युलेटर
-            </h3>
-            <p className="mt-1 text-xs font-medium text-muted leading-relaxed">
-              तुमच्या प्रवर्गानुसार राज्यसेवा, PSI, STI आणि गट-क पदांसाठी कमाल वयोमर्यादा तपासा.
-            </p>
-          </div>
-        </Link>
-      </section>
+      <ToolLinkMesh currentPath="/omr-generator" />
     </div>
   );
 }

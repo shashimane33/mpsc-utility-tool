@@ -1,47 +1,50 @@
-import React from 'react';
+"use client";
 
-interface WordRendererProps {
-  targetWord: string;
-  typedWord?: string;
-  isActive: boolean;
+import React, { memo } from 'react';
+
+export interface WordRendererProps {
+    targetWord: string;
+    typedWord?: string;
+    isActive: boolean;
 }
 
-export default function WordRenderer({ targetWord, typedWord, isActive }: WordRendererProps) {
-  if (!isActive) {
-    let cls = 'text-slate-300';
-    if (typedWord !== undefined) {
-      cls = typedWord === targetWord ? 'text-ink font-bold' : 'text-red-600 bg-red-100 rounded border border-red-200/50';
+const WordRenderer = memo(
+    ({ targetWord, typedWord, isActive }: WordRendererProps) => {
+        let stateClasses = 'text-slate-600';
+
+        if (isActive) {
+            // Currently typing this word
+            const isCurrentlyWrong =
+                typedWord && !targetWord.startsWith(typedWord);
+            stateClasses = isCurrentlyWrong
+                ? 'bg-red-50 text-red-700 ring-1 ring-red-400 font-bold'
+                : 'bg-indigo-50 text-indigo-950 ring-1 ring-indigo-500/40 font-bold';
+        } else if (typedWord !== undefined) {
+            // Word is completed
+            stateClasses =
+                typedWord === targetWord
+                    ? 'text-emerald-700 bg-emerald-50/70'
+                    : 'text-red-600 bg-red-50 underline decoration-red-400';
+        }
+
+        return (
+            <span
+                className={`inline-block px-1.5 py-0.5 mr-1.5 mb-1.5 rounded-md transition-colors duration-75 ${stateClasses}`}
+            >
+                {targetWord}
+            </span>
+        );
+    },
+    (prevProps, nextProps) => {
+        // Only re-render this specific word span if its active status or typed string changed
+        return (
+            prevProps.isActive === nextProps.isActive &&
+            prevProps.typedWord === nextProps.typedWord &&
+            prevProps.targetWord === nextProps.targetWord
+        );
     }
-    return (
-      <div className={`inline-block mr-3 sm:mr-4 mb-3 sm:mb-4 tracking-wide ${cls}`}>
-        {targetWord}
-      </div>
-    );
-  }
+);
 
-  const typed = (typedWord || '').replace(/\uE000/g, 'ि');
+WordRenderer.displayName = 'WordRenderer';
 
-  let matchLen = 0;
-  for (let i = 0; i < typed.length; i++) {
-    if (typed[i] === targetWord[i]) matchLen++;
-    else break;
-  }
-
-  const correctPart = targetWord.slice(0, matchLen);
-  const wrongPart = typed.slice(matchLen);
-  const remainingPart = targetWord.slice(typed.length);
-
-  return (
-    <div className="inline-block mr-3 sm:mr-4 mb-3 sm:mb-4 tracking-wide bg-brand/5 border border-brand/20 rounded px-1 -mx-1">
-      <span className="text-ink font-bold">{correctPart}</span>
-      {wrongPart.length > 0 && (
-        <span className="text-red-700 bg-red-100 rounded-sm font-bold">{wrongPart}</span>
-      )}
-      <span
-        className="inline-block w-[2px] h-[1em] bg-brand animate-pulse align-middle -mx-[1px]"
-        style={{ marginBottom: '2px' }}
-      />
-      <span className="text-slate-400 font-medium">{remainingPart}</span>
-    </div>
-  );
-}
+export default WordRenderer;
