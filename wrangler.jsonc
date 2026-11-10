@@ -27,6 +27,10 @@
       }
     ]
   },
+  "routes": [
+    { "pattern": "mpsc.ai", "custom_domain": true },
+    { "pattern": "qa.mpsc.ai", "custom_domain": true }
+  ],
   // Production Environment (Triggered by 'main' branch)
   "env": {
     "production": {
