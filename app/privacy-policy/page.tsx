@@ -1,51 +1,86 @@
 // app/privacy-policy/page.tsx
-export const metadata = {
-  title: 'Privacy Policy | MPSC.ai',
-  description: 'Learn how MPSC.ai handles your data, local storage, and third-party analytics.',
+import React from 'react';
+import type { Metadata } from 'next';
+import { ShieldCheck, Lock, EyeOff, Mail } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy & Client-Side Data Security | MPSC.ai',
+  description:
+    'Learn how MPSC.ai processes your photos, signatures, and exam calculations 100% locally inside your web browser with zero server uploads.',
+  alternates: { canonical: 'https://mpsc.ai/privacy-policy' },
 };
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="max-w-4xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl mb-4">
-          Privacy Policy
+    <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
+      <header className="text-center space-y-3 border-b border-slate-200 pb-8">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-extrabold text-emerald-800">
+          <ShieldCheck className="h-4 w-4 text-emerald-600" />
+          <span>Zero-Upload Browser Architecture</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-950">
+          Privacy &amp; Data Security Policy
         </h1>
-        <p className="text-muted-foreground">
-          Last updated: November 2026
+        <p className="text-xs sm:text-sm font-bold text-slate-600">
+          Effective &amp; Last Verified: November 2026
         </p>
-      </div>
+      </header>
 
-      <div className="space-y-8">
-        {/* Section 1: Local Storage */}
-        <section className="bg-card p-8 rounded-2xl border border-border shadow-sm">
-          <h2 className="text-2xl font-bold mb-4 text-foreground">1. Data Collection & Local Storage</h2>
-          <p className="text-muted-foreground mb-4">
-            We deeply respect your privacy. <strong>MPSC.ai does not require account creation and does not store your personal data on our servers.</strong> 
+      <div className="space-y-6">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs space-y-3">
+          <div className="flex items-center gap-2.5">
+            <Lock className="h-5 w-5 text-amber-600 shrink-0" />
+            <h2 className="text-lg font-black text-slate-950">
+              1. 100% Client-Side Processing (Zero Server Uploads)
+            </h2>
+          </div>
+          <p className="text-sm font-medium text-slate-700 leading-relaxed">
+            We engineered MPSC.ai so that you never have to trust a remote server with your personal documents. When you use the <strong>MPSC Photo &amp; Signature Resizer</strong> or generate a <strong>Practice OMR Sheet PDF</strong>, all image cropping, HTML5 Canvas compression, and PDF rendering happen strictly inside your device&apos;s local memory (RAM).
           </p>
-          <p className="text-muted-foreground">
-            Any images you upload to the Photo Resizer are processed entirely within your browser and are never uploaded to the cloud. We may use your browser&apos;s local storage to save your application state (such as typing test preferences and past scores) so your experience remains seamless across sessions.
+          <p className="text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl p-4">
+            Your passport photographs, signatures, and birth dates are never transmitted to, stored on, or logged by any external cloud server.
           </p>
         </section>
 
-        {/* Section 2: Advertising & Cookies */}
-        <section className="bg-card p-8 rounded-2xl border border-border shadow-sm">
-          <h2 className="text-2xl font-bold mb-4 text-foreground">2. Google AdSense & Cookies</h2>
-          <p className="text-muted-foreground mb-4">
-            To keep MPSC.ai free for all aspirants, we use Google AdSense to display advertisements. Google uses cookies, including the DoubleClick DART cookie, to serve ads based on your prior visits to our website and other sites across the internet.
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs space-y-3">
+          <div className="flex items-center gap-2.5">
+            <EyeOff className="h-5 w-5 text-indigo-600 shrink-0" />
+            <h2 className="text-lg font-black text-slate-950">
+              2. Local Storage, Analytics &amp; Educational Sponsorships
+            </h2>
+          </div>
+          <p className="text-sm font-medium text-slate-700 leading-relaxed">
+            MPSC.ai does not require user registration, phone numbers, or email logins to access any utility.
           </p>
-          <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-2">
-            <li>Third-party vendors, including Google, use cookies to serve ads based on a user&apos;s prior visits.</li>
-            <li>Users may opt out of the use of the DART cookie by visiting the <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noreferrer" className="text-primary hover:underline">Google Ad and Content Network privacy policy</a>.</li>
-            <li>We may also use standard analytics tools (like Google Analytics) to measure site traffic and performance.</li>
+          <ul className="list-disc pl-5 space-y-2 text-sm font-medium text-slate-700 leading-relaxed">
+            <li>
+              <strong>Browser LocalStorage:</strong> We may store non-sensitive preferences (such as your last selected exam filter or typing test duration) locally in your browser so you don&apos;t have to reconfigure the tool on every visit.
+            </li>
+            <li>
+              <strong>Privacy-First Telemetry:</strong> We use aggregated, anonymized traffic metrics to monitor page speed and identify broken layouts across mobile devices.
+            </li>
+            <li>
+              <strong>Verified Partner Spotlights &amp; Affiliate Links:</strong> To keep our infrastructure 100% free for Maharashtra aspirants, we feature clearly labeled educational partner banners and book store links. Clicking an external partner link will take you to their respective domain under their privacy policy.
+            </li>
           </ul>
         </section>
 
-        {/* Section 3: Contact */}
-        <section className="bg-card p-8 rounded-2xl border border-border shadow-sm">
-          <h2 className="text-2xl font-bold mb-4 text-foreground">3. Policy Changes & Contact</h2>
-          <p className="text-muted-foreground">
-            We may update this Privacy Policy from time to time. Any changes will be posted on this page. If you have any questions regarding how your data is handled, please contact us at <a href="mailto:mpsc.ai.support@gmail.com" className="text-primary hover:underline font-medium">mpsc.ai.support@gmail.com</a>.
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs space-y-3">
+          <div className="flex items-center gap-2.5">
+            <Mail className="h-5 w-5 text-emerald-600 shrink-0" />
+            <h2 className="text-lg font-black text-slate-950">
+              3. Policy Updates &amp; Grievance Contact
+            </h2>
+          </div>
+          <p className="text-sm font-medium text-slate-700 leading-relaxed">
+            If you have any questions regarding our client-side security architecture, data accuracy, or compliance, please reach out directly to our engineering desk at{' '}
+            <a
+              href="mailto:mpsc.ai.support@gmail.com"
+              className="font-extrabold text-amber-700 underline hover:text-amber-800"
+            >
+              mpsc.ai.support@gmail.com
+            </a>
+            .
           </p>
         </section>
       </div>

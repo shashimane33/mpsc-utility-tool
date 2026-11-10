@@ -3,7 +3,9 @@
   "name": "mpsc-ai",
   "main": ".open-next/worker.js",
   "compatibility_date": "2024-12-30",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "preview_urls": false,
   "assets": {
     "directory": ".open-next/assets",
@@ -24,5 +26,39 @@
         "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
       }
     ]
+  },
+  // Production Environment (Triggered by 'main' branch)
+  "env": {
+    "production": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "marvel",
+          "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
+        }
+      ],
+      "routes": [
+        {
+          "pattern": "mpsc.ai/*",
+          "zone_name": "mpsc.ai"
+        }
+      ]
+    },
+    // QA Environment (Triggered by 'qa' branch)
+    "qa": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "marvel",
+          "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
+        }
+      ],
+      "routes": [
+        {
+          "pattern": "qa.mpsc.ai/*",
+          "zone_name": "mpsc.ai"
+        }
+      ]
+    }
   }
 }
