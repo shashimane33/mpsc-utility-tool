@@ -52,24 +52,4 @@
       ]
     }
   }
-  // "env": {
-  //   "production": {
-  //     "name": "mpsc-ai",
-  //     "routes": [
-  //       {
-  //         "pattern": "mpsc.ai/*",
-  //         "zone_name": "mpsc.ai"
-  //       }
-  //     ]
-  //   },
-  //   "qa": {
-  //     "name": "mpsc-ai",
-  //     "routes": [
-  //       {
-  //         "pattern": "qa.mpsc.ai/*",
-  //         "zone_name": "mpsc.ai"
-  //       }
-  //     ]
-  //   }
-  // }
 }
