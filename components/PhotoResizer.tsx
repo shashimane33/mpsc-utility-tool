@@ -17,7 +17,7 @@ import {
   ChevronRight,
   Sliders,
 } from 'lucide-react';
-import { AdSpace } from '@/components/AdSpace';
+import AdSpace from '@/components/AdSpace';
 import { SourceImage, ResultState, ActivePresetId, Size } from '@/types/resizer';
 import {
   ACCEPTED_TYPES,
@@ -43,6 +43,7 @@ import {
 } from '@/utils/resizerEngine';
 import { RequirementsGuide, OfficialSpecsInfo } from '@/components/ResizerGuides';
 import NumberField from '@/components/NumberField';
+import ToolLinkMesh from './ToolLinkMesh';
 
 export default function PhotoResizerClient() {
   const [source, setSource] = useState<SourceImage | null>(null);
@@ -598,19 +599,21 @@ export default function PhotoResizerClient() {
 
           <RequirementsGuide />
           <OfficialSpecsInfo />
+          <ToolLinkMesh currentPath="/photo-resizer" />
 
-          <div className="lg:hidden">
+          {/* <div className="lg:hidden">
             <AdSpace type="bottom" />
-          </div>
+          </div> */}
         </div>
 
-        <aside className="hidden shrink-0 lg:sticky lg:top-24 lg:block" suppressHydrationWarning>
+        {/* <aside className="hidden shrink-0 lg:sticky lg:top-24 lg:block" suppressHydrationWarning>
           <AdSpace type="sidebar" />
-        </aside>
+        </aside> */}
       </div>
 
       {/* ── 2. BOTTOM CONTEXTUAL TOOL MESH ── */}
-      <AdSpace type="grid" />
+      {/* <AdSpace type="grid" /> */}
+      <AdSpace />
     </div>
   );
 }

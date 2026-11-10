@@ -15,6 +15,13 @@ module.exports = {
         muted: "#475569",   // Text Secondary: WCAG AA Compliant Slate-600
         border: "#E2E8F0",  // Structural Border: Slate-200
       },
+      fontFamily: {
+        sans: ['var(--font-inter)', 'var(--font-mukta)', 'system-ui', 'sans-serif'],
+        devanagari: ['var(--font-mukta)', 'sans-serif'],
+      },
+      screens: {
+        xs: '360px', // Explicit breakpoint for compact Android viewports
+      },
     },
   },
   plugins: [],

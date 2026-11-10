@@ -1,9 +1,10 @@
 // app/mpsc-cut-offs/page.tsx
 import React from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { BarChart3, ShieldCheck, BookMarked, FileText, CalendarCheck, ArrowUpRight } from 'lucide-react';
-import CutoffExplorerClient from '@/components/CutoffExplorerClient';
+import { BarChart3, ShieldCheck } from 'lucide-react';
+import CutoffExplorerClient from '@/components/CutoffExplorer';
+import ToolLinkMesh from '@/components/ToolLinkMesh';
+import AdSpace from '@/components/AdSpace';
 
 export const metadata: Metadata = {
   title: 'MPSC Cut-Off Explorer (2021–2026) | Rajyaseva, PSI, STI, ASO & Group C Trends',
@@ -117,74 +118,8 @@ export default function CutoffsPage() {
         </div>
       </section>
 
-      {/* Contextual SEO Internal Link Mesh */}
-      <section
-        aria-label="Related MPSC Preparation Utilities"
-        className="grid grid-cols-1 gap-4 md:grid-cols-3"
-      >
-        <Link
-          href="/mpsc-booklist"
-          className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-ink">
-                <BookMarked className="h-3.5 w-3.5 text-brand" />
-                Toppers Booklist
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
-            </div>
-            <h3 className="text-sm sm:text-base font-extrabold text-ink">
-              अधिकारी झालेले विद्यार्थी वाचतात ती प्रमाणित मराठी पुस्तके
-            </h3>
-            <p className="mt-1 text-xs font-medium text-muted leading-relaxed">
-              Subject-wise standard Marathi reference books with latest edition checks for Rajyaseva &amp; Combine.
-            </p>
-          </div>
-        </Link>
-
-        <Link
-          href="/omr-generator"
-          className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-ink">
-                <FileText className="h-3.5 w-3.5 text-brand" />
-                Practice Utility
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
-            </div>
-            <h3 className="text-sm sm:text-base font-extrabold text-ink">
-              Printable A4 MPSC OMR Sheet Generator
-            </h3>
-            <p className="mt-1 text-xs font-medium text-muted leading-relaxed">
-              Download 50, 80, or 100-question practice OMR PDFs with 7-digit roll number grids for offline mocks.
-            </p>
-          </div>
-        </Link>
-
-        <Link
-          href="/eligibility-calculator"
-          className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-ink">
-                <CalendarCheck className="h-3.5 w-3.5 text-brand" />
-                Eligibility Engine
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
-            </div>
-            <h3 className="text-sm sm:text-base font-extrabold text-ink">
-              MPSC Age &amp; Attempt Limit Calculator
-            </h3>
-            <p className="mt-1 text-xs font-medium text-muted leading-relaxed">
-              Verify your exact upper age limit and attempt cap across Open, OBC, EWS, SC/ST, and PSI cadres.
-            </p>
-          </div>
-        </Link>
-      </section>
+      <ToolLinkMesh currentPath="/mpsc-cut-offs" />
+      <AdSpace />
     </main>
   );
 }

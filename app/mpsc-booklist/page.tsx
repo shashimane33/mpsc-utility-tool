@@ -3,8 +3,10 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BookMarked, ShieldCheck, BarChart3, FileText, Crop, ArrowUpRight } from 'lucide-react';
-import BooklistExplorerClient from '@/components/BooklistExplorerClient';
+import BooklistExplorerClient from '@/components/BooklistExplorer';
 import rawBooks from '@/data/mpscBooklist.json';
+import ToolLinkMesh from '@/components/ToolLinkMesh';
+import AdSpace from '@/components/AdSpace';
 
 export const metadata: Metadata = {
   title: 'MPSC Toppers Booklist in Marathi (2026) | राज्यसेवा व कम्बाईन पुस्तकांची यादी',
@@ -158,74 +160,8 @@ export default function MpscBooklistPage() {
         </div>
       </section>
 
-      {/* Contextual SEO Internal Link Mesh */}
-      <section
-        aria-label="Related MPSC Utilities"
-        className="grid grid-cols-1 gap-4 md:grid-cols-3"
-      >
-        <Link
-          href="/mpsc-cut-offs"
-          className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-ink">
-                <BarChart3 className="h-3.5 w-3.5 text-brand" />
-                Cut-Off Trends
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
-            </div>
-            <h3 className="text-sm sm:text-base font-extrabold text-ink">
-              मागील ४ वर्षांचा MPSC कट-ऑफ आणि जागांचा ट्रेंड
-            </h3>
-            <p className="mt-1 text-xs font-medium text-muted leading-relaxed">
-              Check category-wise Prelims &amp; Mains qualifying marks paired with total vacancies.
-            </p>
-          </div>
-        </Link>
-
-        <Link
-          href="/omr-generator"
-          className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-ink">
-                <FileText className="h-3.5 w-3.5 text-brand" />
-                Mock Test OMR
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
-            </div>
-            <h3 className="text-sm sm:text-base font-extrabold text-ink">
-              सरावासाठी A4 MPSC OMR शीट डाउनलोड करा
-            </h3>
-            <p className="mt-1 text-xs font-medium text-muted leading-relaxed">
-              Print clean 50, 80, or 100-question OMR answer sheets for timed offline PYQ practice.
-            </p>
-          </div>
-        </Link>
-
-        <Link
-          href="/photo-resizer"
-          className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-ink">
-                <Crop className="h-3.5 w-3.5 text-brand" />
-                Portal Utility
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
-            </div>
-            <h3 className="text-sm sm:text-base font-extrabold text-ink">
-              MPSC प्रोफाईल फोटो व स्वाक्षरी रिसायझर
-            </h3>
-            <p className="mt-1 text-xs font-medium text-muted leading-relaxed">
-              Format your passport photo (20–50 KB) and signature (10–20 KB) for mpsconline.gov.in.
-            </p>
-          </div>
-        </Link>
-      </section>
+      <ToolLinkMesh currentPath="/mpsc-booklist" />
+      <AdSpace />
     </main>
   );
 }

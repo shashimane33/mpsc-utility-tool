@@ -12,7 +12,7 @@ import {
   Sparkles,
   ArrowUpRight,
 } from 'lucide-react';
-import { AdSpace } from '@/components/AdSpace';
+import AdSpace from '@/components/AdSpace';
 
 const flagshipTools = [
   {
@@ -215,8 +215,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Bottom SEO Bridge */}
-      <AdSpace type="grid" />
+      {/* <AdSpace /> */}
     </main>
   );
 }
