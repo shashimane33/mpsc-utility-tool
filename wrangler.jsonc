@@ -18,43 +18,16 @@
       "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
     }
   ],
-  // // Production Environment (Triggered by 'main' branch)
-  // "env": {
-  //   "production": {
-  //     "d1_databases": [
-  //       {
-  //         "binding": "DB",
-  //         "database_name": "marvel",
-  //         "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
-  //       }
-  //     ],
-  //     "routes": [
-  //       {
-  //         "pattern": "mpsc.ai/*",
-  //         "zone_name": "mpsc.ai"
-  //       }
-  //     ]
-  //   },
-  //   // QA Environment (Triggered by 'qa' branch)
-  //   "qa": {
-  //     "d1_databases": [
-  //       {
-  //         "binding": "DB",
-  //         "database_name": "marvel",
-  //         "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
-  //       }
-  //     ],
-  //     "routes": [
-  //       {
-  //         "pattern": "qa.mpsc.ai/*",
-  //         "zone_name": "mpsc.ai"
-  //       }
-  //     ]
-  //   }
-  // }
+  // Production Environment (Triggered by 'main' branch)
   "env": {
     "production": {
-      "name": "mpsc-ai",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "marvel",
+          "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
+        }
+      ],
       "routes": [
         {
           "pattern": "mpsc.ai/*",
@@ -62,8 +35,15 @@
         }
       ]
     },
+    // QA Environment (Triggered by 'qa' branch)
     "qa": {
-      "name": "mpsc-ai",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "marvel",
+          "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
+        }
+      ],
       "routes": [
         {
           "pattern": "qa.mpsc.ai/*",
@@ -72,4 +52,24 @@
       ]
     }
   }
+  // "env": {
+  //   "production": {
+  //     "name": "mpsc-ai",
+  //     "routes": [
+  //       {
+  //         "pattern": "mpsc.ai/*",
+  //         "zone_name": "mpsc.ai"
+  //       }
+  //     ]
+  //   },
+  //   "qa": {
+  //     "name": "mpsc-ai",
+  //     "routes": [
+  //       {
+  //         "pattern": "qa.mpsc.ai/*",
+  //         "zone_name": "mpsc.ai"
+  //       }
+  //     ]
+  //   }
+  // }
 }
