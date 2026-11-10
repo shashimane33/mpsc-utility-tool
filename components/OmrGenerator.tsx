@@ -21,7 +21,6 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { downloadOmrPdf, OmrPresetCount } from '@/utils/omrPdfGenerator';
-import ToolLinkMesh from './ToolLinkMesh';
 
 const PRESET_META: { count: OmrPresetCount; tag: string; marathiTag: string }[] = [
   { count: 50, tag: 'Sectional Mock', marathiTag: 'विषयनिहाय टेस्ट' },
@@ -135,11 +134,10 @@ export default function OmrGeneratorClient() {
                         type="button"
                         disabled={isGenerating}
                         onClick={() => setQCount(item.count)}
-                        className={`flex flex-col items-center justify-center rounded-xl border p-3 transition-all cursor-pointer disabled:opacity-60 ${
-                          active
+                        className={`flex flex-col items-center justify-center rounded-xl border p-3 transition-all cursor-pointer disabled:opacity-60 ${active
                             ? 'border-brand bg-brand/5 text-brand shadow-2xs ring-1 ring-brand'
                             : 'border-slate-200 bg-surface text-ink hover:border-slate-300'
-                        }`}
+                          }`}
                       >
                         <span className="text-xl font-black leading-none">{item.count}</span>
                         <span className="mt-1 text-[10px] font-extrabold uppercase tracking-wider">
@@ -271,9 +269,8 @@ export default function OmrGeneratorClient() {
                 <button
                   type="button"
                   onClick={() => setZoomMode('fit')}
-                  className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
-                    zoomMode === 'fit' ? 'bg-brand text-white' : 'text-slate-300 hover:text-white'
-                  }`}
+                  className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${zoomMode === 'fit' ? 'bg-brand text-white' : 'text-slate-300 hover:text-white'
+                    }`}
                 >
                   <ZoomOut className="h-3 w-3" />
                   Fit Screen
@@ -281,9 +278,8 @@ export default function OmrGeneratorClient() {
                 <button
                   type="button"
                   onClick={() => setZoomMode('actual')}
-                  className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
-                    zoomMode === 'actual' ? 'bg-brand text-white' : 'text-slate-300 hover:text-white'
-                  }`}
+                  className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${zoomMode === 'actual' ? 'bg-brand text-white' : 'text-slate-300 hover:text-white'
+                    }`}
                 >
                   <ZoomIn className="h-3 w-3" />
                   100% Zoom
@@ -321,7 +317,6 @@ export default function OmrGeneratorClient() {
         </div>
       </div>
 
-      <ToolLinkMesh currentPath="/omr-generator" />
     </div>
   );
 }
@@ -551,9 +546,8 @@ function OmrSheetPreview({
                         {range(startQ, endQ).map((qNum, rIdx) => (
                           <div
                             key={qNum}
-                            className={`grid grid-cols-[26px_1fr] items-center ${
-                              rIdx % 2 === 1 ? 'bg-brand/[0.03]' : ''
-                            }`}
+                            className={`grid grid-cols-[26px_1fr] items-center ${rIdx % 2 === 1 ? 'bg-brand/[0.03]' : ''
+                              }`}
                           >
                             <span className="pr-1.5 text-right text-[9px] font-extrabold text-brand leading-none">
                               {qNum}

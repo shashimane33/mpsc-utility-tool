@@ -1,40 +1,64 @@
 /* app/globals.css */
 @import "tailwindcss";
 
-/*
- * CRITICAL: Explicitly scan all directories containing Tailwind class names,
- * including /data so dynamic spine/badge classes in JSON are compiled.
- */
-@source "../app/**/*.{js,jsx,ts,tsx}";
-@source "../components/**/*.{js,jsx,ts,tsx}";
-@source "../data/**/*.{json}";
+@layer base {
+  :root {
+    --color-ink: #0f172a;      /* Deep Slate 900 for crisp primary headings */
+    --color-muted: #334155;    /* Upgraded from washed-out gray to Slate 700 for WCAG AA contrast */
+    --color-surface: #f8fafc;  /* Clean Slate 50 background surface */
+    --color-card: #ffffff;     /* Pure white card surface */
+    --color-brand: #ea580c;    /* High-authority MPSC Saffron/Amber accent */
+  }
 
-@theme {
-  /* Sans font stack — maps to font-sans utility */
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
 
-  /* ── Enterprise Brand Palette (WCAG AA/AAA Compliant) ─────────────────── */
-  --color-brand:   #FF6B00; /* Reserved strictly for Primary CTAs & Active States */
-  --color-surface: #F8FAFC; /* Cool Alabaster Slate Background */
-  --color-card:    #FFFFFF; /* Pure White Surface Containers */
-  --color-ink:     #0F172A; /* Deep Slate-900 Primary Typography */
-  --color-muted:   #475569; /* Slate-600 Secondary Text (Passes WCAG AA > 5.8:1) */
-  --color-border:  #E2E8F0; /* Slate-200 Structural Hairline */
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    overflow-x: hidden;
+    min-width: 320px;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
 }
 
-/* Hard-lock to light mode — prevents OS dark mode from bleeding in */
-:root {
-  color-scheme: light only;
-}
-
-html {
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
-}
-
-html,
-body {
-  background-color: var(--color-surface);
+/* Map custom semantic utility classes used across existing components */
+.text-ink {
   color: var(--color-ink);
-  overflow-x: hidden;
+}
+
+.text-muted {
+  color: var(--color-muted);
+}
+
+.bg-surface {
+  background-color: var(--color-surface);
+}
+
+.bg-card {
+  background-color: var(--color-card);
+}
+
+.bg-brand {
+  background-color: var(--color-brand);
+}
+
+.text-brand {
+  color: var(--color-brand);
+}
+
+.border-brand {
+  border-color: var(--color-brand);
+}
+
+body {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+/* Ensure Devanagari script never clips matras/velantis vertically */
+.font-devanagari {
+  font-family: var(--font-mukta), var(--font-inter), sans-serif;
+  line-height: 1.75;
 }
