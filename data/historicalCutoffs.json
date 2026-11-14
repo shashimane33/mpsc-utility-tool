@@ -220,7 +220,7 @@
       {
         "postId": "aso-prelims",
         "postName": "Assistant Section Officer (ASO)",
-        "shortCode": "ASO",
+        "shortCode": "ASO Prelims",
         "cycles": [
           {
             "year": 2023,
@@ -437,7 +437,7 @@
       {
         "postId": "psi-prelims",
         "postName": "Police Sub-Inspector (PSI)",
-        "shortCode": "PSI",
+        "shortCode": "PSI Prelims",
         "cycles": [
           {
             "year": 2025,
@@ -758,7 +758,7 @@
       {
         "postId": "clerk-typist-mains",
         "postName": "Clerk-Typist (Group C)",
-        "shortCode": "CLERK - TYPIST MAINS",
+        "shortCode": "CLERK - TYPIST Mains",
         "cycles": [
           {
             "year": 2024,
