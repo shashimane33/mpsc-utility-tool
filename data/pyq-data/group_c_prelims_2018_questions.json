@@ -999,7 +999,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "योग्य जोड्या जुळवा :\nस्तंभ अ (मुख्य नद्या)\nस्तंभ ब (उपनद्या)\n",
+      "question": "योग्य जोड्या जुळवा :\nस्तंभ अ (मुख्य नद्या)\t स्तंभ ब (उपनद्या)\n",
       "match_pairs": [
         { "left_label": "अ", "left_text": "तापी", "right_label": "I", "right_text": "पंचगंगा" },
         { "left_label": "ब", "left_text": "गोदावरी", "right_label": "II", "right_text": "इंद्रायणी" },
@@ -1014,7 +1014,7 @@
       ]
     },
     "english": {
-      "question": "Match the correct pairs :\nColumn A (Main Rivers)\nColumn B (Tributaries)\n",
+      "question": "Match the correct pairs :\nColumn A (Main Rivers)\t Column B (Tributaries)\n",
       "match_pairs": [
         { "left_label": "a", "left_text": "Tapi", "right_label": "I", "right_text": "Panchganga" },
         { "left_label": "b", "left_text": "Godavari", "right_label": "II", "right_text": "Indrayani" },
