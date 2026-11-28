@@ -22,3 +22,12 @@ Living record of technical decisions, constraints, and non-obvious trade-offs so
 - Offline timer/grace policy during network loss in Exam Mode.
 - Guest auth handoff mechanism across login/OAuth callback.
 - Weak-subject minimum sample threshold.
+
+## Phase 2 — D1 Schema, Migrations & Validation Decisions
+- **2026-11-29 — Baseline Migration (`0001_baseline_existing_tables.sql`):** Uses `CREATE TABLE IF NOT EXISTS` matching the live `marvel-qa` / `marvel` DDL (`pyq_exams`, `pyq_questions`, `typing_passages`). No-op on live DBs; initializes fresh local/CI/Vitest DBs identically so all environments share one migration chain.
+- **2026-11-29 — TEXT Primary Keys & Additive Hardening (`0002`):** Preserved existing `TEXT` IDs on `pyq_exams` and `pyq_questions`. Added `publication_status` (default `'draft'`), `slug`, `seo_title`, `seo_description`, `published_at`, and `updated_at`. Upgraded `(exam_id, q_no)` to a `UNIQUE` index and added `(exam_id, subject, is_canceled)` for Custom PYQ Practice.
+- **2026-11-29 — Attempt Concurrency & Immutability (`0003`):** Enforced one active/paused official-paper attempt per `(user_id, source_exam_id, mode)` via partial unique index `uq_prep_attempts_active_official` without blocking `custom_practice`. `prep_attempt_questions` snapshots question content, options, marks, and `correct_option` without `ON DELETE CASCADE` from `pyq_questions`.
+- **2026-11-29 — Study Tools & Server-Side Flags (`0004`, `0005`):** Added `prep_bookmarks`, append-only `prep_mistake_events`, stateful `prep_mistake_items`, `prep_feature_flags`, and `prep_guest_sample_questions`.
+- **2026-11-29 — Migration-Backed Integration Tests:** `vitest.d1.config.mts` loads all `migrations/*.sql` files into isolated Miniflare D1 and executes statements sequentially in `tests/integration/applyMigrations.ts` (normalizing Windows `\r\n` endings).
+- **2026-11-29 — Publication Gate Validator (`scripts/validate-pyq-data.mjs`):** Papers remain `'draft'` until validated. Validator enforces 1-based `correct_option` (`NULL` allowed only when `is_canceled = 1`), bilingual JSON integrity, `options: [null]` mapped to 4 selectable image choices, and `public/` image asset existence.
+- **2026-11-29 — Curated Guest Sample (`0006`):** Deterministically seeded 25 non-cancelled questions from `mpsc-group-c-prelims-2018` balanced round-robin across subjects and ordered by original `q_no`. Safe no-op on empty test DBs.

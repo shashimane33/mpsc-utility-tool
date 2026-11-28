@@ -18,7 +18,9 @@
     "test:unit:watch": "vitest --config vitest.unit.config.ts",
     "test:integration": "vitest run --config vitest.d1.config.mts",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "db:validate:local": "node scripts/validate-pyq-data.mjs",
+    "db:validate:qa": "node scripts/validate-pyq-data.mjs --qa"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.15",
