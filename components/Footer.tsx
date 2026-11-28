@@ -28,7 +28,7 @@ export default function Footer() {
 
             <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-800">
               <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
-              <span>100% Browser Processing • Zero Server Uploads</span>
+              <span>Browser-local utilities (zero file uploads) • Account-synced MPSC Prep progress</span>
             </div>
           </div>
 
@@ -38,6 +38,12 @@ export default function Footer() {
               MPSC Exam Utilities &amp; Data Hubs
             </h3>
             <div className="grid grid-cols-2 gap-2.5 text-xs sm:text-sm font-bold text-slate-700">
+              <Link href="/prep" className="hover:text-amber-600 transition-colors">
+                MPSC Prep
+              </Link>
+              <Link href="/prep/previous-papers" className="hover:text-amber-600 transition-colors">
+                Previous Year Papers
+              </Link>
               <Link href="/mpsc-cut-offs" className="hover:text-amber-600 transition-colors">
                 MPSC Cut-Off Explorer
               </Link>

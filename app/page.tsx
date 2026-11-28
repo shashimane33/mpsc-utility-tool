@@ -14,6 +14,7 @@ import {
   ArrowRight,
   Landmark,
 } from 'lucide-react';
+import { PrepSpotlightBanner } from '@/features/prep/components/PrepSpotlightBanner';
 
 interface UtilityToolCard {
   slug: string;
@@ -134,7 +135,7 @@ export default function HomePage() {
           </h1>
 
           <p className="mx-auto mt-5 max-w-2xl text-sm sm:text-base font-medium text-slate-700 leading-relaxed">
-            Stop struggling with MahaOnline photo upload rejections, broken Marathi Remington keyboards, and scattered cut-off PDFs. Every tool runs 100% free and directly inside your browser.
+            Stop struggling with MahaOnline photo upload rejections, broken Marathi Remington keyboards, and scattered cut-off PDFs. Every utility tool runs 100% free and directly inside your browser.
           </p>
 
           {/* Verified Commission Nomenclature Pills */}
@@ -145,17 +146,21 @@ export default function HomePage() {
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 border border-slate-200/80">
               <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
-              100% Browser Processing (Zero Server Uploads)
+              Utilities Run 100% in Browser
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 border border-slate-200/80">
               <Sparkles className="h-4 w-4 text-amber-600 shrink-0" />
-              Zero Sign-Up or Watermarks
+              No Sign-Up for Utilities • Zero Watermarks
             </span>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-14">
+      <div className="pt-8">
+        <PrepSpotlightBanner />
+      </div>
+
+      <div className="mx-auto max-w-7xl px-4 pt-2 pb-12 sm:px-6 lg:px-8 space-y-14">
         {/* Section 1: Application & Skill Test Utilities */}
         <section aria-labelledby="application-tools-heading">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6 border-b border-slate-200 pb-4">
@@ -171,7 +176,7 @@ export default function HomePage() {
               </p>
             </div>
             <span className="self-start sm:self-auto inline-flex items-center rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
-              Instant Browser Execution
+              100% Client-Side • Instant Execution
             </span>
           </div>
 

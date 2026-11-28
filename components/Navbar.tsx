@@ -12,12 +12,19 @@ import {
     Keyboard,
     Calculator,
     ShieldCheck,
+    BookOpenCheck,
     Menu,
     X,
     Landmark,
 } from 'lucide-react';
 
-const NAV_ITEMS = [
+const NAV_ITEMS: Array<{
+    href: string;
+    label: string;
+    icon: React.ElementType;
+    accent?: boolean;
+}> = [
+    { href: '/prep', label: 'MPSC Prep', icon: BookOpenCheck, accent: true },
     { href: '/mpsc-cut-offs', label: 'Cut-Offs', icon: BarChart3 },
     { href: '/mpsc-booklist', label: 'Booklist', icon: BookMarked },
     { href: '/omr-generator', label: 'OMR Sheet', icon: FileText },
@@ -48,22 +55,27 @@ export default function Navbar() {
                     </div>
                 </Link>
 
-                {/* All 6 Core Utilities Directly Accessible (Zero Redundant Dropdowns) */}
+                {/* Core Prep Hub & 6 Utilities Directly Accessible */}
                 <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-1">
                     {NAV_ITEMS.map((item) => {
                         const Icon = item.icon;
-                        const isActive = pathname === item.href;
+                        const isActive =
+                            item.href === '/prep'
+                                ? pathname === '/prep' || pathname.startsWith('/prep/')
+                                : pathname === item.href;
                         return (
                             <Link
                                 key={item.href}
                                 href={item.href}
-                                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition-colors ${isActive
-                                        ? 'bg-amber-50 text-amber-900 border border-amber-200/80'
-                                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
+                                className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 xl:px-3 py-2 text-xs transition-colors ${isActive
+                                        ? 'font-extrabold bg-amber-50 text-amber-900 border border-amber-200/80'
+                                        : item.accent
+                                            ? 'font-semibold text-amber-700 hover:bg-amber-50 hover:text-amber-900'
+                                            : 'font-extrabold text-slate-700 hover:bg-slate-100 hover:text-slate-950'
                                     }`}
                             >
                                 <Icon
-                                    className={`h-3.5 w-3.5 shrink-0 ${isActive ? 'text-amber-600' : 'text-slate-500'
+                                    className={`h-3.5 w-3.5 shrink-0 ${isActive || item.accent ? 'text-amber-600' : 'text-slate-500'
                                         }`}
                                 />
                                 <span>{item.label}</span>
@@ -71,12 +83,6 @@ export default function Navbar() {
                         );
                     })}
                 </nav>
-
-                {/* Privacy Trust Pill */}
-                <div className="hidden xl:flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/80 px-3 py-1 text-[11px] font-extrabold text-emerald-800 shrink-0">
-                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                    <span>100% Client-Side • Zero Data Uploads</span>
-                </div>
 
                 {/* Mobile Menu Trigger */}
                 <button
@@ -95,15 +101,20 @@ export default function Navbar() {
                     <div className="grid grid-cols-2 gap-2">
                         {NAV_ITEMS.map((item) => {
                             const Icon = item.icon;
-                            const isActive = pathname === item.href;
+                            const isActive =
+                                item.href === '/prep'
+                                    ? pathname === '/prep' || pathname.startsWith('/prep/')
+                                    : pathname === item.href;
                             return (
                                 <Link
                                     key={item.href}
                                     href={item.href}
                                     onClick={() => setMobileOpen(false)}
-                                    className={`flex items-center gap-2 rounded-xl p-3 text-xs font-extrabold border ${isActive
-                                            ? 'bg-amber-50 border-amber-200 text-amber-900'
-                                            : 'bg-slate-50/70 border-slate-200/80 text-slate-800'
+                                    className={`flex items-center gap-2 rounded-xl p-3 text-xs border ${isActive
+                                            ? 'font-extrabold bg-amber-50 border-amber-200 text-amber-900'
+                                            : item.accent
+                                                ? 'font-semibold bg-amber-50/50 border-amber-200/80 text-amber-700'
+                                                : 'font-extrabold bg-slate-50/70 border-slate-200/80 text-slate-800'
                                         }`}
                                 >
                                     <Icon className="h-4 w-4 text-amber-600 shrink-0" />
@@ -114,7 +125,7 @@ export default function Navbar() {
                     </div>
                     <div className="pt-2 flex items-center justify-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-50 rounded-lg py-1.5 border border-emerald-200">
                         <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                        <span>100% Browser Processing • Zero Server Uploads</span>
+                        <span>Browser-local utilities • Account-synced MPSC Prep</span>
                     </div>
                 </div>
             )}
