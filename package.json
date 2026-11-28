@@ -7,8 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && wrangler deploy"
+    "deploy": "opennextjs-cloudflare build && wrangler deploy",
+    "db:migrate:list:local": "wrangler d1 migrations list DB --local --env qa",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local --env qa",
+    "db:migrate:list:qa": "wrangler d1 migrations list DB --remote --env qa",
+    "db:migrate:qa": "wrangler d1 migrations apply DB --remote --env qa",
+    "test:unit": "vitest run --config vitest.unit.config.ts",
+    "test:unit:watch": "vitest --config vitest.unit.config.ts"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.15",
@@ -24,14 +31,19 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
-    "@types/node": "^20",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.20.7",
     "@types/pica": "^9.0.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.3",
+    "jsdom": "^29.1.1",
     "tailwindcss": "^4.0.0",
     "typescript": "^5",
+    "vitest": "^5.1.2",
     "wrangler": "^4.156.0"
   }
 }

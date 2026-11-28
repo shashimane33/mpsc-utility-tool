@@ -15,21 +15,29 @@
     {
       "binding": "DB",
       "database_name": "marvel",
-      "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
+      "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1",
+      "migrations_dir": "migrations"
     }
   ],
   "previews": {
     "d1_databases": [
       {
         "binding": "DB",
-        "database_name": "marvel",
-        "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
+        "database_name": "marvel-qa",
+        "database_id": "84bc1d24-acf0-4d79-afa4-395756c0a248",
+        "migrations_dir": "migrations"
       }
     ]
   },
   "routes": [
-    { "pattern": "mpsc.ai", "custom_domain": true },
-    { "pattern": "qa.mpsc.ai", "custom_domain": true }
+    {
+      "pattern": "mpsc.ai",
+      "custom_domain": true
+    },
+    {
+      "pattern": "qa.mpsc.ai",
+      "custom_domain": true
+    }
   ],
   // Production Environment (Triggered by 'main' branch)
   "env": {
@@ -38,7 +46,8 @@
         {
           "binding": "DB",
           "database_name": "marvel",
-          "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
+          "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1",
+          "migrations_dir": "migrations"
         }
       ],
       "routes": [
@@ -53,8 +62,9 @@
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "marvel",
-          "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
+          "database_name": "marvel-qa",
+          "database_id": "84bc1d24-acf0-4d79-afa4-395756c0a248",
+          "migrations_dir": "migrations"
         }
       ],
       "routes": [
