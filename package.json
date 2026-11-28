@@ -15,7 +15,8 @@
     "db:migrate:list:qa": "wrangler d1 migrations list DB --remote --env qa",
     "db:migrate:qa": "wrangler d1 migrations apply DB --remote --env qa",
     "test:unit": "vitest run --config vitest.unit.config.ts",
-    "test:unit:watch": "vitest --config vitest.unit.config.ts"
+    "test:unit:watch": "vitest --config vitest.unit.config.ts",
+    "test:integration": "vitest run --config vitest.d1.config.mts"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.15",
@@ -30,6 +31,7 @@
     "react-image-crop": "^11.1.2"
   },
   "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.10.0",
     "@tailwindcss/turbopack": "^4",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -43,7 +45,7 @@
     "jsdom": "^29.1.1",
     "tailwindcss": "^4.0.0",
     "typescript": "^5",
-    "vitest": "^5.1.2",
+    "vitest": "^4.1.12",
     "wrangler": "^4.156.0"
   }
 }
