@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldAlert, Keyboard, TerminalSquare, AlertTriangle } from 'lucide-react';
+import { Keyboard, TerminalSquare, AlertTriangle } from 'lucide-react';
 
 export default function TypingRulesInfo() {
   return (

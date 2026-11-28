@@ -1,5 +1,3 @@
-import type { Crop, PixelCrop } from 'react-image-crop';
-
 export type PresetId = 'mpsc-photo' | 'mpsc-signature' | 'upsc-photo' | 'upsc-signature';
 export type ActivePresetId = PresetId | 'custom';
 

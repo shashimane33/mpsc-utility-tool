@@ -14,7 +14,6 @@ import {
   ArrowRight,
   Landmark,
 } from 'lucide-react';
-import AdSpace from '@/components/AdSpace';
 
 interface UtilityToolCard {
   slug: string;
@@ -302,9 +301,6 @@ export default function HomePage() {
             })}
           </div>
         </section>
-
-        {/* Native Sponsor / House Ad Slot */}
-        {/* <AdSpace /> */}
       </div>
     </main>
   );

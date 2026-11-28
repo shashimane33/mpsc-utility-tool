@@ -53,7 +53,7 @@ export default function TypingSimulatorPage() {
         const multiPassage = Array(15).fill(data.passage).join(' ');
         setActiveWords(multiPassage.split(/\s+/));
       }
-    } catch (err) {
+    } catch {
       const fallback = LANGUAGES[language].passage;
       setActiveWords(Array(15).fill(fallback).join(' ').split(/\s+/));
     } finally {

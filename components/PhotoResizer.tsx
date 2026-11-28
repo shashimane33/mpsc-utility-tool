@@ -341,6 +341,7 @@ export default function PhotoResizerClient() {
                       disabled={isProcessing}
                       className="max-h-60 sm:max-h-72 max-w-full"
                     >
+                      {/* eslint-disable-next-line @next/next/no-img-element -- client-side blob URL + react-image-crop DOM ref */}
                       <img
                         ref={cropImgRef}
                         src={source.url}
@@ -507,6 +508,7 @@ export default function PhotoResizerClient() {
             <section className="grid grid-cols-1 gap-6 md:grid-cols-12">
               <div className="md:col-span-7 rounded-2xl border border-slate-200 bg-card p-5 sm:p-6 shadow-xs min-w-0 flex flex-col justify-between">
                 <div className="rounded-xl border border-slate-200 bg-surface p-3 flex items-center justify-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- client-side blob URL preview */}
                   <img
                     src={result.url}
                     alt="Resized image preview"
