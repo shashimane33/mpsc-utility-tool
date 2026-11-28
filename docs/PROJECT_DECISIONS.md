@@ -31,3 +31,12 @@ Living record of technical decisions, constraints, and non-obvious trade-offs so
 - **2026-11-29 — Migration-Backed Integration Tests:** `vitest.d1.config.mts` loads all `migrations/*.sql` files into isolated Miniflare D1 and executes statements sequentially in `tests/integration/applyMigrations.ts` (normalizing Windows `\r\n` endings).
 - **2026-11-29 — Publication Gate Validator (`scripts/validate-pyq-data.mjs`):** Papers remain `'draft'` until validated. Validator enforces 1-based `correct_option` (`NULL` allowed only when `is_canceled = 1`), bilingual JSON integrity, `options: [null]` mapped to 4 selectable image choices, and `public/` image asset existence.
 - **2026-11-29 — Curated Guest Sample (`0006`):** Deterministically seeded 25 non-cancelled questions from `mpsc-group-c-prelims-2018` balanced round-robin across subjects and ordered by original `q_no`. Safe no-op on empty test DBs.
+
+
+## Phase 3 — Public PYQ Catalogue, SEO & Navigation Decisions
+- **2026-11-29 — Hyphenated SEO URLs vs. Underscore DB Codes:** D1 `pyq_exams.exam_code` remains underscore-formatted (`group_c`), while public routes normalize to hyphens (`/prep/group-c/prelims/[year]/[slug]`) via `features/prep/domain/slugs.ts`.
+- **2026-11-29 — Strict `published` Gate:** `catalogueRepository.ts` filters exclusively on `publication_status = 'published'` and never selects `correct_option`. Draft/archived/unknown slugs return HTTP `404`.
+- **2026-11-29 — Graceful D1 Fallback (`getPrepDb.ts`):** Wraps `getCloudflareContext({ async: true })` so Cloudflare Workers (`qa.mpsc.ai` / `mpsc.ai`) query live D1 while plain Node `next build` / local Playwright runs degrade cleanly without crashing.
+- **2026-11-29 — Homepage & Navbar Positioning:** Added a full-width MPSC Prep Spotlight band above Section 1 (preserving the 3-card utility/data grid symmetry), placed `MPSC Prep` first in navigation, and scoped "100% Client-Side / Zero Uploads" strictly to local browser utilities.
+- **2026-11-29 — Dynamic Sitemap & QA No-Index:** `app/sitemap.ts` (`force-dynamic`) reads published D1 papers at request time; `app/robots.ts` disallows `/api/`, `/auth/`, and private `/prep/*` routes, and blocks indexing entirely on `qa.` hosts.
+

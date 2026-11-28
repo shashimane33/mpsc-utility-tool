@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 const CORE_ROUTES = [
   "/",
+  "/prep",
+  "/prep/previous-papers",
   "/photo-resizer",
   "/omr-generator",
   "/typing-simulator",
@@ -38,6 +40,8 @@ test.describe("MPSC.ai baseline regression", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     const expectedPaths = [
+      "/prep",
+      "/prep/previous-papers",
       "/photo-resizer",
       "/omr-generator",
       "/typing-simulator",
@@ -48,6 +52,13 @@ test.describe("MPSC.ai baseline regression", () => {
 
     for (const href of expectedPaths) {
       await expect(page.locator(`a[href="${href}"]`).first()).toBeAttached();
+    }
+  });
+
+  test("navbar keeps MPSC Prep link across tool pages", async ({ page }) => {
+    for (const route of ["/", "/photo-resizer", "/mpsc-cut-offs", "/prep"]) {
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+      await expect(page.locator('header nav a[href="/prep"]')).toBeAttached();
     }
   });
 });
