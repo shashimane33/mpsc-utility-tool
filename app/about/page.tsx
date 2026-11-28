@@ -1,8 +1,7 @@
 // app/about/page.tsx
 import React from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { CheckCircle2, Landmark, ShieldAlert, ArrowRight } from 'lucide-react';
+import { CheckCircle2, Landmark, ShieldAlert } from 'lucide-react';
 import ToolLinkMesh from '@/components/ToolLinkMesh';
 
 export const metadata: Metadata = {

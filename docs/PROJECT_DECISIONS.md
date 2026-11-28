@@ -1,0 +1,42 @@
+# MPSC.ai — Architecture & Decision Log
+
+Living record of technical decisions, constraints, and non-obvious trade-offs so future code changes (human or AI) do not accidentally regress working behavior or violate agreed boundaries.
+
+## Core Boundaries & Non-Negotiables
+- **Do not touch working code without reason:** Existing utilities (`app/`, `components/`, `utils/`) stay untouched unless explicitly required by a phase/step, protected first by unit/E2E baselines.
+- **D1 is runtime source of truth:** Question bank data comes from Cloudflare D1 (`pyq_exams`, `pyq_questions`), never bundled JSON in client code.
+- **Data-driven catalogue:** New exam groups, stages, years, and papers must be driven by D1 data rather than hardcoded year lists or exam-specific code branches.
+- **Server-authoritative Exam Mode:** Never send answer keys to the browser before submission; timers, scoring, and state transitions are enforced server-side.
+- **Immutable attempt snapshots:** Attempt-time questions, options, marks, cancellation flags, and original question numbers are snapshotted per attempt so later question-bank fixes never alter historical attempts.
+- **Privacy copy accuracy:** Keep "100% Client-Side / Zero Data Uploads" strictly for local-processing tools where true; clearly distinguish online account-backed MPSC Prep persistence.
+
+## Environment & Infrastructure Decisions
+- **2026-11-28 — Separate QA vs. Production D1:** Production uses `marvel` (`a7b7fed9-4665-4b2c-95b0-07567ba0d8a1`); QA and previews use `marvel-qa` (`84bc1d24-acf0-4d79-afa4-395756c0a248`). Migrations use explicit `--env qa` scripts locally/QA, and an explicit reviewed `--env production` step for `main`.
+- **2026-11-28 — Scoped Cloudflare API Tokens:** Split task-specific permissions rather than broad tokens (e.g., QA D1 token with D1 Edit + Account Settings Read; separate deploy token for CI/CD).
+- **2026-11-28 — Two Vitest Configs:** Keep `vitest.unit.config.ts` (jsdom + React 19 RTL for `utils/` and pure contracts) separate from `vitest.d1.config.ts` (`.mts` ESM with `@cloudflare/vitest-plugin` and isolated `DB`) to avoid bundler/runtime collisions.
+- **2026-11-28 — Playwright Mobile-First + Desktop:** Test at project root `./e2e` across `360x800` (narrow mobile), `390x844` (standard mobile), and `1280x800` (desktop), asserting zero horizontal overflow and zero uncaught page errors on existing routes.
+
+## Deferred / Open Items (Update When Resolved)
+- Guest sample timer duration (proposed 15-min Exam Mode for 25 questions).
+- Multiple concurrent unfinished custom practice attempts policy.
+- Offline timer/grace policy during network loss in Exam Mode.
+- Guest auth handoff mechanism across login/OAuth callback.
+- Weak-subject minimum sample threshold.
+
+## Phase 2 — D1 Schema, Migrations & Validation Decisions
+- **2026-11-29 — Baseline Migration (`0001_baseline_existing_tables.sql`):** Uses `CREATE TABLE IF NOT EXISTS` matching the live `marvel-qa` / `marvel` DDL (`pyq_exams`, `pyq_questions`, `typing_passages`). No-op on live DBs; initializes fresh local/CI/Vitest DBs identically so all environments share one migration chain.
+- **2026-11-29 — TEXT Primary Keys & Additive Hardening (`0002`):** Preserved existing `TEXT` IDs on `pyq_exams` and `pyq_questions`. Added `publication_status` (default `'draft'`), `slug`, `seo_title`, `seo_description`, `published_at`, and `updated_at`. Upgraded `(exam_id, q_no)` to a `UNIQUE` index and added `(exam_id, subject, is_canceled)` for Custom PYQ Practice.
+- **2026-11-29 — Attempt Concurrency & Immutability (`0003`):** Enforced one active/paused official-paper attempt per `(user_id, source_exam_id, mode)` via partial unique index `uq_prep_attempts_active_official` without blocking `custom_practice`. `prep_attempt_questions` snapshots question content, options, marks, and `correct_option` without `ON DELETE CASCADE` from `pyq_questions`.
+- **2026-11-29 — Study Tools & Server-Side Flags (`0004`, `0005`):** Added `prep_bookmarks`, append-only `prep_mistake_events`, stateful `prep_mistake_items`, `prep_feature_flags`, and `prep_guest_sample_questions`.
+- **2026-11-29 — Migration-Backed Integration Tests:** `vitest.d1.config.mts` loads all `migrations/*.sql` files into isolated Miniflare D1 and executes statements sequentially in `tests/integration/applyMigrations.ts` (normalizing Windows `\r\n` endings).
+- **2026-11-29 — Publication Gate Validator (`scripts/validate-pyq-data.mjs`):** Papers remain `'draft'` until validated. Validator enforces 1-based `correct_option` (`NULL` allowed only when `is_canceled = 1`), bilingual JSON integrity, `options: [null]` mapped to 4 selectable image choices, and `public/` image asset existence.
+- **2026-11-29 — Curated Guest Sample (`0006`):** Deterministically seeded 25 non-cancelled questions from `mpsc-group-c-prelims-2018` balanced round-robin across subjects and ordered by original `q_no`. Safe no-op on empty test DBs.
+
+
+## Phase 3 — Public PYQ Catalogue, SEO & Navigation Decisions
+- **2026-11-29 — Hyphenated SEO URLs vs. Underscore DB Codes:** D1 `pyq_exams.exam_code` remains underscore-formatted (`group_c`), while public routes normalize to hyphens (`/prep/group-c/prelims/[year]/[slug]`) via `features/prep/domain/slugs.ts`.
+- **2026-11-29 — Strict `published` Gate:** `catalogueRepository.ts` filters exclusively on `publication_status = 'published'` and never selects `correct_option`. Draft/archived/unknown slugs return HTTP `404`.
+- **2026-11-29 — Graceful D1 Fallback (`getPrepDb.ts`):** Wraps `getCloudflareContext({ async: true })` so Cloudflare Workers (`qa.mpsc.ai` / `mpsc.ai`) query live D1 while plain Node `next build` / local Playwright runs degrade cleanly without crashing.
+- **2026-11-29 — Homepage & Navbar Positioning:** Added a full-width MPSC Prep Spotlight band above Section 1 (preserving the 3-card utility/data grid symmetry), placed `MPSC Prep` first in navigation, and scoped "100% Client-Side / Zero Uploads" strictly to local browser utilities.
+- **2026-11-29 — Dynamic Sitemap & QA No-Index:** `app/sitemap.ts` (`force-dynamic`) reads published D1 papers at request time; `app/robots.ts` disallows `/api/`, `/auth/`, and private `/prep/*` routes, and blocks indexing entirely on `qa.` hosts.
+

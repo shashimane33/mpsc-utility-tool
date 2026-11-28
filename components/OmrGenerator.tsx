@@ -5,7 +5,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Download,
-  FileText,
   LayoutTemplate,
   ZoomIn,
   ZoomOut,
@@ -13,9 +12,6 @@ import {
   Loader2,
   Sparkles,
   Crop,
-  BarChart3,
-  BookMarked,
-  CalendarCheck,
   ArrowUpRight,
   Compass,
   ChevronRight,

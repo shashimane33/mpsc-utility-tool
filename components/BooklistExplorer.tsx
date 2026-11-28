@@ -309,6 +309,7 @@ export default function BooklistExplorerClient() {
                   <div className="flex gap-3.5 sm:gap-5 min-w-0">
                     <div className="shrink-0">
                       {book.coverImageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- supports arbitrary external book cover URLs without remotePatterns
                         <img
                           src={book.coverImageUrl}
                           alt={book.titleMarathi}

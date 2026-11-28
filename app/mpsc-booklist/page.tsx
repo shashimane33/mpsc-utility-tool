@@ -1,8 +1,7 @@
 // app/mpsc-booklist/page.tsx
 import React from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { BookMarked, ShieldCheck, BarChart3, FileText, Crop, ArrowUpRight } from 'lucide-react';
+import { BookMarked, ShieldCheck } from 'lucide-react';
 import BooklistExplorerClient from '@/components/BooklistExplorer';
 import rawBooks from '@/data/mpscBooklist.json';
 import ToolLinkMesh from '@/components/ToolLinkMesh';

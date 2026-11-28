@@ -1,0 +1,171 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getPrepDb } from "@/features/prep/lib/getPrepDb";
+import { listPublishedGroupStages } from "@/features/prep/repositories/catalogueRepository";
+import {
+  buildGroupStagePath,
+  getExamGroupLabel,
+  getStageLabel,
+} from "@/features/prep/domain/slugs";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "MPSC Prep — Official Previous Year Papers & Practice | MPSC.ai",
+  description:
+    "Practice verified MPSC Previous Year Question Papers in Exam and Practice modes with bilingual Marathi/English support, subject breakdown, and mistake tracking.",
+  alternates: {
+    canonical: "/prep",
+  },
+};
+
+export default async function PrepHubPage() {
+  const db = await getPrepDb();
+  const groupStages = db ? await listPublishedGroupStages(db) : [];
+
+  return (
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      {/* Hero */}
+      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+        <div className="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200/80">
+          MPSC Prep • Bilingual (मराठी / English)
+        </div>
+
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+          Official MPSC Previous Year Papers &amp; Exam Practice
+        </h1>
+
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">
+          Solve verified MPSC question papers with official negative marking,
+          subject-wise breakdowns, and server-backed progress tracking across
+          devices.
+        </p>
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Link
+            href="/prep/previous-papers"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF6B00] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#e56000]"
+          >
+            <span>Browse Previous Year Papers</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+          <span className="text-xs font-medium text-slate-500">
+            Sign-in required to save attempts, bookmarks, and Mistake Notebook.
+          </span>
+        </div>
+      </section>
+
+      {/* Core Modules */}
+      <section className="mt-10">
+        <h2 className="text-xl font-bold text-slate-900">
+          How MPSC Prep Works
+        </h2>
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <span className="text-xs font-semibold uppercase tracking-wide text-amber-700">
+              Official Papers
+            </span>
+            <h3 className="mt-2 text-base font-bold text-slate-900">
+              Exam &amp; Practice Modes
+            </h3>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Simulate real timed exams with strict answer-key hiding, or learn
+              question-by-question in Practice Mode.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <span className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
+              Targeted Drills
+            </span>
+            <h3 className="mt-2 text-base font-bold text-slate-900">
+              Custom PYQ Practice
+            </h3>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Filter by exam, year, and subject to build balanced practice sets
+              from verified previous year questions.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <span className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+              Retention
+            </span>
+            <h3 className="mt-2 text-base font-bold text-slate-900">
+              Mistake Notebook &amp; Analytics
+            </h3>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Automatically track incorrect answers, revisit weak subjects, and
+              mark questions as improved once mastered.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Live D1 Exam Groups */}
+      <section className="mt-10">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="text-xl font-bold text-slate-900">
+              Available Exam Catalogues
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Published papers verified against official MPSC final answer keys.
+            </p>
+          </div>
+          <Link
+            href="/prep/previous-papers"
+            className="text-sm font-semibold text-amber-700 hover:text-amber-800"
+          >
+            View all papers →
+          </Link>
+        </div>
+
+        {groupStages.length === 0 ? (
+          <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-600">
+            Verified papers are being published. Check back shortly.
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {groupStages.map((item) => {
+              const group = getExamGroupLabel(item.exam_code);
+              const stage = getStageLabel(item.stage);
+              const href = buildGroupStagePath(item.exam_code, item.stage);
+              const yearRange =
+                item.min_year === item.max_year
+                  ? `${item.min_year}`
+                  : `${item.min_year}–${item.max_year}`;
+
+              return (
+                <Link
+                  key={`${item.exam_code}-${item.stage}`}
+                  href={href}
+                  className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:border-amber-300 hover:shadow-md"
+                >
+                  <div>
+                    <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                      {yearRange}
+                    </span>
+                    <h3 className="mt-3 text-lg font-bold text-slate-900 group-hover:text-amber-700">
+                      {group.en} — {stage.en}
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-600">
+                      {group.mr} • {stage.mr}
+                    </p>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-slate-700">
+                    <span>
+                      {item.paper_count}{" "}
+                      {item.paper_count === 1 ? "Paper" : "Papers"} Available
+                    </span>
+                    <span aria-hidden="true">→</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}

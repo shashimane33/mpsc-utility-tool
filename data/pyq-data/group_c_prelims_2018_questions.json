@@ -327,7 +327,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "मोरेश्वर वासुदेव अभ्यंकर हे _____ येथील होमलसचे सक्रिय कार्यकर्ते होते.",
+      "question": "मोरेश्वर वासुदेव अभ्यंकर हे _____ येथील होमरूलचे सक्रिय कार्यकर्ते होते.",
       "options": [
         "मराठवाडा",
         "कोकण",
@@ -336,7 +336,7 @@
       ]
     },
     "english": {
-      "question": "Moreshwar Vasudeo Abhyankar was a Home Rule activist from",
+      "question": "Moreshwar Vasudeo Abhyankar was a Home Rule activist from _____",
       "options": [
         "Marathwada",
         "Konkan",
@@ -360,7 +360,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "डलहौसीचे साम्राज्यवादी धोरण, तैनाती फौज, दत्तक वारसा नामंजूर ही 1857 च्या उठावाची कारणे होती.",
+      "question": "डलहौसीचे साम्राज्यवादी धोरण, तैनाती फौज, दत्तक वारसा नामंजूर ही 1857 च्या उठावाची _____ कारणे होती.",
       "options": [
         "सामाजिक",
         "राजकीय",
@@ -369,7 +369,7 @@
       ]
     },
     "english": {
-      "question": "Dalhousie's policies of Imperialism, Subsidiary Alliance System and Doctrine of Lapse were the causes of the Revolt of 1857.",
+      "question": "Dalhousie's policies of Imperialism, Subsidiary Alliance System and Doctrine of Lapse were the _____ causes of the Revolt of 1857.",
       "options": [
         "Social",
         "Political",
@@ -459,7 +459,13 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "जोड्या जुळवा :\nअ. रास्त गोफ्तार\nब. ज्ञान सिंधू\nक. ज्ञान प्रकाश\nड. नेतिव्ह ओपिनियन\nपर्यायी उत्तरे :",
+      "question": "खालील जोड्या लावा :",
+      "match_pairs": [
+      { "left_label": "अ", "left_text": "रास्त गोफ्तार", "right_label": "I", "right_text": "तात्या छत्रे" },
+      { "left_label": "ब", "left_text": "ज्ञान सिंधू", "right_label": "II", "right_text": "कृष्णाजी त्र्यंबक रानडे" },
+      { "left_label": "क", "left_text": "ज्ञान प्रकाश", "right_label": "III", "right_text": "विश्वनाथ नारायण मंडलीक" },
+      { "left_label": "ड", "left_text": "नेतिव्ह ओपिनियन", "right_label": "IV", "right_text": "दादाभाई नौरोजी" }
+    ],
       "options": [
         "II IV III I",
         "IV I II III",
@@ -468,7 +474,13 @@
       ]
     },
     "english": {
-      "question": "Match the following :\na. Rast Goftar\nb. Dnyan Sindhu\nc. Dnyan Prakash\nd. Native Opinion\nAnswer Options :",
+      "question": "Match the following :",
+      "match_pairs": [
+      { "left_label": "a", "left_text": "Rast Goftar", "right_label": "I", "right_text": "Tatya Chhatre" },
+      { "left_label": "b", "left_text": "Dnyan Sindhu", "right_label": "II", "right_text": "Krishnaji Trimbak Ranade" },
+      { "left_label": "c", "left_text": "Dnyan Prakash", "right_label": "III", "right_text": "Vishwanath Narayan Mandalik" },
+      { "left_label": "d", "left_text": "Native Opinion", "right_label": "IV", "right_text": "Dadabhai Naoroji" }
+    ],
       "options": [
         "II, IV, III, I",
         "IV, I, II, III",
@@ -624,7 +636,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "नूहमती तेल कारखाना कोणत्या राज्यात आहे ?",
+      "question": "नूनमती तेल कारखाना कोणत्या राज्यात आहे ?",
       "options": [
         "बिहार",
         "गुजरात",
@@ -657,7 +669,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "काथ झाडापासून मिळवतात.",
+      "question": "काथ _____ झाडापासून मिळवतात.",
       "options": [
         "खैर",
         "सुंदरी",
@@ -666,7 +678,7 @@
       ]
     },
     "english": {
-      "question": "Kattha is obtained from tree.",
+      "question": "Kattha is obtained from _____ tree.",
       "options": [
         "Khair",
         "Sundri",
@@ -690,7 +702,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "राज्य पवनऊर्जेत अग्रेसर आहे.",
+      "question": "_____ राज्य पवनऊर्जेत अग्रेसर आहे.",
       "options": [
         "महाराष्ट्र",
         "केरळ",
@@ -699,7 +711,7 @@
       ]
     },
     "english": {
-      "question": "State is leading in wind power energy.",
+      "question": "_____ State is leading in wind power energy.",
       "options": [
         "Maharashtra",
         "Kerala",
@@ -723,7 +735,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "उत्तर-पूर्व रेल्वे विभागाचे मुख्यालय आहे.",
+      "question": "_____ उत्तर-पूर्व रेल्वे विभागाचे मुख्यालय आहे.",
       "options": [
         "भुवनेश्वर",
         "हाजीपूर",
@@ -732,7 +744,7 @@
       ]
     },
     "english": {
-      "question": "is the headquarters of North-Eastern Railway Zone.",
+      "question": "_____ is the headquarters of North-Eastern Railway Zone.",
       "options": [
         "Bhubaneshwar",
         "Hajipur",
@@ -756,7 +768,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "खालील विधानांची सत्यता तपासा :\nविधान 'अ' : महाराष्ट्र पठाराचा बहुतांश भाग बेसाल्ट खडकाने व्यापलेला आहे.\nविधान 'ब' : महाराष्ट्र पठाराची निर्मिती लाव्हासारखाच्या संचयनाने झालेली आहे.",
+      "question": "खालील विधानांची सत्यता तपासा :\nविधान 'अ' : महाराष्ट्र पठाराचा बहुतांश भाग बेसाल्ट खडकाने व्यापलेला आहे.\nविधान 'ब' : महाराष्ट्र पठाराची निर्मिती लाव्हारसाच्या संचयनाने झालेली आहे.",
       "options": [
         "विधान 'अ' आणि 'ब' दोन्ही सत्य आहेत",
         "विधान 'अ' सत्य असून विधान 'ब' असत्य आहे",
@@ -921,7 +933,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "भारताचे अंटार्टिका वर हे संशोधन केंद्र आहे.",
+      "question": "भारताचे अंटार्टिका वर _____ हे संशोधन केंद्र आहे.",
       "options": [
         "आर्यभट्ट",
         "रोहिणी",
@@ -930,7 +942,7 @@
       ]
     },
     "english": {
-      "question": "is a research centre of India located in Antarctica.",
+      "question": "_____ is a research centre of India located in Antarctica.",
       "options": [
         "Aryabhatta",
         "Rohini",
@@ -954,7 +966,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "रेगूर जमिनीत पाणी धरून ठेवण्याची क्षमता जास्त असल्याने ही जमीन या पिकासाठी उत्कृष्ट आहे.",
+      "question": "रेगूर जमिनीत पाणी धरून ठेवण्याची क्षमता जास्त असल्याने ही जमीन _____ या पिकासाठी उत्कृष्ट आहे.",
       "options": [
         "रबर",
         "कॉफी",
@@ -963,7 +975,7 @@
       ]
     },
     "english": {
-      "question": "Water holding capacity is more in Regur soil and hence is excellent for crop.",
+      "question": "Water holding capacity is more in Regur soil and hence is excellent for _____ crop.",
       "options": [
         "Rubber",
         "Coffee",
@@ -987,7 +999,13 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "योग्य जोड्या जुळवा :\nस्तंभ अ (मुख्य नद्या)\nअ. तापी\nब. गोदावरी\nक. भीमा\nड. कृष्णा\nस्तंभ ब (उपनद्या)\nI. पंचगंगा\nII. इंद्रायणी\nIII. पांझरा\nIV. प्रवरा\nपर्यायी उत्तरे :",
+      "question": "योग्य जोड्या जुळवा :\nस्तंभ अ (मुख्य नद्या)\t स्तंभ ब (उपनद्या)\n",
+      "match_pairs": [
+        { "left_label": "अ", "left_text": "तापी", "right_label": "I", "right_text": "पंचगंगा" },
+        { "left_label": "ब", "left_text": "गोदावरी", "right_label": "II", "right_text": "इंद्रायणी" },
+        { "left_label": "क", "left_text": "भीमा", "right_label": "III", "right_text": "पांझरा" },
+        { "left_label": "ड", "left_text": "कृष्णा", "right_label": "IV", "right_text": "प्रवरा" }
+      ],
       "options": [
         "III IV II I",
         "II III I IV",
@@ -996,7 +1014,13 @@
       ]
     },
     "english": {
-      "question": "Match the correct pairs :\nColumn A (Main Rivers)\na. Tapi\nb. Godavari\nc. Bhima\nd. Krishna\nColumn B (Tributaries)\nI. Panchganga\nII. Indrayani\nIII. Panzara\nIV. Pravara\nAnswer Options :",
+      "question": "Match the correct pairs :\nColumn A (Main Rivers)\t Column B (Tributaries)\n",
+      "match_pairs": [
+        { "left_label": "a", "left_text": "Tapi", "right_label": "I", "right_text": "Panchganga" },
+        { "left_label": "b", "left_text": "Godavari", "right_label": "II", "right_text": "Indrayani" },
+        { "left_label": "c", "left_text": "Bhima", "right_label": "III", "right_text": "Panzara" },
+        { "left_label": "d", "left_text": "Krishna", "right_label": "IV", "right_text": "Pravara" }
+      ],
       "options": [
         "III, IV, II, I",
         "II, III, I, IV",
@@ -1020,7 +1044,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "द्वितीय श्रेणीचे व्यवसाय जेथे एकत्रवलेλε आहेत तेथील परिसर दाट लोकवस्ती आढळते.",
+      "question": "द्वितीय श्रेणीचे व्यवसाय जेथे एकवटलेले आहेत तेथील _____ परिसरात दाट लोकवस्ती आढळते.",
       "options": [
         "लातूर - उस्मानाबाद",
         "जळगाव - भुसावळ",
@@ -1029,7 +1053,7 @@
       ]
     },
     "english": {
-      "question": "In area is found a dense population where secondary activities are concentrated.",
+      "question": "In _____ area is found a dense population where secondary activities are concentrated.",
       "options": [
         "Latur - Osmanabad",
         "Jalgaon - Bhusawal",
@@ -1086,7 +1110,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "केंद्रशासनाचे अंदाजपत्रक महसूली खाते आणि भांडवली खाते याप्रमाणे दोन भागात विभागले जाते. केंद्रसानाच्या महसुली प्राप्तीच्या खालीलपैकी कोणते दोन स्रोत/मार्ग आहेत ?\nअ. बाह्य कर्ज\nब. कर महसूल\nक. अल्प बचती\nड. करेतर महसूल\nपर्यायी उत्तरे :",
+      "question": "केंद्रशासनाचे अंदाजपत्रक महसूली खाते आणि भांडवली खाते याप्रमाणे दोन भागात विभागले जाते. केंद्रसानाच्या महसुली प्राप्तीच्या खालीलपैकी कोणते दोन स्रोत/मार्ग आहेत ?\nअ. बाह्य कर्ज\nब. कर महसूल\nक. अल्प बचती\nड. करेत्तरर महसूल\nपर्यायी उत्तरे :",
       "options": [
         "अ आणि ब",
         "ब आणि ड",
@@ -1119,12 +1143,12 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "भांडवली वस्तू उद्योग आणि पायाभूत उद्यோगांच्या विकासावर भर देणारी दुसरी योजना खालीलपैकी कोणत्या प्रतिमानावर आधारित होती ?",
+      "question": "भांडवली वस्तू उद्योग आणि पायाभूत उद्द्योगांच्या विकासावर भर देणारी दुसरी योजना खालीलपैकी कोणत्या प्रतिमानावर आधारित होती ?",
       "options": [
         "एस.व्ही.एस. राघवन प्रतिमान",
         "चक्रवर्ती प्रतिमान",
         "केळकर प्रतिमान",
-        "महानोबिस प्रतिमान"
+        "महालनोबिस प्रतिमान"
       ]
     },
     "english": {
@@ -1185,7 +1209,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "खालील विधाने विचारत घ्या :\nअ. शिल्लकचे अंदाजपत्रक महागाईच्या काळात उपयुक्त ठरू शकते.\nब. तुटीचे अंदाजपत्रक बेरोजगारी दूर करण्यासाठी उपयुक्त आहे.\nक. भारतामध्ये शेती मंत्रालयाकडे केंद्र सरकारच्या अंदाजपत्रकाची चौकट तयार करण्याची जबाबदारी आहे.\nवरीलपैकी कोणते/ती विधान/ने असत्य आहे/आहेत ?\nपर्यायी उत्तरे :",
+      "question": "खालील विधाने विचारत घ्या :\nअ. शिल्लकीचे अंदाजपत्रक महागाईच्या काळात उपयुक्त ठरू शकते.\nब. तुटीचे अंदाजपत्रक बेरोजगारी दूर करण्यासाठी उपयुक्त आहे.\nक. भारतामध्ये शेती मंत्रालयाकडे केंद्र सरकारच्या अंदाजपत्रकाची चौकट तयार करण्याची जबाबदारी आहे.\nवरीलपैकी कोणते/ती विधान/ने असत्य आहे/आहेत ?\nपर्यायी उत्तरे :",
       "options": [
         "अ आणि ब",
         "ब आणि क",
@@ -1218,7 +1242,13 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "योग्य जोड्या जुळवा :\nअ. प्रमुख बँकांचे राष्ट्रीयकरण\nब. प्रादेशिक ग्रामीण बँकेची (RRBs) स्थापना\nक. इम्पीरियल बँक ऑफ इंडियाचे स्टेट बँकेत रूपांतर\nड. नरसिंहम समितीचा दुसरा अहवाल\nI. 1976 चा कायदा\nII. 1998\nIII. जुलै, 1969\nIV. जुलै, 1955\nपर्यायी उत्तरे :",
+      "question": "योग्य जोड्या जुळवा :",
+      "match_pairs": [
+      { "left_label": "अ", "left_text": "प्रमुख बँकांचे राष्ट्रीयकरण", "right_label": "I", "right_text": "1976 चा कायदा" },
+      { "left_label": "ब", "left_text": "प्रादेशिक ग्रामीण बँकेची (RRBs) स्थापना", "right_label": "II", "right_text": "1998" },
+      { "left_label": "क", "left_text": "इम्पेरियल बँक ऑफ इंडियाचे स्टेट बँकेत रूपांतर", "right_label": "III", "right_text": "जुलै, 1969" },
+      { "left_label": "ड", "left_text": "नरसिंहम समितीचा दुसरा अहवाल", "right_label": "IV", "right_text": "जुलै, 1955" }
+      ],
       "options": [
         "I III II IV",
         "III I IV II",
@@ -1227,7 +1257,13 @@
       ]
     },
     "english": {
-      "question": "Match the following :\na. Nationalization of the major banks\nb. Establishment of RRBs\nc. The conversion of the Imperial Bank of India into the State Bank\nd. Narasimham Committee Report II\nI. 1976 Act\nII. 1998\nIII. July, 1969\nIV. July, 1955\nAnswer Options :",
+      "question": "Match the following :",
+      "match_pairs": [
+      { "left_label": "a", "left_text": "Nationalization of the major banks", "right_label": "I", "right_text": "1976 Act" },
+      { "left_label": "b", "left_text": "Establishment of RRBs", "right_label": "II", "right_text": "1998" },
+      { "left_label": "c", "left_text": "The conversion of the Imperial Bank of India into the State Bank", "right_label": "III", "right_text": "July, 1969" },
+      { "left_label": "d", "left_text": "Narasimham Committee Report II", "right_label": "IV", "right_text": "July, 1955" }
+      ],
       "options": [
         "I, III, II, IV",
         "III, I, IV, II",
@@ -1251,7 +1287,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "भारत सरकारची खालीलपैकी कोणती नोडल एजन्सी दारिद्र्याचे मोजमाप करण्यासाठी काम करत होती ?",
+      "question": "भारत सरकारची खालीलपैकी कोणती नोडल एजन्सी दारिद्रयाचे मोजमाप करण्यासाठी काम करत होती ?",
       "options": [
         "नियोजन आयोग",
         "राष्ट्रीय नमुना पाहणी (NSS)",
@@ -1416,7 +1452,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "लोकसंख्या संक्रमण सिद्धांतानुसार खालील विधाने विचारत घ्या :\nअ. पहिल्या अवस्थेत अर्थव्यवस्था प्राचीन आणि मागसलेली असते.\nब. दुसऱ्या अवस्थेत लोकसंख्येची वृद्धी जलद होते.\nक. तिसऱ्या अवस्थेत शहरीकरण आणि औद्योगिकीकरण जलद होते.\nड. 1921 नंतर भारताने दुसऱ्या अवस्थेत प्रवेश केला.\nवरीलपैकी कोणती विधाने बरोबर आहेत ?\nपर्यायी उत्तरे :",
+      "question": "लोकसंख्या संक्रमण सिद्धांतानुसार खालील विधाने विचारत घ्या :\nअ. पहिल्या अवस्थेत अर्थव्यवस्था प्राचीन आणि मागासलेली असते.\nब. दुसऱ्या अवस्थेत लोकसंख्येची वृद्धी जलद होते.\nक. तिसऱ्या अवस्थेत शहरीकरण आणि औद्योगिकीकरण जलद होते.\nड. 1921 नंतर भारताने दुसऱ्या अवस्थेत प्रवेश केला.\nवरीलपैकी कोणती विधाने बरोबर आहेत ?\nपर्यायी उत्तरे :",
       "options": [
         "अ आणि ब",
         "ब आणि क",
@@ -1581,7 +1617,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "पांढऱ्या रंगाचे प्रकाश किरण 'प्रिझम' मधून गेले असता, त्याक्यात समाविष्ट असणाऱ्या रंगाच्या किरणांमध्ये किंवा तरंगलांबी मध्ये वेग-वेगळे (separated) होतात. या दृक चमत्काराला म्हणतात.",
+      "question": "पांढऱ्या रंगाचे प्रकाश किरण 'प्रिझम' मधून गेले असता, त्याक्यात समाविष्ट असणाऱ्या रंगाच्या किरणांमध्ये किंवा तरंगलांबी मध्ये वेग-वेगळे (separated) होतात. या दृक चमत्काराला _____ म्हणतात.",
       "options": [
         "प्रकाशाचे परावर्तन",
         "प्रकाशाचे अपवर्तन",
@@ -1590,7 +1626,7 @@
       ]
     },
     "english": {
-      "question": "When a ray of white light passes through a prism, it is separated into rays of constituent colours or wavelengths. This phenomenon is called",
+      "question": "When a ray of white light passes through a prism, it is separated into rays of constituent colours or wavelengths. This phenomenon is called _____",
       "options": [
         "Reflection of light",
         "Refraction of light",
@@ -1614,7 +1650,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "जर 0.2 A इतकी विधुतधारा 100 Ω रोध असलेल्या तारेच्या विधुतस्त्री मधून एका मिनीटासाठी प्रवाहित केली, तर किती जूल उष्मा निर्माण होईल ?",
+      "question": "जर 0.2 A इतकी विधुतधारा 100 Ω रोध असलेल्या तारेच्या विधुतइस्त्री मधून एका मिनीटासाठी प्रवाहित केली, तर किती जूल उष्मा निर्माण होईल ?",
       "options": [
         "24 Joules",
         "240 Joules",
@@ -1647,7 +1683,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "प्रदीर्घ आवर्त सारणीत _ ह्या दोन मूलद्रव्यांमध्ये विकर्ण संबंध आढळतो.",
+      "question": "प्रदीर्घ आवर्त सारणीत _____ ह्या दोन मूलद्रव्यांमध्ये विकर्ण संबंध आढळतो.",
       "options": [
         "B आणि Si",
         "Li आणि Mg",
@@ -1680,7 +1716,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "एका 257 g वजनाच्या चेंडूचा वेग 257 m/s असेल तर त्याची तरंगलांबी m इतकी असते. दिले गेले आहे : h = 6.626 x 10^-34 J/s",
+      "question": "एका 257 g वजनाच्या चेंडूचा वेग 257 m/s असेल तर त्याची तरंगलांबी _____ m इतकी असते. दिले गेले आहे : h = 6.626 x 10^-34 J/s",
       "options": [
         "10^-35",
         "10^-32",
@@ -1689,7 +1725,7 @@
       ]
     },
     "english": {
-      "question": "The wavelength of a ball of mass 257 g moving with the velocity 257 m/s will be m.\nGiven : h = 6.626 x 10^-34 J/s",
+      "question": "The wavelength of a ball of mass 257 g moving with the velocity 257 m/s will be _____ m.\nGiven : h = 6.626 x 10^-34 J/s",
       "options": [
         "10^-35",
         "10^-32",
@@ -1812,7 +1848,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "मॅलियस, इनकसू आणि स्टॅप्स यांना असे सुद्धा म्हणतात",
+      "question": "मॅलियस, इनकस आणि स्टॅप्स यांना असे सुद्धा म्हणतात",
       "options": [
         "इयर ऑस्सिकल",
         "ऑडिटरी वेसिक्ल",
@@ -1845,7 +1881,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "पिवळ्या-हिरव्या रंगाच्या शेवाळ वनस्पतींना असे संबोधात.",
+      "question": "पिवळ्या-हिरव्या रंगाच्या शेवाळ वनस्पतींना _____ असे संबोधात.",
       "options": [
         "क्लोरोफायसी",
         "सायनोफायसी",
@@ -1878,7 +1914,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "म्यूकोरेल्स या कवकवर्गीय वनस्पतींना असे म्हणून ओळखतात.",
+      "question": "म्यूकोरेल्स या कवकवर्गीय वनस्पतींना _____ असे म्हणून ओळखतात.",
       "options": [
         "ब्लॅक मोल्ड्स",
         "ब्लू मोल्ड्स",
@@ -1887,7 +1923,7 @@
       ]
     },
     "english": {
-      "question": "The group of fungi Mucorales is called",
+      "question": "The group of fungi Mucorales is called _____",
       "options": [
         "Black Molds",
         "Blue Molds",
@@ -1977,11 +2013,11 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "12 D ही प्रक्रिया नावावर केल्यास",
+      "question": "12 D ही प्रक्रिया अन्नावर केल्यास _____",
       "options": [
         "उष्णतेची प्रक्रिया जी 12 जिवाणू मारते.",
         "प्रक्रिया करून अन्न साठविण्याच्या 12 (बारा) विविध पद्धती.",
-        "क्लोस्ट्रीडियम बॉट्यूलिनम (Clostridium botulinum) चा अंतर्गोलाना संख्येते 10^12 पटीने कपातात होते.",
+        "क्लोस्ट्रीडियम बॉट्यूलिनम (Clostridium botulinum) चा अंतर्गोलाना संख्येते 10^12 पटीने कपात होते.",
         "कोणतीही प्रक्रिया जी अधिक तापमानाला जिवंत राहणाऱ्या जंतूचा नाश करते."
       ]
     },
@@ -2043,6 +2079,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
+      "preamble": "पुढील माहितीचा काळजीपूर्वक अभ्यास करुन प्रश्नांचे उत्तर द्या.\n N, U, E, G, I, S आणि X हे सात विद्यार्थी वेगवेगळ्या तीन कॉलेजमध्ये शिकत आहेत. प्रत्येक कॉलेजमध्ये किमान दोघे शिकत आहेत. इंग्रजी, इतिहास, भूगोल, गणित, भौतिकशास्त्र, रसायनशास्त्र आणि जीवशास्त्र या विषयापैकी प्रत्येकाचा एक विषय आवडता आहे. आवडता विषय याच क्रमाने असण्याची गरज नाही.\n E याचा आवडता विषय भौतिकशास्त्र आहे आणि तो फक्त N बरोबर नंबर दोन कॉलेज मध्ये शिकतो. I हा नंबर दोन कॉलेजमध्ये शिकत नाही आणि त्याला इंग्रजी आवडतो. G हा नंबर तीन कॉलेजमध्ये शिकतो आणि त्याला गणित आवडत नाही. ज्यांना भूगोल व रसायनशास्त्र आवडतात, ते एकाच कॉलेजमध्ये शिकतात. X ला जीवशास्त्र आवडते आणि तो नंबर एक कॉलेजमध्ये शिकत नाही. S हा I बरोबर शिकत नाही. S ला रसायनशास्त्र आवडत नाही. N ला इतिहास आवडत नाही.",
       "question": "S कोणत्या कॉलेजमध्ये शिकतो ?",
       "options": [
         "नंबर एक",
@@ -2052,6 +2089,7 @@
       ]
     },
     "english": {
+      "preamble": "Study the following information carefully and answer the question :\n N, U, E, G, I, S and X are seven students studying in three different colleges. Minimum two are studying in each college. Each of them has a favourite subject from English, History, Geography, Mathematics, Physics, Chemistry and Biology, not necessarily in the same order.\n E's favourite subject is Physics and studies in college number 2 with only N. I does not study in college number 2 and he likes English. G studies in college number 3 and does not like Mathematics. Those who like Geography and Chemistry, study in the same college. X likes Biology and does not study in college number 1. S does not study with I. S does not like Chemistry. N does not like History.",
       "question": "In which college does 'S' study ?",
       "options": [
         "Number 1",
@@ -2274,7 +2312,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "एक व्यक्ति रेल्वेपुलावर उभी असून त्या पुलाची लांबी 180 मी. आहे. एक आगगाडी त्या व्यक्तीस 8 सेकंदात व पूलास 20 सेकंदात ओलांडते, तर त्या आगगाडीची लांबी व वेग शोध",
+      "question": "एक व्यक्ति रेल्वेपुलावर उभी असून त्या पुलाची लांबी 180 मी. आहे. एक आगगाडी त्या व्यक्तीस 8 सेकंदात व पूलास 20 सेकंदात ओलांडते, तर त्या आगगाडीची लांबी व वेग शोधा.",
       "options": [
         "115 मी. आणि 15 मी./से.",
         "120 मी. आणि 10 मी./से.",
@@ -2543,7 +2581,7 @@
         "अमेरिकेची संयुक्त संस्थानी",
         "जपान",
         "फ्रान्स",
-        "इзраयल"
+        "इजरायल"
       ]
     },
     "english": {
@@ -2637,7 +2675,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "भारतातील कोणत्या शहरात ग्लोबल एंटरप्रिओरशिप समिट, 2017 आयोजित करण्यात आले ?",
+      "question": "भारतातील कोणत्या शहरात ग्लोबल एंटरप्रिन्योरशिप समिट, 2017 आयोजित करण्यात आले ?",
       "options": [
         "मुंबई",
         "हैदराबाद",
@@ -2868,7 +2906,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "पुढील विधानांचा विचार करून योग्य पर्याय निवडा :\nअ. माजी पंतप्रधान डॉ. मनमोहन सिंग हे यावर्षीसाठी इंदिरा गांधी शांतता, निशस्त्रीकरण आणि विकास या पुरस्काराचे मानकरी आहेत.\nब. त्यांना हा पुरस्कार “जागतिक स्तरावर भारताचे स्थान सुधारण्यासाठी” आणि भारताच्या “आर्थिक, सामाजिक विकासासाठी योगदान देण्यासाठी्या” मिळाला आहे.\nपर्यायी उत्तरे :",
+      "question": "पुढील विधानांचा विचार करून योग्य पर्याय निवडा :\nअ. माजी पंतप्रधान डॉ. मनमोहन सिंग हे यावर्षीसाठी इंदिरा गांधी शांतता, निशस्त्रीकरण आणि विकास या पुरस्काराचे मानकरी आहेत.\nब. त्यांना हा पुरस्कार “जागतिक स्तरावर भारताचे स्थान सुधारण्यासाठी” आणि भारताच्या “आर्थिक, सामाजिक विकासासाठी योगदान देण्यासाठी” मिळाला आहे.\nपर्यायी उत्तरे :",
       "options": [
         "फक्त अ",
         "फक्त ब",
@@ -3000,7 +3038,7 @@
     "image_url": null,
     "image_description": null,
     "marathi": {
-      "question": "येषी धोंडेन यांना भारत सरकारने नुकतेच पद्मश्री देऊन गौरविले. क्षेत्रातील योगदानासाठी त्यांना पद्मश्री देण्यात आली.",
+      "question": "येशी धोंडेन यांना भारत सरकारने नुकतेच पद्मश्री देऊन गौरविले. _____ क्षेत्रातील योगदानासाठी त्यांना पद्मश्री देण्यात आली.",
       "options": [
         "तिबेटीयन वनस्पती",
         "नवजात अर्भकांचे आजार",
@@ -3009,7 +3047,7 @@
       ]
     },
     "english": {
-      "question": "Yeshi Dhonden was honoured with Padma Shri, by the Government of India. He was honoured for his contribution in",
+      "question": "Yeshi Dhonden was honoured with Padma Shri, by the Government of India. He was honoured for his contribution in _____",
       "options": [
         "Tibetan medicines",
         "Neonatal diseases",
