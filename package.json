@@ -16,7 +16,9 @@
     "db:migrate:qa": "wrangler d1 migrations apply DB --remote --env qa",
     "test:unit": "vitest run --config vitest.unit.config.ts",
     "test:unit:watch": "vitest --config vitest.unit.config.ts",
-    "test:integration": "vitest run --config vitest.d1.config.mts"
+    "test:integration": "vitest run --config vitest.d1.config.mts",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.15",
@@ -32,6 +34,7 @@
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.10.0",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "^4",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

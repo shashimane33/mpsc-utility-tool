@@ -1,0 +1,53 @@
+import { expect, test } from "@playwright/test";
+
+const CORE_ROUTES = [
+  "/",
+  "/photo-resizer",
+  "/omr-generator",
+  "/typing-simulator",
+  "/mpsc-cut-offs",
+  "/mpsc-booklist",
+  "/eligibility-calculator",
+];
+
+test.describe("MPSC.ai baseline regression", () => {
+  for (const route of CORE_ROUTES) {
+    test(`renders ${route} cleanly without runtime errors or horizontal overflow`, async ({
+      page,
+    }) => {
+      const pageErrors: string[] = [];
+      page.on("pageerror", (err) => pageErrors.push(err.message));
+
+      const response = await page.goto(route, { waitUntil: "domcontentloaded" });
+      expect(response?.status()).toBeLessThan(400);
+
+      // Primary heading should be visible
+      await expect(page.locator("h1").first()).toBeVisible();
+
+      // Guard against horizontal overflow on mobile (360px/390px) and desktop
+      const hasOverflow = await page.evaluate(() => {
+        return document.documentElement.scrollWidth > window.innerWidth + 1;
+      });
+      expect(hasOverflow, `Horizontal overflow detected on ${route}`).toBe(false);
+
+      expect(pageErrors, `Uncaught page errors on ${route}`).toEqual([]);
+    });
+  }
+
+  test("homepage exposes core tool links", async ({ page }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+
+    const expectedPaths = [
+      "/photo-resizer",
+      "/omr-generator",
+      "/typing-simulator",
+      "/mpsc-cut-offs",
+      "/mpsc-booklist",
+      "/eligibility-calculator",
+    ];
+
+    for (const href of expectedPaths) {
+      await expect(page.locator(`a[href="${href}"]`).first()).toBeAttached();
+    }
+  });
+});
