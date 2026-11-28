@@ -32,11 +32,8 @@
   "routes": [
     {
       "pattern": "mpsc.ai",
-      "custom_domain": true
-    },
-    {
-      "pattern": "qa.mpsc.ai",
-      "custom_domain": true
+      "custom_domain": true,
+      "previews_enabled": true
     }
   ],
   // Production Environment (Triggered by 'main' branch)
