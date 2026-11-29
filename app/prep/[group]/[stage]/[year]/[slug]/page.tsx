@@ -3,6 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPrepDb } from "@/features/prep/lib/getPrepDb";
 import { getPublishedExamDetail } from "@/features/prep/repositories/catalogueRepository";
+import { isPrepFeatureEnabled } from "@/features/prep/repositories/featureFlagRepository";
+import { getAuthenticatedPrepUser } from "@/features/prep/server/authGuard";
+import { PaperLaunchActions } from "@/features/prep/components/PaperLaunchActions";
 import {
   buildGroupStagePath,
   buildPaperPath,
@@ -82,9 +85,11 @@ export default async function PaperDetailPage({ params }: PaperDetailPageProps) 
   }
 
   const db = await getPrepDb();
-  const detail = db
-    ? await getPublishedExamDetail(db, group, stage, examYear, slug)
-    : null;
+  const [detail, user, isPapersEnabled] = await Promise.all([
+    db ? getPublishedExamDetail(db, group, stage, examYear, slug) : Promise.resolve(null),
+    getAuthenticatedPrepUser(),
+    db ? isPrepFeatureEnabled(db, "prep_previous_papers") : Promise.resolve(true),
+  ]);
 
   if (!detail) {
     notFound();
@@ -215,23 +220,12 @@ export default async function PaperDetailPage({ params }: PaperDetailPageProps) 
           </p>
         )}
 
-        {/* Attempt Launch Actions (wired to Auth + Attempt Engine in Phases 4-5) */}
-        <div className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center">
-          <button
-            type="button"
-            disabled
-            className="inline-flex cursor-not-allowed items-center justify-center rounded-xl bg-[#FF6B00]/60 px-5 py-3 text-sm font-semibold text-white"
-          >
-            Start Exam Mode (Launching Soon)
-          </button>
-          <button
-            type="button"
-            disabled
-            className="inline-flex cursor-not-allowed items-center justify-center rounded-xl bg-slate-900/60 px-5 py-3 text-sm font-semibold text-white"
-          >
-            Start Practice Mode (Launching Soon)
-          </button>
-        </div>
+        {/* Attempt Launch Actions */}
+        <PaperLaunchActions
+          canonicalPath={canonicalPath}
+          isAuthenticated={Boolean(user)}
+          isFeatureEnabled={isPapersEnabled}
+        />
       </section>
 
       {/* Subject-Wise Breakdown */}
