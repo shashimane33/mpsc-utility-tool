@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import { derivePaletteState, summarizePalette } from "@/features/prep/domain/attemptState";
+import { parseQuestionLangJson } from "@/features/prep/domain/questionParser";
+import { scoreAttemptQuestions } from "@/features/prep/domain/attemptScoring";
+
+describe("attemptState 5-state palette", () => {
+  it("derives all five CBT states accurately", () => {
+    expect(derivePaletteState({ isVisited: false, selectedOption: null, isMarkedForReview: false })).toBe("not_visited");
+    expect(derivePaletteState({ isVisited: true, selectedOption: null, isMarkedForReview: false })).toBe("not_answered");
+    expect(derivePaletteState({ isVisited: true, selectedOption: 2, isMarkedForReview: false })).toBe("answered");
+    expect(derivePaletteState({ isVisited: true, selectedOption: null, isMarkedForReview: true })).toBe("marked_for_review");
+    expect(derivePaletteState({ isVisited: true, selectedOption: 3, isMarkedForReview: true })).toBe("answered_and_marked");
+  });
+
+  it("summarizes counts across questions", () => {
+    const summary = summarizePalette([
+      { isVisited: false, selectedOption: null, isMarkedForReview: false },
+      { isVisited: true, selectedOption: 1, isMarkedForReview: false },
+      { isVisited: true, selectedOption: 2, isMarkedForReview: true },
+    ]);
+    expect(summary).toEqual({
+      not_visited: 1,
+      not_answered: 0,
+      answered: 1,
+      marked_for_review: 0,
+      answered_and_marked: 1,
+    });
+  });
+});
+
+describe("questionParser", () => {
+  it("maps options: [null] to 4 image options", () => {
+    const parsed = parseQuestionLangJson(
+      JSON.stringify({ question: "See diagram", options: [null] })
+    );
+    expect(parsed.isImageOptions).toBe(true);
+    expect(parsed.options).toHaveLength(4);
+  });
+
+  it("handles variable text option counts cleanly", () => {
+    const parsed = parseQuestionLangJson(
+      JSON.stringify({ question: "Pick one", options: ["A", "B", "C"] })
+    );
+    expect(parsed.isImageOptions).toBe(false);
+    expect(parsed.options).toEqual(["A", "B", "C"]);
+  });
+});
+
+describe("scoreAttemptQuestions", () => {
+  it("computes negative marking, excludes cancelled questions, and aggregates by subject", () => {
+    const result = scoreAttemptQuestions([
+      { questionId: "q1", subject: "Polity", selectedOption: 2, correctOption: 2, isCanceled: false, marksPositive: 1, marksNegative: 0.25 },
+      { questionId: "q2", subject: "Polity", selectedOption: 1, correctOption: 3, isCanceled: false, marksPositive: 1, marksNegative: 0.25 },
+      { questionId: "q3", subject: "History", selectedOption: null, correctOption: 4, isCanceled: false, marksPositive: 1, marksNegative: 0.25 },
+      { questionId: "q4", subject: "History", selectedOption: 1, correctOption: null, isCanceled: true, marksPositive: 1, marksNegative: 0.25 },
+    ]);
+
+    expect(result.scoredQuestions).toBe(3);
+    expect(result.canceledCount).toBe(1);
+    expect(result.correctCount).toBe(1);
+    expect(result.incorrectCount).toBe(1);
+    expect(result.unattemptedCount).toBe(1);
+    expect(result.netScore).toBe(0.75);
+    expect(result.maxScore).toBe(3);
+    expect(result.accuracyPercent).toBe(50);
+  });
+});
