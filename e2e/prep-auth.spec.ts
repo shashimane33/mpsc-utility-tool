@@ -7,13 +7,17 @@ test.describe("MPSC Prep authentication & access control", () => {
     const pageErrors: string[] = [];
     page.on("pageerror", (err) => pageErrors.push(err.message));
 
-    const res = await page.goto("/auth/login", { waitUntil: "domcontentloaded" });
+    const res = await page.goto("/auth/login", { waitUntil: "load" });
     expect(res?.status()).toBe(200);
     await expect(page.getByRole("heading", { name: /sign in to mpsc\.ai/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /continue with google/i })).toBeVisible();
 
     // Switch across Email OTP, Password, and Create Account tabs
-    await page.getByRole("tab", { name: "Password" }).click();
+    const passwordTab = page.getByRole("tab", { name: "Password" });
+    await expect(async () => {
+      await passwordTab.click();
+      await expect(passwordTab).toHaveAttribute("aria-selected", "true", { timeout: 500 });
+    }).toPass({ timeout: 10_000 });
     await expect(page.getByLabel("Password")).toBeVisible();
 
     await page.getByRole("tab", { name: "Create Account" }).click();

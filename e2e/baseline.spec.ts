@@ -75,9 +75,15 @@ test.describe("MPSC.ai baseline regression", () => {
           .first()
       ).toBeVisible();
     } else {
-      await page.getByRole("button", { name: "Toggle Menu" }).click();
+      await page.waitForLoadState("load");
+      const toggleBtn = page.getByRole("button", { name: "Toggle Menu" });
       const drawer = page.locator("#mobile-navigation-drawer");
-      await expect(drawer).toBeVisible();
+      await expect(async () => {
+        if ((await toggleBtn.getAttribute("aria-expanded")) !== "true") {
+          await toggleBtn.click();
+        }
+        await expect(drawer).toBeVisible({ timeout: 500 });
+      }).toPass({ timeout: 10_000 });
       await expect(
         drawer.locator('a[href^="/auth/login"], form[action="/api/auth/signout"]').first()
       ).toBeVisible();

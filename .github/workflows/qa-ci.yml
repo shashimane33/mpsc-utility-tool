@@ -3,11 +3,9 @@ name: QA CI
 on:
   push:
     branches:
-      - pyq-lab
       - qa
   pull_request:
     branches:
-      - pyq-lab
       - qa
 
 concurrency:
