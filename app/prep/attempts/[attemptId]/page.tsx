@@ -18,7 +18,9 @@ export default async function AttemptPage({ params }: AttemptPageProps) {
 
   const user = await getAuthenticatedPrepUser();
   if (!user) {
-    redirect(`/auth/login?next=${encodeURIComponent(`/prep/attempts/${attemptId}`)}`);
+    redirect(
+      `/auth/login?next=${encodeURIComponent(`/prep/attempts/${attemptId}`)}`
+    );
   }
 
   const db = await getPrepDb();

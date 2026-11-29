@@ -47,3 +47,10 @@ Living record of technical decisions, constraints, and non-obvious trade-offs so
 - **2026-11-29 — Open-Redirect & Cache Hardening:** `sanitizeNextPath()` restricts post-login/signout redirects to relative internal paths. Auth APIs (`/api/prep/me`) return `Cache-Control: no-store, private`.
 - **2026-11-29 — Fail-Closed D1 Feature Flags:** `requirePrepFeature()` checks `prep_feature_flags` in D1 and returns HTTP `403` (`FEATURE_DISABLED`) if a flag is disabled or missing.
 
+
+## Phase 5 — Official Paper Attempt Engine Decisions
+- **2026-11-30 — Immutable Snapshot Architecture (`0003_prep_attempts.sql`):** Starting an attempt copies all paper questions into `prep_attempt_questions` via a single atomic `INSERT ... SELECT`, isolating historical results from any later PYQ edits.
+- **2026-11-30 — Server-Authoritative Timer & Pause/Resume:** Exam countdowns are anchored to D1 `deadline_at` and `paused_remaining_seconds`; client timers are display-only.
+- **2026-11-30 — Offline-Safe Batch Autosave & Revision Ordering:** Client clicks write immediately to `localStorage` and flush dirty deltas via `PATCH /api/prep/attempts/[id]/answers` using `db.batch()`. Out-of-order network responses are rejected via `client_revision >= existing.client_revision`.
+- **2026-11-30 — Strict Answer-Key Redaction:** `serializeAttemptResponse()` strips `correctOption` during active Exam Mode attempts, reveals it per-question in Practice Mode only after `practice-check`, and reveals all keys only after `submitted` / `auto_submitted`.
+
