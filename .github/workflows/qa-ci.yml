@@ -5,8 +5,8 @@ on:
     branches:
       - qa
   pull_request:
-    branches:
-      - qa
+    # branches:
+      # - qa
 
 concurrency:
   group: qa-ci-${{ github.ref }}
