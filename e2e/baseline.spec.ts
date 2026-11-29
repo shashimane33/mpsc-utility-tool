@@ -61,4 +61,26 @@ test.describe("MPSC.ai baseline regression", () => {
       await expect(page.locator('header nav a[href="/prep"]')).toBeAttached();
     }
   });
+
+  test("navbar renders auth button on desktop and inside mobile drawer", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const viewport = page.viewportSize();
+
+    if (viewport && viewport.width >= 1024) {
+      await expect(
+        page
+          .locator('header a[href^="/auth/login"], header form[action="/api/auth/signout"]')
+          .first()
+      ).toBeVisible();
+    } else {
+      await page.getByRole("button", { name: "Toggle Menu" }).click();
+      const drawer = page.locator("#mobile-navigation-drawer");
+      await expect(drawer).toBeVisible();
+      await expect(
+        drawer.locator('a[href^="/auth/login"], form[action="/api/auth/signout"]').first()
+      ).toBeVisible();
+    }
+  });
 });
