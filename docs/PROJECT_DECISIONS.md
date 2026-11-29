@@ -40,3 +40,10 @@ Living record of technical decisions, constraints, and non-obvious trade-offs so
 - **2026-11-29 — Homepage & Navbar Positioning:** Added a full-width MPSC Prep Spotlight band above Section 1 (preserving the 3-card utility/data grid symmetry), placed `MPSC Prep` first in navigation, and scoped "100% Client-Side / Zero Uploads" strictly to local browser utilities.
 - **2026-11-29 — Dynamic Sitemap & QA No-Index:** `app/sitemap.ts` (`force-dynamic`) reads published D1 papers at request time; `app/robots.ts` disallows `/api/`, `/auth/`, and private `/prep/*` routes, and blocks indexing entirely on `qa.` hosts.
 
+
+## Phase 4 — Auth, Session & Server-Side Access Control Decisions
+- **2026-11-29 — Strict Supabase Auth Isolation:** Supabase (`@supabase/ssr`, `@supabase/supabase-js`) is used exclusively for authentication (Google OAuth, 6-digit Email OTP, Email/Password). Zero Supabase Postgres tables or Edge Functions are used; all Prep data lives in Cloudflare D1 keyed by verified `user.id`.
+- **2026-11-29 — Server-Verified Identity Only:** Protected routes and Server Components validate identity via `supabase.auth.getUser()` inside `features/prep/server/authGuard.ts` (`requirePrepUser()`), never trusting client-sent `user_id` values.
+- **2026-11-29 — Open-Redirect & Cache Hardening:** `sanitizeNextPath()` restricts post-login/signout redirects to relative internal paths. Auth APIs (`/api/prep/me`) return `Cache-Control: no-store, private`.
+- **2026-11-29 — Fail-Closed D1 Feature Flags:** `requirePrepFeature()` checks `prep_feature_flags` in D1 and returns HTTP `403` (`FEATURE_DISABLED`) if a flag is disabled or missing.
+
