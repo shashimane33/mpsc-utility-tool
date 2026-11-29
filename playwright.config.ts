@@ -9,10 +9,14 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : undefined,
-  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  reporter: process.env.CI
+    ? [["github"], ["html", { open: "never" }]]
+    : [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: BASE_URL,
-    trace: "on-first-retry",
+    trace: "retain-on-failure",
+    screenshot: "on",
+    video: "on",
   },
   projects: [
     {
@@ -37,10 +41,13 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: process.env.CI ? "npm run start" : "npm run dev",
-    url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer:
+    process.env.E2E_SKIP_WEBSERVER === "1"
+      ? undefined
+      : {
+          command: process.env.CI ? "npm run start" : "npm run dev",
+          url: BASE_URL,
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+        },
 });
