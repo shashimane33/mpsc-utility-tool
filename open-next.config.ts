@@ -13,9 +13,18 @@ const CACHE_NAME = "incremental-cache";
 // Routes that read D1 at runtime and must NOT serve empty build-time static cache
 const D1_ISR_KEYS = new Set(["prep", "prep/previous-papers", "sitemap.xml"]);
 
+function extractRouteKey(key: string): string {
+  const normalized = key.replace(/\\/g, "/");
+  const idx = normalized.indexOf("/$/");
+  if (idx !== -1) {
+    return normalized.slice(idx + 3).replace(/^\/+/, "");
+  }
+  return normalized.replace(/^\/+/, "");
+}
+
 function getEdgeCacheUrl(key: string, cacheType?: CacheEntryType): string {
   const buildId = process.env.OPEN_NEXT_BUILD_ID ?? "default";
-  const cleanKey = key.replace(/^\/+/, "");
+  const cleanKey = key.replace(/\\/g, "/").replace(/^\/+/, "");
   return `https://cache.local/${buildId}/${cleanKey}.${cacheType ?? "cache"}`;
 }
 
@@ -45,8 +54,8 @@ const freeTierHybridCache: IncrementalCache = {
       // Cache API unavailable (e.g. local Node); fall through
     }
 
-    const cleanKey = key.replace(/^\/+/, "");
-    if (D1_ISR_KEYS.has(cleanKey)) {
+    const routeKey = extractRouteKey(key);
+    if (D1_ISR_KEYS.has(routeKey)) {
       return null;
     }
 
