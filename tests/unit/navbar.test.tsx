@@ -1,5 +1,12 @@
 import React from "react";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Navbar from "@/components/Navbar";
 
@@ -34,15 +41,40 @@ vi.mock("@/lib/supabase/client", () => ({
   createSupabaseBrowserClient: () => mockCreateSupabaseBrowserClient(),
 }));
 
-describe("Navbar auth navigation", () => {
+describe("Navbar decluttered navigation & Avatar ring", () => {
   beforeEach(() => {
     mockUsePathname.mockReturnValue("/");
     mockCreateSupabaseBrowserClient.mockReturnValue(null);
+    vi.stubGlobal("fetch", vi.fn());
   });
 
   afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
     vi.clearAllMocks();
+  });
+
+  it("renders 4 top-level desktop items and Free Tools dropdown", () => {
+    render(<Navbar />);
+
+    const nav = document.querySelector('nav[aria-label="Main Navigation"]')!;
+    expect(nav.className).toContain("min-w-0");
+    expect(within(nav as HTMLElement).getByRole("link", { name: "MPSC Prep" })).toBeTruthy();
+    expect(within(nav as HTMLElement).getByRole("link", { name: "Cut-Offs" })).toBeTruthy();
+    expect(within(nav as HTMLElement).getByRole("link", { name: "Booklist" })).toBeTruthy();
+
+    const toolsBtn = within(nav as HTMLElement).getByRole("button", {
+      name: /Free Tools/i,
+    });
+    expect(toolsBtn.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(toolsBtn);
+    expect(toolsBtn.getAttribute("aria-expanded")).toBe("true");
+
+    const menu = screen.getByRole("menu", { name: "Free Tools" });
+    expect(within(menu).getByRole("menuitem", { name: "Photo Resizer" })).toBeTruthy();
+    expect(within(menu).getByRole("menuitem", { name: "OMR Sheet" })).toBeTruthy();
+    expect(within(menu).getByRole("menuitem", { name: "Typing Test" })).toBeTruthy();
+    expect(within(menu).getByRole("menuitem", { name: "Eligibility" })).toBeTruthy();
   });
 
   it("renders Sign In link on the desktop header when signed out", () => {
@@ -63,7 +95,7 @@ describe("Navbar auth navigation", () => {
     );
   });
 
-  it("renders AuthNavButton inside the mobile drawer and closes the drawer when Sign In is clicked", () => {
+  it("renders all links and AuthNavButton inside the mobile drawer", () => {
     render(<Navbar />);
 
     const toggleButton = screen.getByRole("button", { name: "Toggle Menu" });
@@ -75,6 +107,7 @@ describe("Navbar auth navigation", () => {
     const drawer = document.getElementById("mobile-navigation-drawer");
     expect(drawer).not.toBeNull();
 
+    expect(within(drawer!).getByRole("link", { name: "Photo Resizer" })).toBeTruthy();
     const drawerSignIn = within(drawer!).getByRole("link", { name: "Sign In" });
     expect(drawerSignIn.getAttribute("href")).toBe("/auth/login");
 
@@ -83,7 +116,7 @@ describe("Navbar auth navigation", () => {
     expect(toggleButton.getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("renders signed-in user email and Sign Out form in both header and mobile drawer", async () => {
+  it("renders Avatar completion ring and floating dropdown when signed in", async () => {
     const unsubscribe = vi.fn();
     mockCreateSupabaseBrowserClient.mockReturnValue({
       auth: {
@@ -95,33 +128,49 @@ describe("Navbar auth navigation", () => {
         }),
       },
     });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          profileCompletionPercent: 60,
+          displayName: "Aarav Deshmukh",
+          avatarKey: "saffron",
+        }),
+      })
+    );
 
     render(<Navbar />);
 
-    await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Sign Out" })).toBeTruthy();
+    const avatarBtn = await screen.findByRole("button", {
+      name: /Account menu \(60% profile complete\)/i,
     });
-    expect(screen.getByText("aspirant@mpsc.ai")).toBeTruthy();
+    expect(avatarBtn.getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelector("header")?.className).toContain("overflow-x-clip");
 
-    fireEvent.click(screen.getByRole("button", { name: "Toggle Menu" }));
-    const drawer = document.getElementById("mobile-navigation-drawer");
-    expect(drawer).not.toBeNull();
+    fireEvent.click(avatarBtn);
+    const dropdown = screen.getByRole("menu", { name: "Account navigation" });
+    expect(within(dropdown).getByText("Aarav Deshmukh")).toBeTruthy();
+    expect(within(dropdown).getByText("Profile 60% complete")).toBeTruthy();
+    expect(within(dropdown).getByRole("menuitem", { name: "My Profile" })).toBeTruthy();
+    expect(within(dropdown).getByRole("menuitem", { name: "My Preparation" })).toBeTruthy();
+    expect(within(dropdown).getByRole("menuitem", { name: "Bookmarks" })).toBeTruthy();
 
-    expect(await within(drawer!).findByText("aspirant@mpsc.ai")).toBeTruthy();
-    const drawerSignOut = await within(drawer!).findByRole("button", {
-      name: "Sign Out",
-    });
-    expect(drawerSignOut.closest("form")?.getAttribute("action")).toBe(
+    const signOutBtn = within(dropdown).getByRole("button", { name: "Sign Out" });
+    expect(signOutBtn.closest("form")?.getAttribute("action")).toBe(
       "/api/auth/signout"
     );
-    expect(drawerSignOut.className).toContain("shrink-0");
-    expect(drawerSignOut.className).toContain("whitespace-nowrap");
-    expect(drawerSignOut.closest("form")?.className).toContain("min-w-0");
 
-    const headerSignOut = screen.getAllByRole("button", { name: "Sign Out" })[0]!;
-    expect(headerSignOut.className).toContain("shrink-0");
-    expect(headerSignOut.className).toContain("whitespace-nowrap");
-    expect(document.querySelector("header")?.className).toContain("overflow-x-clip");
-    expect(document.querySelector('nav[aria-label="Main Navigation"]')?.className).toContain("min-w-0");
+    // Escape closes dropdown
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => {
+      expect(screen.queryByRole("menu", { name: "Account navigation" })).toBeNull();
+    });
+
+    // Mobile drawer also shows profile summary + Sign Out
+    fireEvent.click(screen.getByRole("button", { name: "Toggle Menu" }));
+    const drawer = document.getElementById("mobile-navigation-drawer")!;
+    expect(await within(drawer).findByText("Profile 60% complete")).toBeTruthy();
+    expect(within(drawer).getByRole("button", { name: "Sign Out" })).toBeTruthy();
   });
 });

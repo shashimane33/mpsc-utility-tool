@@ -92,4 +92,39 @@ test.describe("MPSC.ai baseline regression", () => {
       ).toBeVisible();
     }
   });
+
+  test("navbar Free Tools dropdown, /prep workspace nav, and /prep/sample SEO smoke @smoke", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/prep", { waitUntil: "domcontentloaded" });
+    const viewport = page.viewportSize();
+
+    if (viewport && viewport.width >= 1024) {
+      await expect(
+        page.getByRole("complementary", { name: "Prep Workspace Sidebar" })
+      ).toBeVisible();
+      const toolsBtn = page.getByRole("button", { name: /Free Tools/i });
+      await toolsBtn.click();
+      await expect(
+        page.getByRole("menuitem", { name: "Photo Resizer" })
+      ).toBeVisible();
+    } else {
+      await expect(
+        page.getByRole("navigation", { name: "MPSC Prep Navigation" })
+      ).toBeVisible();
+    }
+
+    const robots = await request.get("/robots.txt");
+    expect(robots.status()).toBe(200);
+    const robotsText = await robots.text();
+    if (!robotsText.includes("Disallow: /\n")) {
+      expect(robotsText).toContain("Allow: /prep/sample");
+      expect(robotsText).toContain("Disallow: /prep/profile");
+    }
+
+    const sitemap = await request.get("/sitemap.xml");
+    expect(sitemap.status()).toBe(200);
+    expect(await sitemap.text()).toContain("/prep/sample");
+  });
 });
