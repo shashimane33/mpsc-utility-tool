@@ -37,7 +37,7 @@ test.describe("Attempt Engine — QA End-to-End Suite", () => {
    * Covers login -> paper launch -> (desktop Clear Response) -> select option -> Mark for Review ->
    * D1 PATCH autosave -> hard reload persistence -> Pause/Resume timer freeze -> Submit -> Result.
    */
-  test("Exam Mode: answer, clear, mark for review, D1 reload persistence, pause/resume, submit & result", async ({
+  test("Exam Mode: answer, clear, mark for review, D1 reload persistence, pause/resume, submit & result @regression", async ({
     page,
   }) => {
     await signInAsQaUser(page, config.email!, config.password!);
@@ -111,7 +111,7 @@ test.describe("Attempt Engine — QA End-to-End Suite", () => {
    * Covers Save & Next -> Question Palette jump -> EN/मराठी switch -> returning to paper page ->
    * clicking Resume Exam link -> verifying saved answer -> submitting cleanly.
    */
-  test("Exam Mode: navigation, question palette jump, bilingual toggle & Resume Exam flow", async ({
+  test("Exam Mode: navigation, question palette jump, bilingual toggle & Resume Exam flow @regression", async ({
     page,
   }) => {
     await signInAsQaUser(page, config.email!, config.password!);
@@ -192,7 +192,7 @@ test.describe("Attempt Engine — QA End-to-End Suite", () => {
    * Verifies Check Answer is disabled until an option is chosen, locks options after checking,
    * displays instant Correct/Incorrect feedback, and validates Result Review filter pills.
    */
-  test("Practice Mode: Check Answer guard, instant feedback, submit & review filters", async ({
+  test("Practice Mode: Check Answer guard, instant feedback, submit & review filters @smoke", async ({
     page,
   }) => {
     await signInAsQaUser(page, config.email!, config.password!);
@@ -262,7 +262,7 @@ test.describe("Attempt Engine — QA End-to-End Suite", () => {
    * Test 4: Start Over confirmation modal (Cancel keeps attempt, Discard creates new attempt).
    * Ensures cancelling leaves the active Resume Exam link intact and discarding issues a brand-new attemptId.
    */
-  test("Paper Detail: Start Over modal Cancel preserves attempt and Discard starts fresh", async ({
+  test("Paper Detail: Start Over modal Cancel preserves attempt and Discard starts fresh @regression", async ({
     page,
   }) => {
     await signInAsQaUser(page, config.email!, config.password!);

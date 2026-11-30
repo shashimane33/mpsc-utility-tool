@@ -149,7 +149,7 @@ export async function signInAsQaUser(
     await passwordInput.fill(password);
     await waitAndClick(signInButton);
 
-    await expect(page).toHaveURL(/\/prep\/previous-papers/, {
+    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/prep\/previous-papers/, {
       timeout: DEFAULT_NETWORK_TIMEOUT,
     });
   });

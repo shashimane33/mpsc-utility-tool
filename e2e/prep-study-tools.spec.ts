@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Phase 6A — Header auth bounds & Study Tools security gates", () => {
+test.describe("Phase 6A — Header auth bounds & Study Tools security gates @regression", () => {
   test("keeps header auth button cleanly inside viewport bounds at desktop and mobile widths", async ({
     page,
   }) => {

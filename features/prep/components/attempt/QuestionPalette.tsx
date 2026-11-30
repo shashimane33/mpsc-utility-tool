@@ -39,9 +39,9 @@ export function QuestionPalette({
   );
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       {/* 5-State Legend */}
-      <div className="grid grid-cols-2 gap-2 border-b border-slate-100 pb-3 text-[11px] font-medium text-slate-600">
+      <div className="grid shrink-0 grid-cols-2 gap-2 border-b border-slate-100 pb-3 text-[11px] font-medium text-slate-600">
         <div className="flex items-center gap-1.5">
           <span className="h-3 w-3 shrink-0 rounded-sm bg-emerald-600" />
           <span>Answered ({summary.answered})</span>
@@ -68,7 +68,7 @@ export function QuestionPalette({
       <div
         role="navigation"
         aria-label="Question palette"
-        className="mt-3 grid grid-cols-5 gap-1.5 overflow-y-auto pr-0.5 sm:grid-cols-6 lg:grid-cols-5"
+        className="mt-3 grid min-h-0 grid-cols-5 gap-1.5 overscroll-contain pr-1 sm:grid-cols-6 lg:max-h-[calc(100vh-18rem)] lg:grid-cols-5 lg:overflow-y-auto"
       >
         {questions.map((q, idx) => {
           const state = derivePaletteState({

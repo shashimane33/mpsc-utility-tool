@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("MPSC Prep public catalogue & SEO", () => {
+test.describe("MPSC Prep public catalogue & SEO @regression", () => {
   for (const route of ["/prep", "/prep/previous-papers"]) {
     test(`renders ${route} cleanly without errors or horizontal overflow`, async ({
       page,

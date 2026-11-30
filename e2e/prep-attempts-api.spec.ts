@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Attempt Engine API security & cache contract", () => {
+test.describe("Attempt Engine API security & cache contract @regression", () => {
   // Verifies that creating a new paper attempt is blocked for signed-out visitors
   // and that the response is marked no-store so CDN caches never store auth errors.
   test("blocks unauthenticated POST /api/prep/attempts with 401 and no-store", async ({

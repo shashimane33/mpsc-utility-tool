@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Attempt Engine UI route protection & smoke flow", () => {
+test.describe("Attempt Engine UI route protection & smoke flow @regression", () => {
   // Verifies that visiting an active attempt URL while signed out redirects cleanly
   // to /auth/login while preserving the original return path in ?next=.
   test("redirects unauthenticated /prep/attempts/[id] to login with next param", async ({

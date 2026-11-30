@@ -50,6 +50,12 @@ export default async function PrepHubPage() {
             <span aria-hidden="true">→</span>
           </Link>
           <Link
+            href="/prep/sample"
+            className="inline-flex items-center justify-center rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100"
+          >
+            Try 25-Q Free Sample
+          </Link>
+          <Link
             href="/prep/custom-practice"
             className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
           >

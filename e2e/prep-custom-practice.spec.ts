@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Step 6B — Custom PYQ Practice security & responsive layout", () => {
+test.describe("Step 6B — Custom PYQ Practice security & responsive layout @regression", () => {
   test("redirects unauthenticated visitor on /prep/custom-practice to /auth/login", async ({
     page,
   }) => {

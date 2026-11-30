@@ -11,9 +11,11 @@ import { useState } from "react";
 import Link from "next/link";
 import type {
   MyPreparationSummary,
+  OfficialPaperProgressRow,
   PreparationAttemptItem,
   SubjectMasteryBand,
 } from "@/features/prep/repositories/myPreparationRepository";
+import { buildPaperPath } from "@/features/prep/domain/slugs";
 
 interface MyPreparationViewProps {
   initialSummary: MyPreparationSummary;
@@ -53,8 +55,31 @@ function formatDateShort(raw: string | null): string {
   return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 
+function formatDelta(delta: number): { label: string; badgeClass: string } {
+  if (delta === 0) {
+    return {
+      label: "0 (Best)",
+      badgeClass: "bg-emerald-50 text-emerald-800",
+    };
+  }
+  const signed = delta > 0 ? `+${delta}` : `${delta}`;
+  return {
+    label: signed,
+    badgeClass:
+      delta > 0 ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900",
+  };
+}
+
+function getPaperReattemptHref(row: OfficialPaperProgressRow): string {
+  if (row.examSlug && row.examYear > 0) {
+    return buildPaperPath(row.examCode, row.stage, row.examYear, row.examSlug);
+  }
+  return "/prep/previous-papers";
+}
+
 export function MyPreparationView({ initialSummary }: MyPreparationViewProps) {
-  const { overview, subjects, recentAttempts } = initialSummary;
+  const { overview, subjects, officialPapersProgress, recentAttempts } =
+    initialSummary;
   const [activeAttempts, setActiveAttempts] = useState<
     PreparationAttemptItem[]
   >(initialSummary.activeAttempts);
@@ -82,6 +107,7 @@ export function MyPreparationView({ initialSummary }: MyPreparationViewProps) {
 
   const hasAnyActivity =
     activeAttempts.length > 0 ||
+    officialPapersProgress.length > 0 ||
     recentAttempts.length > 0 ||
     overview.bookmarkCount > 0 ||
     overview.mistakesNeedsPracticeCount > 0;
@@ -330,6 +356,152 @@ export function MyPreparationView({ initialSummary }: MyPreparationViewProps) {
               </div>
             )}
           </section>
+
+          {/* Official Papers Progress (Best vs. Latest per Paper + Mode) */}
+          {officialPapersProgress.length > 0 && (
+            <section
+              aria-label="Official Papers Progress"
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                    Official Papers Progress
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Best vs. latest scores grouped separately for Exam Mode and
+                    Practice Mode.
+                  </p>
+                </div>
+              </div>
+
+              {/* Desktop / Tablet Table */}
+              <div className="mt-3 hidden overflow-x-auto md:block">
+                <table className="w-full border-collapse text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500">
+                      <th className="py-2 pr-3 font-semibold">Paper</th>
+                      <th className="px-2 py-2 font-semibold">Mode</th>
+                      <th className="px-2 py-2 font-semibold">Attempts</th>
+                      <th className="px-2 py-2 font-semibold">Best</th>
+                      <th className="px-2 py-2 font-semibold">Latest</th>
+                      <th className="px-2 py-2 font-semibold">Delta</th>
+                      <th className="py-2 pl-2 text-right font-semibold">
+                        Action
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-800">
+                    {officialPapersProgress.map((row) => {
+                      const delta = formatDelta(row.deltaMarks);
+                      return (
+                        <tr key={`${row.sourceExamId}-${row.mode}`}>
+                          <td className="py-2.5 pr-3 font-semibold text-slate-900">
+                            {row.examTitle}
+                          </td>
+                          <td className="px-2 py-2.5">
+                            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                              {row.mode === "exam" ? "Exam" : "Practice"}
+                            </span>
+                          </td>
+                          <td className="px-2 py-2.5">{row.attemptsCount}</td>
+                          <td className="px-2 py-2.5 font-semibold text-slate-900">
+                            {row.bestMarks} / {row.marksMaximum}
+                          </td>
+                          <td className="px-2 py-2.5 font-semibold text-slate-900">
+                            {row.latestMarks} / {row.marksMaximum}
+                          </td>
+                          <td className="px-2 py-2.5">
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${delta.badgeClass}`}
+                            >
+                              {delta.label}
+                            </span>
+                          </td>
+                          <td className="py-2.5 pl-2 text-right">
+                            <div className="inline-flex items-center gap-1.5">
+                              {row.latestAttemptId && (
+                                <Link
+                                  href={`/prep/attempts/${row.latestAttemptId}/result`}
+                                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-slate-50"
+                                >
+                                  Review
+                                </Link>
+                              )}
+                              <Link
+                                href={getPaperReattemptHref(row)}
+                                className="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-slate-800"
+                              >
+                                Re-attempt
+                              </Link>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Compact Cards */}
+              <div className="mt-3 space-y-2.5 md:hidden">
+                {officialPapersProgress.map((row) => {
+                  const delta = formatDelta(row.deltaMarks);
+                  return (
+                    <div
+                      key={`${row.sourceExamId}-${row.mode}-card`}
+                      className="rounded-xl border border-slate-200 bg-slate-50/50 p-3"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-xs font-bold text-slate-900">
+                          {row.examTitle}
+                        </p>
+                        <span className="shrink-0 rounded-md bg-slate-200/70 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                          {row.mode === "exam" ? "Exam" : "Practice"} •{" "}
+                          {row.attemptsCount}x
+                        </span>
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-700">
+                        <span>
+                          Best:{" "}
+                          <strong className="text-slate-900">
+                            {row.bestMarks}/{row.marksMaximum}
+                          </strong>
+                        </span>
+                        <span>
+                          Latest:{" "}
+                          <strong className="text-slate-900">
+                            {row.latestMarks}/{row.marksMaximum}
+                          </strong>
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 font-bold ${delta.badgeClass}`}
+                        >
+                          {delta.label}
+                        </span>
+                      </div>
+                      <div className="mt-2.5 flex items-center gap-2">
+                        {row.latestAttemptId && (
+                          <Link
+                            href={`/prep/attempts/${row.latestAttemptId}/result`}
+                            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800"
+                          >
+                            Review
+                          </Link>
+                        )}
+                        <Link
+                          href={getPaperReattemptHref(row)}
+                          className="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white"
+                        >
+                          Re-attempt
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           {/* Recent Attempts List */}
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">

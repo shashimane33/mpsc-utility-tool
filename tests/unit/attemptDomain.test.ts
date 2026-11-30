@@ -43,6 +43,37 @@ describe("questionParser", () => {
     );
     expect(parsed.isImageOptions).toBe(false);
     expect(parsed.options).toEqual(["A", "B", "C"]);
+    expect(parsed.preamble).toBeNull();
+    expect(parsed.matchPairs).toEqual([]);
+  });
+
+  it("preserves preamble and match_pairs from marvel-qa payloads", () => {
+    const parsed = parseQuestionLangJson(
+      JSON.stringify({
+        preamble: "Study the following information carefully :\n7 students.",
+        question: "Match the following :",
+        match_pairs: [
+          {
+            left_label: "अ",
+            left_text: "दीनबंधू मित्र",
+            right_label: "I",
+            right_text: "बार्डोली सत्याग्रह",
+          },
+        ],
+        options: ["1", "2", "3", "4"],
+      })
+    );
+    expect(parsed.preamble).toBe(
+      "Study the following information carefully :\n7 students."
+    );
+    expect(parsed.matchPairs).toEqual([
+      {
+        leftLabel: "अ",
+        leftText: "दीनबंधू मित्र",
+        rightLabel: "I",
+        rightText: "बार्डोली सत्याग्रह",
+      },
+    ]);
   });
 });
 

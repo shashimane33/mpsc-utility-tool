@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3000;
-const BASE_URL = `http://127.0.0.1:${PORT}`;
+const BASE_URL = process.env.E2E_BASE_URL || `http://127.0.0.1:${PORT}`;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -16,7 +16,7 @@ export default defineConfig({
     baseURL: BASE_URL,
     trace: "retain-on-failure",
     screenshot: "on",
-    video: "on",
+    video: process.env.CI ? "off" : "on",
   },
   projects: [
     {

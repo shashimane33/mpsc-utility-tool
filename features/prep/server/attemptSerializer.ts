@@ -3,7 +3,10 @@ import {
   type AttemptQuestionWithAnswerRow,
   type AttemptRow,
 } from "@/features/prep/repositories/attemptRepository";
-import { parseQuestionLangJson } from "@/features/prep/domain/questionParser";
+import {
+  parseQuestionLangJson,
+  type ParsedQuestionLang,
+} from "@/features/prep/domain/questionParser";
 
 export interface SerializedAttemptQuestion {
   attemptQuestionId: string;
@@ -17,8 +20,8 @@ export interface SerializedAttemptQuestion {
   hasImage: boolean;
   imageUrl: string | null;
   imageDescription: string | null;
-  marathi: { question: string; options: string[]; isImageOptions: boolean };
-  english: { question: string; options: string[]; isImageOptions: boolean };
+  marathi: ParsedQuestionLang;
+  english: ParsedQuestionLang;
   isCanceled: boolean;
   correctOption: number | null;
   selectedOption: number | null;

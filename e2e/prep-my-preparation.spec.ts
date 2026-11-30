@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Step 6C — My Preparation security & responsive layout", () => {
+test.describe("Step 6C — My Preparation security & responsive layout @regression", () => {
   test("redirects unauthenticated visitor on /prep/my-preparation to /auth/login", async ({
     page,
   }) => {

@@ -8,6 +8,7 @@ import type {
   SerializedAttemptPayload,
   SerializedAttemptQuestion,
 } from "@/features/prep/server/attemptSerializer";
+import { QuestionBody } from "@/features/prep/components/QuestionBody";
 
 interface AttemptResultViewProps {
   payload: SerializedAttemptPayload;
@@ -377,23 +378,14 @@ export function AttemptResultView({ payload }: AttemptResultViewProps) {
                   </div>
                 </div>
 
-                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed font-medium text-slate-900 sm:text-base">
-                  {content.question}
-                </p>
-
-                {q.hasImage && q.imageUrl && (
-                  <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={q.imageUrl}
-                      alt={
-                        q.imageDescription ??
-                        `Diagram for question ${q.displayOrder}`
-                      }
-                      className="mx-auto max-h-72 w-auto max-w-full rounded-lg object-contain"
-                    />
-                  </div>
-                )}
+                <QuestionBody
+                  content={content}
+                  hasImage={q.hasImage}
+                  imageUrl={q.imageUrl}
+                  imageDescription={q.imageDescription}
+                  questionNumber={q.displayOrder}
+                  stemClassName="mt-3 whitespace-pre-line text-sm leading-relaxed font-medium text-slate-900 sm:text-base"
+                />
 
                 <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {content.options.map((optText, idx) => {
