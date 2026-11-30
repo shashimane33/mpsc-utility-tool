@@ -39,7 +39,15 @@ function groupExamsByCategory(exams: PublishedExamSummary[]) {
 
 export default async function PreviousPapersPage() {
   const db = await getPrepDb();
-  const exams = db ? await listPublishedExams(db) : [];
+  let exams: PublishedExamSummary[] = [];
+  if (db) {
+    try {
+      exams = await listPublishedExams(db);
+    } catch {
+      // Unmigrated local Wrangler D1 during CI build
+      exams = [];
+    }
+  }
   const grouped = groupExamsByCategory(exams);
 
   return (
