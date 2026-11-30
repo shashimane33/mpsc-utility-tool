@@ -43,10 +43,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return entries;
   }
 
-  const [groupStages, exams] = await Promise.all([
-    listPublishedGroupStages(db),
-    listPublishedExams(db),
-  ]);
+  let groupStages: Awaited<ReturnType<typeof listPublishedGroupStages>> = [];
+  let exams: Awaited<ReturnType<typeof listPublishedExams>> = [];
+  try {
+    [groupStages, exams] = await Promise.all([
+      listPublishedGroupStages(db),
+      listPublishedExams(db),
+    ]);
+  } catch {
+    return entries;
+  }
 
   for (const item of groupStages) {
     entries.push({

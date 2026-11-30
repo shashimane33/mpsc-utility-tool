@@ -21,7 +21,15 @@ export const metadata: Metadata = {
 
 export default async function PrepHubPage() {
   const db = await getPrepDb();
-  const groupStages = db ? await listPublishedGroupStages(db) : [];
+  let groupStages: Awaited<ReturnType<typeof listPublishedGroupStages>> = [];
+  if (db) {
+    try {
+      groupStages = await listPublishedGroupStages(db);
+    } catch {
+      // Unmigrated local Wrangler D1 during CI build
+      groupStages = [];
+    }
+  }
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
