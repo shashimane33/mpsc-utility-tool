@@ -18,10 +18,10 @@ Living record of technical decisions, constraints, and non-obvious trade-offs so
 
 ## Deferred / Open Items (Update When Resolved)
 - Guest sample timer duration (proposed 15-min Exam Mode for 25 questions).
-- Multiple concurrent unfinished custom practice attempts policy.
+- ~~Multiple concurrent unfinished custom practice attempts policy.~~ *(Resolved 2026-11-30: Capped at 3 unfinished `custom_practice` attempts per user, surfaced with Resume/Discard.)*
 - Offline timer/grace policy during network loss in Exam Mode.
 - Guest auth handoff mechanism across login/OAuth callback.
-- Weak-subject minimum sample threshold.
+- ~~Weak-subject minimum sample threshold.~~ *(Resolved 2026-11-30: Require `>= 10` attempted non-cancelled questions and `< 60%` accuracy before flagging Weak.)*
 
 ## Phase 2 — D1 Schema, Migrations & Validation Decisions
 - **2026-11-29 — Baseline Migration (`0001_baseline_existing_tables.sql`):** Uses `CREATE TABLE IF NOT EXISTS` matching the live `marvel-qa` / `marvel` DDL (`pyq_exams`, `pyq_questions`, `typing_passages`). No-op on live DBs; initializes fresh local/CI/Vitest DBs identically so all environments share one migration chain.
@@ -53,4 +53,11 @@ Living record of technical decisions, constraints, and non-obvious trade-offs so
 - **2026-11-30 — Server-Authoritative Timer & Pause/Resume:** Exam countdowns are anchored to D1 `deadline_at` and `paused_remaining_seconds`; client timers are display-only.
 - **2026-11-30 — Offline-Safe Batch Autosave & Revision Ordering:** Client clicks write immediately to `localStorage` and flush dirty deltas via `PATCH /api/prep/attempts/[id]/answers` using `db.batch()`. Out-of-order network responses are rejected via `client_revision >= existing.client_revision`.
 - **2026-11-30 — Strict Answer-Key Redaction:** `serializeAttemptResponse()` strips `correctOption` during active Exam Mode attempts, reveals it per-question in Practice Mode only after `practice-check`, and reveals all keys only after `submitted` / `auto_submitted`.
+
+## Phase 6 — Cross-Session Study Loop Decisions
+- **2026-11-30 — Mistake Notebook Scope (Wrong + Unattempted):** Because MPSC Prelims enforces negative marking, unattempted (skipped) non-cancelled questions on submitted attempts also enter `prep_mistake_items` (`status = 'needs_practice'`, `wrong_count` incremented) and `prep_mistake_events` (`selected_option = NULL`, `is_correct = 0`), alongside incorrect selections. UI distinguishes `Wrong Choice` vs `Unattempted (Skipped)` and explains the rule to aspirants.
+- **2026-11-30 — Recovery Preserves `wrong_count`:** Answering a tracked Mistake Notebook item correctly in a Practice Mode check or submitted attempt transitions `prep_mistake_items.status` to `'improved'` and sets `last_correct_at`, while preserving historical `wrong_count`. Double-counting in Practice Mode is prevented via `is_practice_submitted` guards in `checkPracticeQuestion()` and `submitAttempt()`.
+- **2026-11-30 — Dynamic Attempt Feature-Flag Resolution:** `app/prep/attempts/[attemptId]/page.tsx` and `/api/prep/attempts/[attemptId]/*` resolve the governing `PrepFeatureKey` from `attempt.attempt_kind` and `config_snapshot_json.origin` via `requireAttemptFeatureContext()` / `getFeatureKeyForAttempt()`, allowing `official_paper`, `custom_practice`, Bookmark drills (`prep_bookmarks`), and Mistake retries (`prep_mistake_notebook`) to share one attempt engine safely.
+- **2026-11-30 — Header Clipping & `overflow-x-clip`:** `Navbar.tsx` and `AuthNavButton.tsx` gate desktop email pill visibility to `2xl:inline` (`>= 1536px`) and hide the decorative `MAHARASHTRA` badge at `lg`/`xl` (`1024px–1535px`) with `min-w-0` flex containers and `overflow-x-clip` on `body`/`header` so `"Sign Out"` never clips at `1280x800` or mobile viewports.
+- **2026-11-30 — Custom Practice & Analytics Guardrails (6B/6C):** Unfinished `custom_practice` attempts are capped at 3 per user; weak-subject classification on My Preparation requires `>= 10` attempted non-cancelled questions and `< 60%` accuracy. See [PREP_STUDY_TOOLS.md](file:///C:/Users/ShashikantMane/Project/mpsc-tools-project/mpsc-ai/docs/PREP_STUDY_TOOLS.md) for full contracts.
 

@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
   PrepHttpError,
-  requireAuthenticatedPrepContext,
   toPrepErrorResponse,
 } from "@/features/prep/server/authGuard";
+import { requireAttemptFeatureContext } from "@/features/prep/server/attemptAccess";
 import {
   upsertAttemptAnswersBatch,
   type AnswerUpsertInput,
@@ -17,10 +17,8 @@ export async function PATCH(
   context: { params: Promise<{ attemptId: string }> }
 ) {
   try {
-    const { user, db } = await requireAuthenticatedPrepContext(
-      "prep_previous_papers"
-    );
     const { attemptId } = await context.params;
+    const { user, db } = await requireAttemptFeatureContext(attemptId);
 
     const body = (await request.json().catch(() => null)) as {
       language?: unknown;

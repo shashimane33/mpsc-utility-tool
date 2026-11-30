@@ -37,6 +37,46 @@ export function AttemptResultView({ payload }: AttemptResultViewProps) {
   const { attempt, questions } = payload;
   const [language, setLanguage] = useState<AttemptLanguage>(attempt.language);
   const [filter, setFilter] = useState<ReviewFilter>("all");
+  const [bookmarkedByQuestionId, setBookmarkedByQuestionId] = useState<
+    Record<string, boolean>
+  >(() =>
+    Object.fromEntries(
+      questions.map((q) => [q.sourceQuestionId, q.isBookmarked])
+    )
+  );
+  const [pendingBookmarkId, setPendingBookmarkId] = useState<string | null>(
+    null
+  );
+  const [bookmarkError, setBookmarkError] = useState<string | null>(null);
+
+  async function toggleBookmark(sourceQuestionId: string) {
+    const nextState = !bookmarkedByQuestionId[sourceQuestionId];
+    setPendingBookmarkId(sourceQuestionId);
+    setBookmarkError(null);
+    setBookmarkedByQuestionId((prev) => ({
+      ...prev,
+      [sourceQuestionId]: nextState,
+    }));
+
+    try {
+      const res = await fetch("/api/prep/bookmarks", {
+        method: nextState ? "POST" : "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId: sourceQuestionId }),
+      });
+      if (!res.ok) {
+        throw new Error("BOOKMARK_FAILED");
+      }
+    } catch {
+      setBookmarkedByQuestionId((prev) => ({
+        ...prev,
+        [sourceQuestionId]: !nextState,
+      }));
+      setBookmarkError("Could not update bookmark. Please retry.");
+    } finally {
+      setPendingBookmarkId(null);
+    }
+  }
 
   const examTitle =
     typeof attempt.configSnapshot?.exam_title === "string"
@@ -81,16 +121,22 @@ export function AttemptResultView({ payload }: AttemptResultViewProps) {
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
+            href="/prep/mistakes"
+            className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-slate-800"
+          >
+            Mistake Notebook
+          </Link>
+          <Link
+            href="/prep/bookmarks"
+            className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+          >
+            Bookmarks
+          </Link>
+          <Link
             href="/prep/previous-papers"
             className="inline-flex items-center justify-center rounded-xl bg-[#FF6B00] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#e56000]"
           >
             All Previous Papers
-          </Link>
-          <Link
-            href="/prep"
-            className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
-          >
-            MPSC Prep Hub
           </Link>
         </div>
       </div>
@@ -250,12 +296,24 @@ export function AttemptResultView({ payload }: AttemptResultViewProps) {
           </div>
         </div>
 
+        {bookmarkError && (
+          <div
+            role="alert"
+            className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-medium text-rose-800"
+          >
+            {bookmarkError}
+          </div>
+        )}
+
         <div className="mt-4 space-y-4">
           {filteredQuestions.map((q) => {
             const outcome = classifyQuestion(q);
             const primary = language === "mr" ? q.marathi : q.english;
             const fallback = language === "mr" ? q.english : q.marathi;
             const content = primary.question ? primary : fallback;
+            const isBookmarked = Boolean(
+              bookmarkedByQuestionId[q.sourceQuestionId]
+            );
 
             return (
               <article
@@ -272,25 +330,43 @@ export function AttemptResultView({ payload }: AttemptResultViewProps) {
                     </span>
                   </div>
 
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                      outcome === "correct"
-                        ? "bg-emerald-50 text-emerald-800"
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!q.isCanceled && (
+                      <button
+                        type="button"
+                        disabled={pendingBookmarkId === q.sourceQuestionId}
+                        aria-pressed={isBookmarked}
+                        onClick={() => void toggleBookmark(q.sourceQuestionId)}
+                        className={`rounded-lg border px-2.5 py-0.5 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                          isBookmarked
+                            ? "border-amber-300 bg-amber-50 text-amber-800"
+                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        {isBookmarked ? "★ Bookmarked" : "☆ Bookmark"}
+                      </button>
+                    )}
+
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                        outcome === "correct"
+                          ? "bg-emerald-50 text-emerald-800"
+                          : outcome === "incorrect"
+                            ? "bg-rose-50 text-rose-800"
+                            : outcome === "canceled"
+                              ? "bg-amber-50 text-amber-900"
+                              : "bg-slate-100 text-slate-700"
+                      }`}
+                    >
+                      {outcome === "correct"
+                        ? `Correct (+${q.marksPositive})`
                         : outcome === "incorrect"
-                          ? "bg-rose-50 text-rose-800"
+                          ? `Incorrect (-${q.marksNegative})`
                           : outcome === "canceled"
-                            ? "bg-amber-50 text-amber-900"
-                            : "bg-slate-100 text-slate-700"
-                    }`}
-                  >
-                    {outcome === "correct"
-                      ? `Correct (+${q.marksPositive})`
-                      : outcome === "incorrect"
-                        ? `Incorrect (-${q.marksNegative})`
-                        : outcome === "canceled"
-                          ? "Cancelled (0)"
-                          : "Unanswered (0)"}
-                  </span>
+                            ? "Cancelled (0)"
+                            : "Unanswered (0)"}
+                    </span>
+                  </div>
                 </div>
 
                 <p className="mt-3 whitespace-pre-line text-sm leading-relaxed font-medium text-slate-900 sm:text-base">

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getAuthenticatedPrepUser } from "@/features/prep/server/authGuard";
 import { getPrepDb } from "@/features/prep/lib/getPrepDb";
 import { getAttemptWithQuestions } from "@/features/prep/repositories/attemptRepository";
+import { getUserBookmarkedQuestionIds } from "@/features/prep/repositories/studyToolsRepository";
 import { serializeAttemptResponse } from "@/features/prep/server/attemptSerializer";
 import { AttemptResultView } from "@/features/prep/components/attempt/AttemptResultView";
 
@@ -65,6 +66,16 @@ export default async function AttemptResultPage({ params }: ResultPageProps) {
     );
   }
 
-  const serialized = serializeAttemptResponse(data.attempt, data.questions);
+  const bookmarkedIds = await getUserBookmarkedQuestionIds(
+    db,
+    user.id,
+    data.questions.map((q) => q.source_question_id)
+  );
+  const serialized = serializeAttemptResponse(
+    data.attempt,
+    data.questions,
+    undefined,
+    bookmarkedIds
+  );
   return <AttemptResultView payload={serialized} />;
 }

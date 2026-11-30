@@ -114,5 +114,14 @@ describe("Navbar auth navigation", () => {
     expect(drawerSignOut.closest("form")?.getAttribute("action")).toBe(
       "/api/auth/signout"
     );
+    expect(drawerSignOut.className).toContain("shrink-0");
+    expect(drawerSignOut.className).toContain("whitespace-nowrap");
+    expect(drawerSignOut.closest("form")?.className).toContain("min-w-0");
+
+    const headerSignOut = screen.getAllByRole("button", { name: "Sign Out" })[0]!;
+    expect(headerSignOut.className).toContain("shrink-0");
+    expect(headerSignOut.className).toContain("whitespace-nowrap");
+    expect(document.querySelector("header")?.className).toContain("overflow-x-clip");
+    expect(document.querySelector('nav[aria-label="Main Navigation"]')?.className).toContain("min-w-0");
   });
 });

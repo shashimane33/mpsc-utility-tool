@@ -41,13 +41,25 @@ export default async function PrepHubPage() {
           devices.
         </p>
 
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link
             href="/prep/previous-papers"
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF6B00] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#e56000]"
           >
             <span>Browse Previous Year Papers</span>
             <span aria-hidden="true">→</span>
+          </Link>
+          <Link
+            href="/prep/mistakes"
+            className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+          >
+            Mistake Notebook
+          </Link>
+          <Link
+            href="/prep/bookmarks"
+            className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+          >
+            Saved Bookmarks
           </Link>
           <span className="text-xs font-medium text-slate-500">
             Sign-in required to save attempts, bookmarks, and Mistake Notebook.

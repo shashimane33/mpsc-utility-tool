@@ -25,6 +25,7 @@ export interface SerializedAttemptQuestion {
   isVisited: boolean;
   isMarkedForReview: boolean;
   isPracticeSubmitted: boolean;
+  isBookmarked: boolean;
   clientRevision: number;
 }
 
@@ -72,7 +73,8 @@ function safeParseJson<T>(raw: string | null): T | null {
 export function serializeAttemptResponse(
   attempt: AttemptRow,
   questions: AttemptQuestionWithAnswerRow[],
-  nowMs = Date.now()
+  nowMs = Date.now(),
+  bookmarkedQuestionIds?: ReadonlySet<string>
 ): SerializedAttemptPayload {
   const isFinished =
     attempt.status === "submitted" || attempt.status === "auto_submitted";
@@ -134,6 +136,9 @@ export function serializeAttemptResponse(
         isVisited: q.is_visited === 1,
         isMarkedForReview: q.is_marked_for_review === 1,
         isPracticeSubmitted: q.is_practice_submitted === 1,
+        isBookmarked: bookmarkedQuestionIds
+          ? bookmarkedQuestionIds.has(q.source_question_id)
+          : false,
         clientRevision: q.client_revision,
       };
     }),

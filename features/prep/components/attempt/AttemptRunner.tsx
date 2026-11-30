@@ -60,6 +60,7 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [checkingPractice, setCheckingPractice] = useState(false);
+  const [bookmarkPendingId, setBookmarkPendingId] = useState<string | null>(null);
   const [bannerError, setBannerError] = useState<string | null>(null);
 
   const pendingRef = useRef<PendingAnswerMap>({});
@@ -372,6 +373,47 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
     }
   }
 
+  async function handleToggleBookmark() {
+    const q = questions[currentIndex];
+    if (!q || mode !== "practice") return;
+
+    const targetId = q.sourceQuestionId;
+    const nextBookmarked = !q.isBookmarked;
+    setBookmarkPendingId(targetId);
+    setBannerError(null);
+
+    setQuestions((prev) =>
+      prev.map((item) =>
+        item.sourceQuestionId === targetId
+          ? { ...item, isBookmarked: nextBookmarked }
+          : item
+      )
+    );
+
+    try {
+      const res = await fetch("/api/prep/bookmarks", {
+        method: nextBookmarked ? "POST" : "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId: targetId }),
+      });
+      if (!res.ok) {
+        throw new Error("BOOKMARK_FAILED");
+      }
+    } catch {
+      // Revert optimistic state on failure
+      setQuestions((prev) =>
+        prev.map((item) =>
+          item.sourceQuestionId === targetId
+            ? { ...item, isBookmarked: !nextBookmarked }
+            : item
+        )
+      );
+      setBannerError("Could not update bookmark right now.");
+    } finally {
+      setBookmarkPendingId(null);
+    }
+  }
+
   const currentQuestion = questions[currentIndex];
   const paletteSummary = summarizePalette(
     questions.map((q) => ({
@@ -526,6 +568,9 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
                 mode={mode}
                 disabled={isTimeUp || submitting}
                 checkingPractice={checkingPractice}
+                bookmarkPending={
+                  bookmarkPendingId === currentQuestion.sourceQuestionId
+                }
                 onSelectOption={(opt) =>
                   mutateQuestion(currentIndex, (q) => ({
                     ...q,
@@ -533,6 +578,9 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
                   }))
                 }
                 onCheckPractice={handlePracticeCheck}
+                onToggleBookmark={
+                  mode === "practice" ? handleToggleBookmark : undefined
+                }
               />
             )
           )}

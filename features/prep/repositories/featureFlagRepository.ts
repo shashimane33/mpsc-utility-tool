@@ -48,3 +48,44 @@ export async function isPrepFeatureEnabled(
   const flag = await getPrepFeatureFlag(db, featureKey);
   return flag !== null && flag.is_enabled === 1;
 }
+
+/**
+ * Resolves the governing D1 feature flag for an existing attempt row.
+ *
+ * Why this exists:
+ * - Official PYQ attempts use `prep_previous_papers`.
+ * - Custom PYQ Practice attempts use `prep_custom_practice`.
+ * - Study-tool Practice sessions launched from Bookmarks or Mistake Notebook
+ *   persist `attempt_kind = 'custom_practice'` with `config_snapshot_json.origin`
+ *   set to `'bookmarks'` or `'mistakes'`, so they remain gated by their respective
+ *   study-tool flags (`prep_bookmarks` / `prep_mistake_notebook`).
+ */
+export function getFeatureKeyForAttempt(attempt: {
+  attempt_kind: string;
+  config_snapshot_json?: string | null;
+}): PrepFeatureKey {
+  if (attempt.attempt_kind === "guest_sample") {
+    return "prep_guest_sample";
+  }
+
+  if (attempt.attempt_kind === "custom_practice") {
+    if (attempt.config_snapshot_json) {
+      try {
+        const parsed = JSON.parse(attempt.config_snapshot_json) as {
+          origin?: unknown;
+        };
+        if (parsed.origin === "bookmarks") {
+          return "prep_bookmarks";
+        }
+        if (parsed.origin === "mistakes") {
+          return "prep_mistake_notebook";
+        }
+      } catch {
+        // Malformed config snapshot falls back to prep_custom_practice
+      }
+    }
+    return "prep_custom_practice";
+  }
+
+  return "prep_previous_papers";
+}

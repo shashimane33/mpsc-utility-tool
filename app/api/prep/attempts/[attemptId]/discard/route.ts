@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
   PrepHttpError,
-  requireAuthenticatedPrepContext,
   toPrepErrorResponse,
 } from "@/features/prep/server/authGuard";
+import { requireAttemptFeatureContext } from "@/features/prep/server/attemptAccess";
 import { discardAttempt } from "@/features/prep/repositories/attemptRepository";
 
 export const dynamic = "force-dynamic";
@@ -13,10 +13,8 @@ export async function POST(
   context: { params: Promise<{ attemptId: string }> }
 ) {
   try {
-    const { user, db } = await requireAuthenticatedPrepContext(
-      "prep_previous_papers"
-    );
     const { attemptId } = await context.params;
+    const { user, db } = await requireAttemptFeatureContext(attemptId);
 
     const discarded = await discardAttempt(db, user.id, attemptId);
     if (!discarded) {
