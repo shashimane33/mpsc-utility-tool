@@ -9,6 +9,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const mockUsePathname = vi.fn<() => string>();
 const mockCreateSupabaseBrowserClient = vi.fn();
@@ -172,5 +174,29 @@ describe("Navbar decluttered navigation & Avatar ring", () => {
     const drawer = document.getElementById("mobile-navigation-drawer")!;
     expect(await within(drawer).findByText("Profile 60% complete")).toBeTruthy();
     expect(within(drawer).getByRole("button", { name: "Sign Out" })).toBeTruthy();
+  });
+
+  it("renders BrandLogo in frosted Navbar and obsidian Footer", () => {
+    render(
+      <>
+        <Navbar />
+        <Footer />
+      </>
+    );
+
+    const header = document.querySelector("header")!;
+    expect(header.className).toContain("bg-[#FAF9F6]/85");
+    expect(header.className).toContain("backdrop-blur-md");
+
+    const footer = document.querySelector("footer")!;
+    expect(footer.className).toContain("bg-[#0B0F19]");
+    expect(within(footer).getByText("MPSC")).toBeTruthy();
+    expect(within(footer).getByText(".ai")).toBeTruthy();
+  });
+
+  it("BrandLogo supports iconOnly compact mode", () => {
+    const { container } = render(<BrandLogo variant="light" size="sm" iconOnly />);
+    expect(container.querySelector("svg")).not.toBeNull();
+    expect(screen.queryByText("MPSC")).toBeNull();
   });
 });

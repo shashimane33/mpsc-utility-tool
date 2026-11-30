@@ -160,7 +160,7 @@ function MarqueeTrack({ hidden }: { hidden?: boolean }) {
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-white">
+              <span className="rounded-md border border-amber-200/80 bg-amber-50/90 px-2 py-0.5 text-[10px] font-bold text-slate-700">
                 {card.badge}
               </span>
               <span
@@ -211,11 +211,11 @@ export function UtilitiesMarquee() {
       <div className="marquee-wrapper relative mt-8 w-full overflow-hidden py-2">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#faf9f6] to-transparent sm:w-20"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-[#FAF9F6] to-transparent sm:w-24"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#faf9f6] to-transparent sm:w-20"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-[#FAF9F6] to-transparent sm:w-24"
         />
 
         <div className="animate-marquee flex w-max">

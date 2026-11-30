@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AuthNavButton } from '@/components/AuthNavButton';
+import { BrandLogo } from '@/components/BrandLogo';
 import {
   BarChart3,
   BookMarked,
@@ -16,7 +17,6 @@ import {
   ChevronDown,
   Menu,
   X,
-  Landmark,
   Wrench,
 } from 'lucide-react';
 
@@ -69,21 +69,11 @@ export default function Navbar() {
   const isToolActive = FREE_TOOLS_ITEMS.some((item) => pathname === item.href);
 
   return (
-    <header className="sticky top-0 z-50 w-full overflow-x-clip border-b border-slate-200 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full overflow-x-clip border-b border-slate-200/70 bg-[#FAF9F6]/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl min-w-0 items-center justify-between gap-2 px-4 sm:px-6 lg:px-6 xl:px-8">
         {/* Brand Identity */}
-        <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-xs transition-transform group-hover:scale-105">
-            <Landmark className="h-5 w-5" strokeWidth={2.3} />
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-black tracking-tight text-slate-950">
-              MPSC<span className="text-amber-600">.ai</span>
-            </span>
-            <span className="hidden rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-700 sm:inline-block lg:hidden 2xl:inline-block">
-              MAHARASHTRA
-            </span>
-          </div>
+        <Link href="/" className="group flex shrink-0 items-center transition-opacity hover:opacity-90">
+          <BrandLogo variant="light" size="md" />
         </Link>
 
         {/* Decluttered 4-Item Desktop Navigation */}

@@ -102,16 +102,16 @@ export default async function HomePage() {
             {/* 01 Bilingual PYQ Engine */}
             <Link
               href="/prep"
-              className="group flex flex-col justify-between overflow-hidden rounded-3xl bg-[#FF6B00] p-6 text-white shadow-xl transition-transform duration-200 hover:-translate-y-1"
+              className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-[#EA580C] via-[#DC4A06] to-[#9A3412] p-6 text-white shadow-xl transition-transform duration-200 hover:-translate-y-1"
             >
               <div>
-                <span className="font-mono text-2xl font-black text-white/80">
+                <span className="font-mono text-2xl font-black text-orange-100/90">
                   01
                 </span>
                 <h3 className="mt-2 text-xl font-black tracking-tight">
                   Bilingual PYQ Engine
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed font-medium text-white/90 sm:text-sm">
+                <p className="mt-1.5 text-xs leading-relaxed font-medium text-orange-100 sm:text-sm">
                   Simulate timed Exam Mode with strict key hiding, or switch
                   instant Marathi / English in Practice Mode.
                 </p>

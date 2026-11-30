@@ -3,6 +3,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BrandLogo } from "@/components/BrandLogo";
 import {
   LayoutGrid,
   FileStack,
@@ -145,11 +146,7 @@ export function PrepWorkspaceShell({
           }`}
         >
           <div className="mb-1.5 flex items-center justify-between px-1.5 py-1">
-            {!collapsed && (
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                MPSC Prep
-              </span>
-            )}
+            {!collapsed && <BrandLogo variant="light" size="sm" />}
             <button
               type="button"
               onClick={toggleCollapsed}
