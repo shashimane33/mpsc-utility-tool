@@ -4,8 +4,6 @@ import { notFound } from "next/navigation";
 import { getPrepDb } from "@/features/prep/lib/getPrepDb";
 import { getPublishedExamDetail } from "@/features/prep/repositories/catalogueRepository";
 import { isPrepFeatureEnabled } from "@/features/prep/repositories/featureFlagRepository";
-import { getAuthenticatedPrepUser } from "@/features/prep/server/authGuard";
-import { findActiveOfficialAttempt } from "@/features/prep/repositories/attemptRepository";
 import { PaperLaunchActions } from "@/features/prep/components/PaperLaunchActions";
 import {
   buildGroupStagePath,
@@ -14,7 +12,11 @@ import {
   getStageLabel,
 } from "@/features/prep/domain/slugs";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  return [];
+}
 
 interface PaperDetailPageProps {
   params: Promise<{
@@ -86,23 +88,14 @@ export default async function PaperDetailPage({ params }: PaperDetailPageProps) 
   }
 
   const db = await getPrepDb();
-  const [detail, user, isPapersEnabled] = await Promise.all([
+  const [detail, isPapersEnabled] = await Promise.all([
     db ? getPublishedExamDetail(db, group, stage, examYear, slug) : Promise.resolve(null),
-    getAuthenticatedPrepUser(),
     db ? isPrepFeatureEnabled(db, "prep_previous_papers") : Promise.resolve(true),
   ]);
 
   if (!detail) {
     notFound();
   }
-
-  const [activeExam, activePractice] =
-    db && user
-      ? await Promise.all([
-          findActiveOfficialAttempt(db, user.id, detail.exam.id, "exam"),
-          findActiveOfficialAttempt(db, user.id, detail.exam.id, "practice"),
-        ])
-      : [null, null];
 
   const { exam, subjects, actual_question_count, canceled_question_count } = detail;
   const scoredCount = actual_question_count - canceled_question_count;
@@ -229,14 +222,11 @@ export default async function PaperDetailPage({ params }: PaperDetailPageProps) 
           </p>
         )}
 
-        {/* Attempt Launch Actions */}
+        {/* Attempt Launch Actions (hydrates signed-in user session client-side) */}
         <PaperLaunchActions
           examId={detail.exam.id}
           canonicalPath={canonicalPath}
-          isAuthenticated={Boolean(user)}
           isFeatureEnabled={isPapersEnabled}
-          activeExamAttemptId={activeExam?.id ?? null}
-          activePracticeAttemptId={activePractice?.id ?? null}
         />
       </section>
 

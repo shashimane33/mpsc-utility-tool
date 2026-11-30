@@ -8,7 +8,7 @@ import {
   getStageLabel,
 } from "@/features/prep/domain/slugs";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "MPSC Prep — Official Previous Year Papers & Practice | MPSC.ai",

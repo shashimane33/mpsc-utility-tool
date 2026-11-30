@@ -27,11 +27,16 @@ test.describe("MPSC Prep public catalogue & SEO @regression", () => {
     expect(res?.status()).toBe(404);
   });
 
-  test("exposes valid robots.txt and sitemap.xml", async ({ request }) => {
+  test("exposes valid robots.txt and sitemap.xml", async ({ request }, testInfo) => {
     const robots = await request.get("/robots.txt");
     expect(robots.status()).toBe(200);
     const robotsText = await robots.text();
-    expect(robotsText).toContain("Disallow: /prep/attempts/");
+    const baseUrl = testInfo.project.use.baseURL ?? "";
+    if (baseUrl.includes("://qa.")) {
+      expect(robotsText).toContain("Disallow: /");
+    } else {
+      expect(robotsText).toContain("Disallow: /prep/attempts/");
+    }
 
     const sitemap = await request.get("/sitemap.xml");
     expect(sitemap.status()).toBe(200);

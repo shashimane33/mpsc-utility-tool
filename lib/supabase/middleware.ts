@@ -6,6 +6,13 @@ import { getSupabasePublicEnv } from "./env";
 export async function updateSupabaseSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
+  const hasSupabaseCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
+  if (!hasSupabaseCookie) {
+    return response;
+  }
+
   const env = getSupabasePublicEnv();
   if (!env) {
     return response;
@@ -29,7 +36,11 @@ export async function updateSupabaseSession(request: NextRequest) {
   });
 
   // Triggers token refresh if needed and validates the session
-  await supabase.auth.getUser();
+  try {
+    await supabase.auth.getUser();
+  } catch {
+    // Allow route/API handlers to enforce auth cleanly without throwing 500
+  }
 
   return response;
 }

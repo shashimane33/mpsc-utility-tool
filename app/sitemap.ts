@@ -9,7 +9,7 @@ import {
   buildPaperPath,
 } from "@/features/prep/domain/slugs";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://mpsc.ai"

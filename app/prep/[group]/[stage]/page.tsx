@@ -10,7 +10,11 @@ import {
 } from "@/features/prep/domain/slugs";
 import { PaperCard } from "@/features/prep/components/PaperCard";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  return [];
+}
 
 interface GroupStagePageProps {
   params: Promise<{

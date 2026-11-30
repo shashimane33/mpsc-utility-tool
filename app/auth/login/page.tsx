@@ -1,11 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { sanitizeNextPath } from "@/lib/supabase/redirect";
 import { AuthForm } from "@/features/prep/components/AuthForm";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Sign In to MPSC Prep | MPSC.ai",
@@ -14,27 +10,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-interface LoginPageProps {
-  searchParams: Promise<{
-    next?: string;
-    error?: string;
-  }>;
-}
-
-export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const { next, error } = await searchParams;
-  const nextPath = sanitizeNextPath(next, "/prep");
-
-  const supabase = await createSupabaseServerClient();
-  if (supabase) {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (user) {
-      redirect(nextPath);
-    }
-  }
-
+export default function LoginPage() {
   return (
     <main className="mx-auto w-full max-w-md px-4 py-10 sm:py-16">
       <div className="mb-6 text-center">
@@ -53,7 +29,15 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </p>
       </div>
 
-      <AuthForm nextPath={nextPath} initialError={error} />
+      <Suspense
+        fallback={
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500 shadow-sm">
+            Loading sign-in form...
+          </div>
+        }
+      >
+        <AuthForm />
+      </Suspense>
 
       <p className="mt-5 text-center text-xs text-slate-500">
         Browser utilities (Photo Resizer, OMR, Typing, Cut-Offs) remain usable
