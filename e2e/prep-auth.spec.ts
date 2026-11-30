@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("MPSC Prep authentication & access control", () => {
-  test("renders /auth/login cleanly without errors or horizontal overflow", async ({
+  test("renders /auth/login cleanly without errors or horizontal overflow @regression", async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -37,7 +37,7 @@ test.describe("MPSC Prep authentication & access control", () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test("enforces 401 and no-store on unauthenticated /api/prep/me", async ({
+  test("enforces 401 and no-store on unauthenticated /api/prep/me @smoke", async ({
     request,
   }) => {
     const res = await request.get("/api/prep/me");
@@ -53,7 +53,7 @@ test.describe("MPSC Prep authentication & access control", () => {
     });
   });
 
-  test("blocks open redirects on /api/auth/signout", async ({ request }) => {
+  test("blocks open redirects on /api/auth/signout @regression", async ({ request }) => {
     const res = await request.post("/api/auth/signout?next=https://evil.com", {
       maxRedirects: 0,
     });

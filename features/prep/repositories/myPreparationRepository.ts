@@ -73,9 +73,28 @@ export interface PreparationAttemptItem {
   updatedAt: string;
 }
 
+export interface OfficialPaperProgressRow {
+  sourceExamId: string;
+  mode: AttemptMode;
+  examTitle: string;
+  examCode: string;
+  stage: string;
+  examYear: number;
+  examSlug: string | null;
+  attemptsCount: number;
+  bestMarks: number;
+  marksMaximum: number;
+  latestMarks: number;
+  deltaMarks: number;
+  latestAccuracy: number;
+  latestSubmittedAt: string | null;
+  latestAttemptId: string | null;
+}
+
 export interface MyPreparationSummary {
   overview: PreparationOverviewKpis;
   subjects: SubjectMasteryRow[];
+  officialPapersProgress: OfficialPaperProgressRow[];
   activeAttempts: PreparationAttemptItem[];
   recentAttempts: PreparationAttemptItem[];
 }
@@ -98,6 +117,10 @@ export function classifySubjectMastery(
 
 function round1(value: number): number {
   return Math.round((value + Number.EPSILON) * 10) / 10;
+}
+
+function round2(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
 function resolveAttemptTitle(
@@ -134,7 +157,8 @@ export async function getMyPreparationSummary(
   db: D1DatabaseLike,
   userId: string
 ): Promise<MyPreparationSummary> {
-  const [kpiRes, subjectRes, attemptsRes, studyRes] = await db.batch([
+  const [kpiRes, subjectRes, attemptsRes, studyRes, officialProgressRes] =
+    await db.batch([
     // Query 1: Overview KPIs across submitted attempts
     db
       .prepare(
@@ -210,6 +234,54 @@ export async function getMyPreparationSummary(
             FROM prep_mistake_items WHERE user_id = ?1) AS mistakes_needs_practice,
            (SELECT COALESCE(SUM(CASE WHEN status = 'improved' THEN 1 ELSE 0 END), 0)
             FROM prep_mistake_items WHERE user_id = ?1) AS mistakes_improved`
+      )
+      .bind(userId),
+
+    // Query 5: Best vs. Latest Official Paper Comparison grouped by (source_exam_id, mode)
+    db
+      .prepare(
+        `WITH ranked AS (
+           SELECT
+             att.id AS attempt_id,
+             att.source_exam_id,
+             att.mode,
+             att.marks_obtained,
+             att.marks_maximum,
+             att.accuracy_percent,
+             att.submitted_at,
+             e.title AS exam_title,
+             e.exam_code,
+             e.stage,
+             e.exam_year,
+             e.slug AS exam_slug,
+             ROW_NUMBER() OVER (
+               PARTITION BY att.source_exam_id, att.mode
+               ORDER BY COALESCE(att.submitted_at, att.updated_at) DESC, att.rowid DESC
+             ) AS rn
+           FROM prep_attempts att
+           INNER JOIN pyq_exams e ON e.id = att.source_exam_id
+           WHERE att.user_id = ?1
+             AND att.attempt_kind = 'official_paper'
+             AND att.status IN ('submitted', 'auto_submitted')
+         )
+         SELECT
+           source_exam_id,
+           mode,
+           exam_title,
+           exam_code,
+           stage,
+           exam_year,
+           exam_slug,
+           COUNT(*) AS attempts_count,
+           MAX(marks_obtained) AS best_marks,
+           MAX(marks_maximum) AS marks_maximum,
+           MAX(CASE WHEN rn = 1 THEN marks_obtained END) AS latest_marks,
+           MAX(CASE WHEN rn = 1 THEN accuracy_percent END) AS latest_accuracy,
+           MAX(CASE WHEN rn = 1 THEN submitted_at END) AS latest_submitted_at,
+           MAX(CASE WHEN rn = 1 THEN attempt_id END) AS latest_attempt_id
+         FROM ranked
+         GROUP BY source_exam_id, mode, exam_title, exam_code, stage, exam_year, exam_slug
+         ORDER BY latest_submitted_at DESC`
       )
       .bind(userId),
   ]);
@@ -308,9 +380,34 @@ export async function getMyPreparationSummary(
     (a) => a.status === "submitted" || a.status === "auto_submitted"
   );
 
+  const officialPapersProgress: OfficialPaperProgressRow[] = (
+    (officialProgressRes?.results ?? []) as Array<Record<string, unknown>>
+  ).map((r) => {
+    const bestMarks = round2(Number(r.best_marks ?? 0));
+    const latestMarks = round2(Number(r.latest_marks ?? 0));
+    return {
+      sourceExamId: String(r.source_exam_id),
+      mode: r.mode as AttemptMode,
+      examTitle: String(r.exam_title ?? "Previous Year Paper"),
+      examCode: String(r.exam_code ?? "group_c"),
+      stage: String(r.stage ?? "prelims"),
+      examYear: Number(r.exam_year ?? 0),
+      examSlug: (r.exam_slug as string | null) ?? null,
+      attemptsCount: Number(r.attempts_count ?? 0),
+      bestMarks,
+      marksMaximum: round2(Number(r.marks_maximum ?? 0)),
+      latestMarks,
+      deltaMarks: round2(latestMarks - bestMarks),
+      latestAccuracy: round1(Number(r.latest_accuracy ?? 0)),
+      latestSubmittedAt: (r.latest_submitted_at as string | null) ?? null,
+      latestAttemptId: (r.latest_attempt_id as string | null) ?? null,
+    };
+  });
+
   return {
     overview,
     subjects,
+    officialPapersProgress,
     activeAttempts,
     recentAttempts,
   };

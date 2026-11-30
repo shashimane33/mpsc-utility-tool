@@ -25,6 +25,7 @@ import type {
   MistakeStatusFilter,
 } from "@/features/prep/repositories/studyToolsRepository";
 import type { AttemptLanguage } from "@/features/prep/repositories/attemptRepository";
+import { QuestionBody } from "@/features/prep/components/QuestionBody";
 
 interface MistakeNotebookViewProps {
   initialItems: MistakeNotebookItem[];
@@ -447,23 +448,14 @@ export function MistakeNotebookView({
                   </div>
                 </div>
 
-                <p className="font-devanagari mt-3 whitespace-pre-line text-sm font-medium text-slate-900 sm:text-base">
-                  {content.question}
-                </p>
-
-                {item.hasImage && item.imageUrl && (
-                  <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.imageUrl}
-                      alt={
-                        item.imageDescription ??
-                        `Diagram for question ${item.qNo}`
-                      }
-                      className="mx-auto max-h-72 w-auto max-w-full rounded-lg object-contain"
-                    />
-                  </div>
-                )}
+                <QuestionBody
+                  content={content}
+                  hasImage={item.hasImage}
+                  imageUrl={item.imageUrl}
+                  imageDescription={item.imageDescription}
+                  questionNumber={item.qNo}
+                  stemClassName="font-devanagari mt-3 whitespace-pre-line text-sm font-medium text-slate-900 sm:text-base"
+                />
 
                 <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {content.options.map((optText, idx) => {

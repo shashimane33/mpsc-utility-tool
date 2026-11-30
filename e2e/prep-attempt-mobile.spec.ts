@@ -49,7 +49,7 @@ test.use({ baseURL: config.baseUrl });
 // Run serially per project so tests sharing the mobile QA user never collide on active attempts.
 test.describe.configure({ mode: "serial" });
 
-test.describe("Attempt Engine — Mobile Viewport QA Suite", () => {
+test.describe("Attempt Engine — Mobile Viewport QA Suite @regression", () => {
   test.beforeEach(({ viewport }) => {
     test.setTimeout(60_000);
     test.skip(

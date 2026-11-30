@@ -99,4 +99,44 @@ describe("serializeAttemptResponse answer-key redaction", () => {
     );
     expect(res.questions[0].correctOption).toBe(2);
   });
+
+  it("preserves preamble and matchPairs through serialization", () => {
+    const res = serializeAttemptResponse(
+      makeAttempt({ mode: "exam", status: "in_progress" }),
+      [
+        makeQuestion({
+          marathi_json: JSON.stringify({
+            preamble: "सूचना वाचा",
+            question: "जोड्या लावा",
+            match_pairs: [
+              {
+                left_label: "अ",
+                left_text: "नदी",
+                right_label: "I",
+                right_text: "उपनदी",
+              },
+            ],
+            options: ["1", "2", "3", "4"],
+          }),
+          english_json: JSON.stringify({
+            preamble: "Read instructions",
+            question: "Match pairs",
+            match_pairs: [
+              {
+                left_label: "a",
+                left_text: "River",
+                right_label: "I",
+                right_text: "Tributary",
+              },
+            ],
+            options: ["1", "2", "3", "4"],
+          }),
+        }),
+      ]
+    );
+    expect(res.questions[0].marathi.preamble).toBe("सूचना वाचा");
+    expect(res.questions[0].english.preamble).toBe("Read instructions");
+    expect(res.questions[0].marathi.matchPairs).toHaveLength(1);
+    expect(res.questions[0].english.matchPairs?.[0].leftText).toBe("River");
+  });
 });

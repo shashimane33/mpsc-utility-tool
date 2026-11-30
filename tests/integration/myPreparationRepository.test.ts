@@ -8,6 +8,7 @@ import {
   upsertAttemptAnswersBatch,
 } from "@/features/prep/repositories/attemptRepository";
 import { upsertBookmark } from "@/features/prep/repositories/studyToolsRepository";
+import { createCustomPracticeAttempt } from "@/features/prep/repositories/customPracticeRepository";
 import { getMyPreparationSummary } from "@/features/prep/repositories/myPreparationRepository";
 
 describe("myPreparationRepository (Step 6C)", () => {
@@ -74,6 +75,7 @@ describe("myPreparationRepository (Step 6C)", () => {
       mistakesImprovedCount: 0,
     });
     expect(summary.subjects).toEqual([]);
+    expect(summary.officialPapersProgress).toEqual([]);
     expect(summary.activeAttempts).toEqual([]);
     expect(summary.recentAttempts).toEqual([]);
   });
@@ -161,5 +163,154 @@ describe("myPreparationRepository (Step 6C)", () => {
     expect(summary.subjects[2]!.masteryBand).toBe("strong");
     expect(summary.subjects[3]!.masteryBand).toBe("insufficient_data");
     expect(summary.subjects[3]!.attemptedCount).toBe(3);
+  });
+
+  it("reconciles overview totals, subject breakdown sums, and Best/Latest official paper scores against raw attempt rows", async () => {
+    await seedDashboardExam();
+    const reconUser = "prep-dash-reconcile-user";
+
+    async function submitOfficialWithScore(
+      mode: "exam" | "practice",
+      correctTarget: number
+    ) {
+      const att = await createOfficialAttempt(env.DB, reconUser, examId, mode);
+      const loaded = await getAttemptWithQuestions(
+        env.DB,
+        reconUser,
+        att.attemptId
+      );
+      let remainingCorrect = correctTarget;
+      const answers = loaded!.questions
+        .filter((q) => q.is_canceled === 0)
+        .map((q) => {
+          const pickCorrect = remainingCorrect > 0;
+          if (pickCorrect) remainingCorrect -= 1;
+          return {
+            attemptQuestionId: q.attempt_question_id,
+            selectedOption: pickCorrect ? 2 : 1,
+            isVisited: true,
+            isMarkedForReview: false,
+            clientRevision: 1,
+          };
+        });
+      await upsertAttemptAnswersBatch(env.DB, reconUser, att.attemptId, {
+        answers,
+      });
+      await submitAttempt(env.DB, reconUser, att.attemptId);
+      return att.attemptId;
+    }
+
+    // Exam Attempt 1 (high score: 25/33 correct -> 25 - 8*0.25 = 23.0)
+    await submitOfficialWithScore("exam", 25);
+    // Exam Attempt 2 (latest, lower score: 15/33 correct -> 15 - 18*0.25 = 10.5 -> delta = -12.5)
+    const latestExamAttId = await submitOfficialWithScore("exam", 15);
+    // Practice Attempt 1 (never mixed with Exam Mode: 30/33 correct -> 30 - 3*0.25 = 29.25 -> delta = 0)
+    const latestPracticeAttId = await submitOfficialWithScore("practice", 30);
+
+    // Custom Practice attempt (must count in overview + subject breakdown, NOT in officialPapersProgress)
+    const customAtt = await createCustomPracticeAttempt(env.DB, reconUser, {
+      years: [2021],
+      subjects: ["Polity"],
+      requestedCount: 5,
+      language: "mr",
+    });
+    const customLoaded = await getAttemptWithQuestions(
+      env.DB,
+      reconUser,
+      customAtt.attemptId
+    );
+    await upsertAttemptAnswersBatch(env.DB, reconUser, customAtt.attemptId, {
+      answers: customLoaded!.questions.map((q, idx) => ({
+        attemptQuestionId: q.attempt_question_id,
+        selectedOption: idx < 4 ? 2 : null, // 4 correct, 1 unattempted
+        isVisited: true,
+        isMarkedForReview: false,
+        clientRevision: 1,
+      })),
+    });
+    await submitAttempt(env.DB, reconUser, customAtt.attemptId);
+
+    const summary = await getMyPreparationSummary(env.DB, reconUser);
+
+    // Query raw D1 rows directly for ground-truth reconciliation
+    const rawAttemptTotals = await env.DB.prepare(
+      `SELECT
+         COUNT(*) AS total_attempts,
+         SUM(CASE WHEN attempt_kind = 'official_paper' THEN 1 ELSE 0 END) AS official_count,
+         SUM(CASE WHEN attempt_kind = 'custom_practice' THEN 1 ELSE 0 END) AS custom_count,
+         SUM(answered_count) AS sum_answered,
+         SUM(correct_count) AS sum_correct
+       FROM prep_attempts
+       WHERE user_id = ? AND status IN ('submitted', 'auto_submitted')`
+    )
+      .bind(reconUser)
+      .first<Record<string, number>>();
+
+    const rawAnswerRows = await env.DB.prepare(
+      `SELECT
+         SUM(CASE WHEN a.selected_option IS NOT NULL THEN 1 ELSE 0 END) AS raw_attempted,
+         SUM(CASE WHEN a.selected_option IS NOT NULL AND a.selected_option = q.correct_option THEN 1 ELSE 0 END) AS raw_correct,
+         SUM(CASE WHEN a.selected_option IS NOT NULL AND a.selected_option != q.correct_option THEN 1 ELSE 0 END) AS raw_incorrect
+       FROM prep_attempts att
+       INNER JOIN prep_attempt_questions q ON q.attempt_id = att.id
+       LEFT JOIN prep_attempt_answers a
+         ON a.attempt_id = att.id AND a.attempt_question_id = q.id
+       WHERE att.user_id = ?
+         AND att.status IN ('submitted', 'auto_submitted')
+         AND q.is_canceled = 0`
+    )
+      .bind(reconUser)
+      .first<Record<string, number>>();
+
+    // 1. Overview reconciliation
+    expect(summary.overview.totalSubmittedAttempts).toBe(
+      Number(rawAttemptTotals!.total_attempts)
+    );
+    expect(summary.overview.submittedOfficialCount).toBe(3);
+    expect(summary.overview.submittedCustomCount).toBe(1);
+    expect(summary.overview.totalSolved).toBe(Number(rawAttemptTotals!.sum_answered));
+    expect(summary.overview.totalSolved).toBe(Number(rawAnswerRows!.raw_attempted));
+    expect(summary.overview.totalCorrect).toBe(Number(rawAttemptTotals!.sum_correct));
+    expect(summary.overview.totalCorrect).toBe(Number(rawAnswerRows!.raw_correct));
+
+    // 2. Subject breakdown sums reconciliation
+    const subjectAttemptedSum = summary.subjects.reduce(
+      (acc, s) => acc + s.attemptedCount,
+      0
+    );
+    const subjectCorrectSum = summary.subjects.reduce(
+      (acc, s) => acc + s.correctCount,
+      0
+    );
+    const subjectIncorrectSum = summary.subjects.reduce(
+      (acc, s) => acc + s.incorrectCount,
+      0
+    );
+    expect(subjectAttemptedSum).toBe(summary.overview.totalSolved);
+    expect(subjectCorrectSum).toBe(summary.overview.totalCorrect);
+    expect(subjectIncorrectSum).toBe(Number(rawAnswerRows!.raw_incorrect));
+
+    // 3. Official Papers Progress Best vs. Latest reconciliation (Exam & Practice isolated)
+    expect(summary.officialPapersProgress).toHaveLength(2);
+    const examProgress = summary.officialPapersProgress.find(
+      (p) => p.mode === "exam"
+    )!;
+    const practiceProgress = summary.officialPapersProgress.find(
+      (p) => p.mode === "practice"
+    )!;
+
+    expect(examProgress.attemptsCount).toBe(2);
+    expect(examProgress.bestMarks).toBe(23);
+    expect(examProgress.latestMarks).toBe(10.5);
+    expect(examProgress.deltaMarks).toBe(-12.5);
+    expect(examProgress.marksMaximum).toBe(33);
+    expect(examProgress.latestAttemptId).toBe(latestExamAttId);
+
+    expect(practiceProgress.attemptsCount).toBe(1);
+    expect(practiceProgress.bestMarks).toBe(29.25);
+    expect(practiceProgress.latestMarks).toBe(29.25);
+    expect(practiceProgress.deltaMarks).toBe(0);
+    expect(practiceProgress.marksMaximum).toBe(33);
+    expect(practiceProgress.latestAttemptId).toBe(latestPracticeAttId);
   });
 });

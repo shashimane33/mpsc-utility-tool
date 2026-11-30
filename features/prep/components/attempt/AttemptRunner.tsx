@@ -646,9 +646,9 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
         </section>
 
         {/* Right: Desktop 5-State Palette Sidebar */}
-        <aside className="hidden lg:block">
-          <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">
+        <aside className="hidden min-h-0 lg:block">
+          <div className="sticky top-20 flex max-h-[calc(100vh-6rem)] min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <h2 className="mb-3 shrink-0 text-xs font-bold uppercase tracking-wide text-slate-500">
               Question Palette
             </h2>
             <QuestionPalette
@@ -717,8 +717,8 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
           aria-label="Question palette drawer"
           className="fixed inset-0 z-50 flex justify-end bg-slate-950/50 lg:hidden"
         >
-          <div className="flex h-full w-80 max-w-[85vw] flex-col bg-white p-4 shadow-xl">
-            <div className="mb-3 flex items-center justify-between">
+          <div className="flex h-full min-h-0 w-80 max-w-[85vw] flex-col bg-white p-4 shadow-xl">
+            <div className="mb-3 flex shrink-0 items-center justify-between">
               <h2 className="text-sm font-bold text-slate-900">
                 Question Palette
               </h2>
@@ -730,7 +730,10 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
                 Close
               </button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div
+              data-testid="mobile-palette-body"
+              className="min-h-0 max-h-[60vh] flex-1 overflow-y-auto overscroll-contain"
+            >
               <QuestionPalette
                 questions={questions}
                 currentIndex={currentIndex}

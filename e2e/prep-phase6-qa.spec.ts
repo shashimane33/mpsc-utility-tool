@@ -41,7 +41,7 @@ test.describe("Phase 6 Authenticated QA Suite (6A + 6B + 6C)", () => {
     }
   });
 
-  test("6A: Logged-in Sign Out button has zero right-edge clipping across desktop & mobile", async ({
+  test("6A: Logged-in Sign Out button has zero right-edge clipping across desktop & mobile @smoke", async ({
     page,
     viewport,
   }) => {
@@ -86,7 +86,7 @@ test.describe("Phase 6 Authenticated QA Suite (6A + 6B + 6C)", () => {
     }
   });
 
-  test("6A + 6C: Practice bookmark toggle, Mistake Notebook Incorrect vs Unattempted tabs & My Preparation", async ({
+  test("6A + 6C: Practice bookmark toggle, Mistake Notebook Incorrect vs Unattempted tabs & My Preparation @regression", async ({
     page,
     viewport,
   }) => {
@@ -157,7 +157,7 @@ test.describe("Phase 6 Authenticated QA Suite (6A + 6B + 6C)", () => {
     await expect(page.getByText(/Subject Mastery/i)).toBeVisible();
   });
 
-  test("6B: Custom PYQ Practice builder zero-roundtrip preview, launch & discard", async ({
+  test("6B: Custom PYQ Practice builder zero-roundtrip preview, launch & discard @regression", async ({
     page,
     viewport,
   }) => {

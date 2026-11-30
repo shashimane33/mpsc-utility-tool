@@ -2,6 +2,7 @@
 
 import type { AttemptLanguage, AttemptMode } from "@/features/prep/repositories/attemptRepository";
 import type { SerializedAttemptQuestion } from "@/features/prep/server/attemptSerializer";
+import { QuestionBody } from "@/features/prep/components/QuestionBody";
 
 interface QuestionCardProps {
   question: SerializedAttemptQuestion;
@@ -92,25 +93,14 @@ export function QuestionCard({
         </div>
       )}
 
-      {/* Question Stem (preserves match-the-following line breaks) */}
-      <div className="mt-4 whitespace-pre-line text-base leading-relaxed font-medium text-slate-900 sm:text-[17px]">
-        {content.question || "Question text unavailable."}
-      </div>
-
-      {/* Optional Diagram / Image */}
-      {question.hasImage && question.imageUrl && (
-        <figure className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={question.imageUrl}
-            alt={
-              question.imageDescription ??
-              `Diagram for question ${question.displayOrder}`
-            }
-            className="mx-auto max-h-80 w-auto max-w-full rounded-lg object-contain"
-          />
-        </figure>
-      )}
+      {/* Question Preamble, Stem, Match Pairs & Optional Image */}
+      <QuestionBody
+        content={content}
+        hasImage={question.hasImage}
+        imageUrl={question.imageUrl}
+        imageDescription={question.imageDescription}
+        questionNumber={question.displayOrder}
+      />
 
       {/* Options */}
       <div

@@ -12,9 +12,12 @@ const CORE_ROUTES = [
   "/eligibility-calculator",
 ];
 
+const SMOKE_ROUTES = new Set(["/", "/prep", "/prep/previous-papers"]);
+
 test.describe("MPSC.ai baseline regression", () => {
   for (const route of CORE_ROUTES) {
-    test(`renders ${route} cleanly without runtime errors or horizontal overflow`, async ({
+    const tag = SMOKE_ROUTES.has(route) ? "@smoke" : "@regression";
+    test(`renders ${route} cleanly without runtime errors or horizontal overflow ${tag}`, async ({
       page,
     }) => {
       const pageErrors: string[] = [];
@@ -36,7 +39,7 @@ test.describe("MPSC.ai baseline regression", () => {
     });
   }
 
-  test("homepage exposes core tool links", async ({ page }) => {
+  test("homepage exposes core tool links @smoke", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     const expectedPaths = [
@@ -55,14 +58,14 @@ test.describe("MPSC.ai baseline regression", () => {
     }
   });
 
-  test("navbar keeps MPSC Prep link across tool pages", async ({ page }) => {
+  test("navbar keeps MPSC Prep link across tool pages @regression", async ({ page }) => {
     for (const route of ["/", "/photo-resizer", "/mpsc-cut-offs", "/prep"]) {
       await page.goto(route, { waitUntil: "domcontentloaded" });
       await expect(page.locator('header nav a[href="/prep"]')).toBeAttached();
     }
   });
 
-  test("navbar renders auth button on desktop and inside mobile drawer", async ({
+  test("navbar renders auth button on desktop and inside mobile drawer @smoke", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
