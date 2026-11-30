@@ -61,7 +61,7 @@ export default async function PrepHubPage() {
             href="/prep/sample"
             className="inline-flex items-center justify-center rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100"
           >
-            Try 25-Q Free Sample
+            Take a 15-Min Free MPSC Mock — No Sign-In Needed
           </Link>
           <Link
             href="/prep/custom-practice"

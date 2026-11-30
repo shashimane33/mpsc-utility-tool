@@ -22,6 +22,7 @@ const STATIC_ROUTES: Array<{
 }> = [
   { path: "/", changeFrequency: "weekly", priority: 1.0 },
   { path: "/prep", changeFrequency: "daily", priority: 0.95 },
+  { path: "/prep/sample", changeFrequency: "weekly", priority: 0.9 },
   { path: "/prep/previous-papers", changeFrequency: "daily", priority: 0.9 },
   { path: "/photo-resizer", changeFrequency: "monthly", priority: 0.8 },
   { path: "/omr-generator", changeFrequency: "monthly", priority: 0.8 },
