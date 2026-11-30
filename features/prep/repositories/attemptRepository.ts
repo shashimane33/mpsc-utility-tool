@@ -8,6 +8,10 @@ import {
   scoreAttemptQuestions,
   type AttemptScoreSummary,
 } from "@/features/prep/domain/attemptScoring";
+import {
+  recordMistakeOutcomesBatch,
+  type MistakeOutcomeInput,
+} from "@/features/prep/repositories/studyToolsRepository";
 
 export type AttemptKind = "official_paper" | "custom_practice" | "guest_sample";
 export type AttemptMode = "exam" | "practice";
@@ -313,6 +317,29 @@ export async function createOfficialAttempt(
   return { attemptId, resumed: false };
 }
 
+export async function getAttemptHeaderByUser(
+  db: D1DatabaseLike,
+  userId: string,
+  attemptId: string
+): Promise<Pick<
+  AttemptRow,
+  "id" | "user_id" | "attempt_kind" | "mode" | "status" | "config_snapshot_json"
+> | null> {
+  return queryFirst<
+    Pick<
+      AttemptRow,
+      "id" | "user_id" | "attempt_kind" | "mode" | "status" | "config_snapshot_json"
+    >
+  >(
+    db,
+    `SELECT id, user_id, attempt_kind, mode, status, config_snapshot_json
+     FROM prep_attempts
+     WHERE id = ? AND user_id = ?
+     LIMIT 1`,
+    [attemptId, userId]
+  );
+}
+
 export async function getAttemptWithQuestions(
   db: D1DatabaseLike,
   userId: string,
@@ -587,13 +614,14 @@ export async function checkPracticeQuestion(
 
   const question = await queryFirst<{
     id: string;
+    source_question_id: string;
     correct_option: number | null;
     is_canceled: number;
     marks_positive: number;
     marks_negative: number;
   }>(
     db,
-    `SELECT id, correct_option, is_canceled, marks_positive, marks_negative
+    `SELECT id, source_question_id, correct_option, is_canceled, marks_positive, marks_negative
      FROM prep_attempt_questions
      WHERE id = ? AND attempt_id = ?
      LIMIT 1`,
@@ -603,6 +631,17 @@ export async function checkPracticeQuestion(
   if (!question) {
     return null;
   }
+
+  // Guard against duplicate Practice Check submissions double-counting wrong_count
+  const existingAnswer = await queryFirst<{ is_practice_submitted: number }>(
+    db,
+    `SELECT is_practice_submitted
+     FROM prep_attempt_answers
+     WHERE attempt_id = ? AND attempt_question_id = ?
+     LIMIT 1`,
+    [attemptId, attemptQuestionId]
+  );
+  const alreadyChecked = existingAnswer?.is_practice_submitted === 1;
 
   await upsertAttemptAnswersBatch(db, userId, attemptId, {
     answers: [
@@ -626,6 +665,17 @@ export async function checkPracticeQuestion(
     : isCorrect
       ? question.marks_positive
       : -question.marks_negative;
+
+  if (!isCanceled && !alreadyChecked && isCorrect !== null) {
+    await recordMistakeOutcomesBatch(db, userId, [
+      {
+        sourceQuestionId: question.source_question_id,
+        attemptId,
+        selectedOption,
+        isCorrect: isCorrect ? 1 : 0,
+      },
+    ]);
+  }
 
   return {
     attemptQuestionId: question.id,
@@ -722,6 +772,30 @@ export async function submitAttempt(
       userId
     )
     .run();
+
+  // Populate Mistake Notebook for all non-cancelled questions not already
+  // recorded via Practice Mode's instant check. Includes both wrong choices
+  // and unattempted (skipped) questions per negative-marking policy, and
+  // transitions previously tracked items to 'improved' when answered correctly.
+  const outcomes: MistakeOutcomeInput[] = [];
+  for (const q of data.questions) {
+    if (q.is_canceled === 1 || q.is_practice_submitted === 1) {
+      continue;
+    }
+    const isCorrect =
+      q.selected_option !== null &&
+      q.correct_option !== null &&
+      q.selected_option === q.correct_option;
+
+    outcomes.push({
+      sourceQuestionId: q.source_question_id,
+      attemptId,
+      selectedOption: q.selected_option,
+      isCorrect: isCorrect ? 1 : 0,
+    });
+  }
+
+  await recordMistakeOutcomesBatch(db, userId, outcomes, nowMs);
 
   return summary;
 }

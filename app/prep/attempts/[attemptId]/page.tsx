@@ -2,8 +2,12 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getAuthenticatedPrepUser } from "@/features/prep/server/authGuard";
 import { getPrepDb } from "@/features/prep/lib/getPrepDb";
-import { isPrepFeatureEnabled } from "@/features/prep/repositories/featureFlagRepository";
+import {
+  getFeatureKeyForAttempt,
+  isPrepFeatureEnabled,
+} from "@/features/prep/repositories/featureFlagRepository";
 import { getAttemptWithQuestions } from "@/features/prep/repositories/attemptRepository";
+import { getUserBookmarkedQuestionIds } from "@/features/prep/repositories/studyToolsRepository";
 import { serializeAttemptResponse } from "@/features/prep/server/attemptSerializer";
 import { AttemptRunner } from "@/features/prep/components/attempt/AttemptRunner";
 
@@ -37,7 +41,13 @@ export default async function AttemptPage({ params }: AttemptPageProps) {
     );
   }
 
-  const enabled = await isPrepFeatureEnabled(db, "prep_previous_papers");
+  const data = await getAttemptWithQuestions(db, user.id, attemptId);
+  if (!data) {
+    notFound();
+  }
+
+  const featureKey = getFeatureKeyForAttempt(data.attempt);
+  const enabled = await isPrepFeatureEnabled(db, featureKey);
   if (!enabled) {
     return (
       <main className="mx-auto max-w-lg px-4 py-16 text-center">
@@ -45,15 +55,10 @@ export default async function AttemptPage({ params }: AttemptPageProps) {
           Feature Temporarily Paused
         </h1>
         <p className="mt-2 text-sm text-slate-600">
-          Previous Year Paper attempts are currently disabled for maintenance.
+          This practice feature is currently disabled for maintenance.
         </p>
       </main>
     );
-  }
-
-  const data = await getAttemptWithQuestions(db, user.id, attemptId);
-  if (!data) {
-    notFound();
   }
 
   if (
@@ -80,6 +85,16 @@ export default async function AttemptPage({ params }: AttemptPageProps) {
     );
   }
 
-  const serialized = serializeAttemptResponse(data.attempt, data.questions);
+  const bookmarkedIds = await getUserBookmarkedQuestionIds(
+    db,
+    user.id,
+    data.questions.map((q) => q.source_question_id)
+  );
+  const serialized = serializeAttemptResponse(
+    data.attempt,
+    data.questions,
+    undefined,
+    bookmarkedIds
+  );
   return <AttemptRunner initialPayload={serialized} />;
 }

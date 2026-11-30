@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className="font-sans antialiased bg-slate-50 text-slate-900 overflow-x-hidden min-w-[320px]">
+      <body className="font-sans antialiased bg-slate-50 text-slate-900 overflow-x-clip min-w-[320px]">
         {/* Google Tag Manager (noscript fallback for users with disabled JS) */}
         <noscript>
           <iframe

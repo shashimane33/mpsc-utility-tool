@@ -31,6 +31,7 @@ function makeQuestion(
     isVisited: true,
     isMarkedForReview: false,
     isPracticeSubmitted: false,
+    isBookmarked: false,
     clientRevision: rev,
   };
 }

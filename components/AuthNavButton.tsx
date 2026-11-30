@@ -49,16 +49,16 @@ export function AuthNavButton({
         method="post"
         className={
           isDrawer
-            ? "flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2"
-            : "inline-flex shrink-0 items-center gap-2"
+            ? "flex w-full min-w-0 items-center justify-between gap-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2"
+            : "flex shrink-0 items-center gap-2"
         }
       >
         <span
           title={userEmail}
           className={
             isDrawer
-              ? "min-w-0 truncate text-xs font-medium text-slate-700"
-              : "hidden max-w-[130px] truncate text-xs font-medium text-slate-600 xl:inline"
+              ? "min-w-0 flex-1 truncate text-xs font-medium text-slate-700"
+              : "hidden max-w-[120px] truncate text-xs font-medium text-slate-600 2xl:inline"
           }
         >
           {userEmail}

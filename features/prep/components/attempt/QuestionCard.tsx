@@ -9,8 +9,10 @@ interface QuestionCardProps {
   mode: AttemptMode;
   disabled: boolean;
   checkingPractice: boolean;
+  bookmarkPending?: boolean;
   onSelectOption: (optionNumber: number) => void;
   onCheckPractice: () => void;
+  onToggleBookmark?: () => void;
 }
 
 export function QuestionCard({
@@ -19,8 +21,10 @@ export function QuestionCard({
   mode,
   disabled,
   checkingPractice,
+  bookmarkPending = false,
   onSelectOption,
   onCheckPractice,
+  onToggleBookmark,
 }: QuestionCardProps) {
   const primary = language === "mr" ? question.marathi : question.english;
   const fallback = language === "mr" ? question.english : question.marathi;
@@ -53,6 +57,21 @@ export function QuestionCard({
         </div>
 
         <div className="flex items-center gap-1.5 text-xs font-semibold">
+          {mode === "practice" && onToggleBookmark && (
+            <button
+              type="button"
+              disabled={bookmarkPending}
+              aria-pressed={question.isBookmarked}
+              onClick={onToggleBookmark}
+              className={`rounded-md border px-2 py-0.5 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                question.isBookmarked
+                  ? "border-amber-300 bg-amber-50 text-amber-800"
+                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              {question.isBookmarked ? "★ Bookmarked" : "☆ Bookmark"}
+            </button>
+          )}
           <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700">
             +{question.marksPositive}
           </span>

@@ -2,7 +2,7 @@
 
 All endpoints under `/api/prep/attempts/*`:
 - Require a verified Supabase session (`supabase.auth.getUser()`). Unauthenticated requests return `401 UNAUTHENTICATED`.
-- Require D1 feature flag `prep_previous_papers` to be enabled. Disabled flags return `403 FEATURE_DISABLED`.
+- Enforce D1 feature flags (`POST /api/prep/attempts` checks `prep_previous_papers`; `/api/prep/attempts/[attemptId]/*` resolves the governing flag dynamically via `getFeatureKeyForAttempt(attempt)` across `prep_previous_papers`, `prep_custom_practice`, `prep_bookmarks`, `prep_mistake_notebook`, and `prep_guest_sample`). Disabled flags return `403 FEATURE_DISABLED`.
 - Enforce strict user ownership (`user_id = session.user.id`). Cross-user access returns `404` or `409`.
 - Return `Cache-Control: no-store, private` so Cloudflare never caches user attempt data.
 
