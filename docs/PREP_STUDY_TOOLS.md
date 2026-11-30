@@ -62,7 +62,7 @@ Because MPSC Prelims uses negative marking (`-0.25` by default), skipping a ques
 
 ### Distinguishing Wrong vs. Unattempted in UI
 - `listUserMistakeItems()` uses a `ROW_NUMBER()` CTE over `prep_mistake_events WHERE is_correct = 0` to attach `lastWrongSelectedOption` (`null` -> `"Unattempted (Skipped)"`, `1..4` -> `"Wrong Choice (Opt N)"`).
-- `MistakeNotebookView.tsx` surfaces a top guidance banner explaining why skipped questions are included alongside wrong choices.
+- `MistakeNotebookView.tsx` splits mistakes into **two primary tabs** (**Incorrect** vs **Unattempted**) with targeted Practice Mode retry buttons (`Retry Incorrect`, `Retry Unattempted`, `Retry All Needs Practice`) and explanatory hints per section.
 
 ---
 
@@ -97,12 +97,22 @@ Because MPSC Prelims uses negative marking (`-0.25` by default), skipping a ques
 
 ---
 
-## 5. Planned Phase 6 Remaining Steps (6B & 6C)
+## 5. Custom PYQ Practice Builder Contracts (Step 6B)
 
-- **Step 6B — Custom PYQ Practice Builder (`/prep/custom-practice`):**
-  - Uses `(exam_id, subject, is_canceled)` (`idx_pyq_questions_custom_pool`).
-  - Equal distribution across selected subjects without replacement + shortfall redistribution + availability notices.
-  - Concurrent unfinished `custom_practice` cap: **max 3 per user** (Resume or Discard on `/prep/custom-practice`).
-- **Step 6C — My Preparation Dashboard (`/prep/my-preparation`):**
-  - Overall stats, latest vs. best official paper comparison, subject mastery table.
-  - **Weak-subject minimum sample threshold:** requires `>= 10` attempted non-cancelled questions and `< 60%` accuracy before flagging a subject as Weak (below 10 shows `"Needs more data"`).
+- **Route & APIs:**
+  - Page: `/prep/custom-practice` (`force-dynamic`, `noindex`, `prep_custom_practice`)
+  - `GET /api/prep/custom-practice/meta` (`prep_custom_practice`, `no-store`): returns `{ examGroups, years, subjects, cells, activeAttempts, maxActiveAttempts: 4, maxQuestionsPerSession: 100 }` without exposing `correct_option`. All filter totals and water-filling previews compute client-side from `cells` with zero extra round-trips.
+  - `POST /api/prep/custom-practice/start` (`prep_custom_practice`, `no-store`): validates filters/count (`1..100`, `<= totalEligible`), enforces cap of 4 unfinished builder attempts (`409 CONFLICT_ACTIVE_ATTEMPT`, or handles explicit `autoDiscardOldest` / `replaceAttemptId`), allocates via water-filling, samples unseen-first, and inserts a Practice Mode snapshot (`mode = 'practice'`, `source_exam_id = NULL`, `duration_seconds = NULL`, `deadline_at = NULL`).
+  - `POST /api/prep/attempts/[attemptId]/discard`: discards an owned unfinished custom attempt.
+
+## 6. My Preparation Dashboard Contracts (Step 6C)
+
+- **Route & API:**
+  - Page: `/prep/my-preparation` (`force-dynamic`, `noindex`, `prep_my_preparation`)
+  - `GET /api/prep/my-preparation` (`prep_my_preparation`, `no-store`): executes 4 batched queries via `getMyPreparationSummary(db, userId)` returning `{ overview, subjects, activeAttempts, recentAttempts }`.
+- **Subject Mastery Threshold (`MIN_WEAK_SUBJECT_SAMPLES = 10`):**
+  - `< 10` attempted non-cancelled questions -> `insufficient_data` (`Needs more data (X/10 Qs)`)
+  - `>= 10` and `< 50%` -> `weak`
+  - `>= 10` and `50% – 74.9%` -> `moderate`
+  - `>= 10` and `>= 75%` -> `strong`
+  - Clicking **Practice** on a subject row links to `/prep/custom-practice?subject=<encodedSubject>` to pre-select that subject.

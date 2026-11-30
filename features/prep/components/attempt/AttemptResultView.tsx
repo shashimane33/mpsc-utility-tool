@@ -120,6 +120,14 @@ export function AttemptResultView({ payload }: AttemptResultViewProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {attempt.attemptKind === "custom_practice" && (
+            <Link
+              href="/prep/custom-practice"
+              className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+            >
+              New Custom Practice
+            </Link>
+          )}
           <Link
             href="/prep/mistakes"
             className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-slate-800"

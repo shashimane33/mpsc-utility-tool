@@ -50,6 +50,18 @@ export default async function PrepHubPage() {
             <span aria-hidden="true">→</span>
           </Link>
           <Link
+            href="/prep/custom-practice"
+            className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+          >
+            Custom PYQ Practice
+          </Link>
+          <Link
+            href="/prep/my-preparation"
+            className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+          >
+            My Preparation
+          </Link>
+          <Link
             href="/prep/mistakes"
             className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
           >
@@ -86,31 +98,37 @@ export default async function PrepHubPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <Link
+            href="/prep/custom-practice"
+            className="rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-indigo-300"
+          >
             <span className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
               Targeted Drills
             </span>
             <h3 className="mt-2 text-base font-bold text-slate-900">
-              Custom PYQ Practice
+              Custom PYQ Practice →
             </h3>
             <p className="mt-1.5 text-sm text-slate-600">
               Filter by exam, year, and subject to build balanced practice sets
               from verified previous year questions.
             </p>
-          </div>
+          </Link>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <Link
+            href="/prep/my-preparation"
+            className="rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-emerald-300"
+          >
             <span className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
               Retention
             </span>
             <h3 className="mt-2 text-base font-bold text-slate-900">
-              Mistake Notebook &amp; Analytics
+              My Preparation &amp; Mistake Notebook →
             </h3>
             <p className="mt-1.5 text-sm text-slate-600">
-              Automatically track incorrect answers, revisit weak subjects, and
-              mark questions as improved once mastered.
+              Track subject accuracy, resume unfinished sessions, and turn weak
+              questions into improved mastery.
             </p>
-          </div>
+          </Link>
         </div>
       </section>
 

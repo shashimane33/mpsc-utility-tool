@@ -164,6 +164,24 @@ describe("studyToolsRepository (0004_prep_study_tools schema)", () => {
     expect(mistakesAfterExam.summary.needsPracticeCount).toBe(2);
     expect(mistakesAfterExam.summary.wrongCount).toBe(1);
     expect(mistakesAfterExam.summary.unattemptedCount).toBe(1);
+    expect(mistakesAfterExam.summary.incorrectNeedsPracticeCount).toBe(1);
+    expect(mistakesAfterExam.summary.unattemptedNeedsPracticeCount).toBe(1);
+
+    // Targeted retry for 'wrong' only must exclude 'unattempted' (st-q2)
+    const wrongOnlyDrill = await createStudyToolPracticeAttempt(
+      env.DB,
+      userA,
+      "mistakes",
+      { missReason: "wrong" }
+    );
+    expect(wrongOnlyDrill.questionCount).toBe(1);
+    const loadedWrongOnly = await getAttemptWithQuestions(
+      env.DB,
+      userA,
+      wrongOnlyDrill.attemptId
+    );
+    expect(loadedWrongOnly?.questions[0]?.source_question_id).toBe("st-q1");
+    await discardAttempt(env.DB, userA, wrongOnlyDrill.attemptId);
 
     const itemQ1 = mistakesAfterExam.items.find((i) => i.questionId === "st-q1")!;
     const itemQ2 = mistakesAfterExam.items.find((i) => i.questionId === "st-q2")!;

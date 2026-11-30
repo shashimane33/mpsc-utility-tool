@@ -102,6 +102,10 @@ export interface MistakeNotebookSummary {
   improvedCount: number;
   wrongCount: number;
   unattemptedCount: number;
+  incorrectNeedsPracticeCount: number;
+  incorrectImprovedCount: number;
+  unattemptedNeedsPracticeCount: number;
+  unattemptedImprovedCount: number;
   subjects: string[];
 }
 
@@ -647,19 +651,37 @@ export async function listUserMistakeItems(
   let improvedCount = 0;
   let wrongCount = 0;
   let unattemptedCount = 0;
+  let incorrectNeedsPracticeCount = 0;
+  let incorrectImprovedCount = 0;
+  let unattemptedNeedsPracticeCount = 0;
+  let unattemptedImprovedCount = 0;
   const subjectSet = new Set<string>();
 
   for (const r of summaryRows) {
     subjectSet.add(r.subject);
-    if (r.status === "needs_practice") {
+    const isNeedsPractice = r.status === "needs_practice";
+    const isUnattempted = r.last_wrong_selected_option === null;
+
+    if (isNeedsPractice) {
       needsPracticeCount += 1;
     } else {
       improvedCount += 1;
     }
-    if (r.last_wrong_selected_option === null) {
+
+    if (isUnattempted) {
       unattemptedCount += 1;
+      if (isNeedsPractice) {
+        unattemptedNeedsPracticeCount += 1;
+      } else {
+        unattemptedImprovedCount += 1;
+      }
     } else {
       wrongCount += 1;
+      if (isNeedsPractice) {
+        incorrectNeedsPracticeCount += 1;
+      } else {
+        incorrectImprovedCount += 1;
+      }
     }
   }
 
@@ -701,6 +723,10 @@ export async function listUserMistakeItems(
       improvedCount,
       wrongCount,
       unattemptedCount,
+      incorrectNeedsPracticeCount,
+      incorrectImprovedCount,
+      unattemptedNeedsPracticeCount,
+      unattemptedImprovedCount,
       subjects: Array.from(subjectSet).sort((a, b) => a.localeCompare(b)),
     },
   };
