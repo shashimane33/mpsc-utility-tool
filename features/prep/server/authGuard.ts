@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getPrepDb } from "@/features/prep/lib/getPrepDb";
@@ -23,26 +24,30 @@ export class PrepHttpError extends Error {
   }
 }
 
-export async function getAuthenticatedPrepUser(): Promise<PrepUserIdentity | null> {
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) {
-    return null;
+export const getAuthenticatedPrepUser = cache(
+  async (): Promise<PrepUserIdentity | null> => {
+    const supabase = await createSupabaseServerClient();
+    if (!supabase) {
+      return null;
+    }
+
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+
+    if (error || !user) {
+      return null;
+    }
+
+    return {
+      id: user.id,
+      email: user.email ?? null,
+    };
   }
+);
 
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error || !user) {
-    return null;
-  }
-
-  return {
-    id: user.id,
-    email: user.email ?? null,
-  };
-}
+export const getPrepUser = getAuthenticatedPrepUser;
 
 export async function requirePrepUser(): Promise<PrepUserIdentity> {
   const user = await getAuthenticatedPrepUser();

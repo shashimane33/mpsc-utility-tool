@@ -95,6 +95,22 @@ export function AttemptResultView({ payload }: AttemptResultViewProps) {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+      {/* Top Exit Bar (since global chrome is hidden on /prep/attempts/*) */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <Link
+          href="/prep"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-xs transition-colors hover:bg-slate-50"
+        >
+          ← Back to MPSC Prep
+        </Link>
+        <Link
+          href="/prep/my-preparation"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-slate-800"
+        >
+          My Preparation
+        </Link>
+      </div>
+
       {/* Header Band */}
       <div className="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:p-7">
         <div>

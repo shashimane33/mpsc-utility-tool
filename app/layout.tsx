@@ -1,7 +1,6 @@
 import { Inter, Mukta } from 'next/font/google';
 import './globals.css';
-import Footer from '@/components/Footer';
-import Navbar from '@/components/Navbar';
+import AppChrome from '@/components/AppChrome';
 import Script from 'next/script';
 
 const inter = Inter({
@@ -19,7 +18,11 @@ const mukta = Mukta({
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${mukta.variable}`}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${mukta.variable}`}
+    >
       <head>
         {/* Google Tag Manager */}
         <Script
@@ -46,9 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             style={{ display: 'none', visibility: 'hidden' }}
           />
         </noscript>
-        <Navbar />
-        {children}
-        <Footer />
+        <AppChrome>{children}</AppChrome>
       </body>
     </html>
   );

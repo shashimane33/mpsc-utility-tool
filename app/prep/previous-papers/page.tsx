@@ -52,14 +52,6 @@ export default async function PreviousPapersPage() {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <nav aria-label="Breadcrumb" className="mb-4 text-xs font-medium text-slate-500">
-        <Link href="/prep" className="hover:text-slate-900">
-          MPSC Prep
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-slate-900">Previous Year Papers</span>
-      </nav>
-
       <header className="border-b border-slate-200 pb-6">
         <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
           MPSC Previous Year Question Papers

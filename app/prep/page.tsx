@@ -59,9 +59,14 @@ export default async function PrepHubPage() {
           </Link>
           <Link
             href="/prep/sample"
-            className="inline-flex items-center justify-center rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100"
+            className="inline-flex flex-col items-start justify-center rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-amber-950 transition-colors hover:bg-amber-100"
           >
-            Try 25-Q Free Sample
+            <span className="text-sm font-semibold leading-tight">
+              Start 15-Min Free Mock
+            </span>
+            <span className="text-[11px] font-medium text-amber-800">
+              25 real Group C PYQs • No sign-in required
+            </span>
           </Link>
           <Link
             href="/prep/custom-practice"

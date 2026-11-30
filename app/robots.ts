@@ -18,7 +18,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: "/",
+      allow: ["/", "/prep/sample"],
       disallow: [
         "/api/",
         "/auth/",
@@ -27,6 +27,7 @@ export default function robots(): MetadataRoute.Robots {
         "/prep/custom-practice",
         "/prep/bookmarks",
         "/prep/mistakes",
+        "/prep/profile",
       ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,

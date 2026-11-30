@@ -3,6 +3,7 @@ import { PrepHttpError } from "@/features/prep/server/authGuard";
 
 const mockRequireAuthenticatedPrepContext = vi.fn();
 const mockListPrepFeatureFlags = vi.fn();
+const mockGetUserProfile = vi.fn();
 
 vi.mock("@/features/prep/server/authGuard", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/features/prep/server/authGuard")>();
@@ -14,6 +15,10 @@ vi.mock("@/features/prep/server/authGuard", async (importOriginal) => {
 
 vi.mock("@/features/prep/repositories/featureFlagRepository", () => ({
   listPrepFeatureFlags: (...args: unknown[]) => mockListPrepFeatureFlags(...args),
+}));
+
+vi.mock("@/features/prep/repositories/profileRepository", () => ({
+  getUserProfile: (...args: unknown[]) => mockGetUserProfile(...args),
 }));
 
 import { GET } from "@/app/api/prep/me/route";
@@ -78,15 +83,33 @@ describe("GET /api/prep/me", () => {
       },
     ]);
 
+    mockGetUserProfile.mockResolvedValue({
+      userId: "user-123",
+      fullName: "Aarav Deshmukh",
+      targetExams: ["combined_group_c"],
+      attemptYear: 2026,
+      category: null,
+      age: null,
+      phone: null,
+      avatarKey: "saffron",
+      completionPercent: 75,
+      missingFields: ["category", "age", "phone"],
+      updatedAt: null,
+    });
+
     const response = await GET();
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store, private");
     expect(mockListPrepFeatureFlags).toHaveBeenCalledWith(fakeDb);
+    expect(mockGetUserProfile).toHaveBeenCalledWith(fakeDb, "user-123");
     expect(await response.json()).toEqual({
       user: {
         id: "user-123",
         email: "aspirant@mpsc.ai",
       },
+      profileCompletionPercent: 75,
+      displayName: "Aarav Deshmukh",
+      avatarKey: "saffron",
       features: {
         prep_previous_papers: true,
         prep_custom_practice: false,

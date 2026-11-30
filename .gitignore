@@ -48,3 +48,6 @@ next-env.d.ts
 
 # wrangler
 .wrangler/*
+
+# temp files
+/tmp/
