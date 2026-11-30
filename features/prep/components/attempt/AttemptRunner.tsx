@@ -64,7 +64,7 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
   const [bannerError, setBannerError] = useState<string | null>(null);
 
   const pendingRef = useRef<PendingAnswerMap>({});
-  const flushingRef = useRef(false);
+  const inFlightFlushRef = useRef<Promise<boolean> | null>(null);
   const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const languageRef = useRef<AttemptLanguage>(language);
   const flushPendingRef = useRef<() => Promise<boolean>>(async () => true);
@@ -78,6 +78,15 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
     mode === "exam" && remainingSeconds !== null && remainingSeconds <= 0;
 
   const flushPending = useCallback(async (): Promise<boolean> => {
+    if (flushTimerRef.current) {
+      clearTimeout(flushTimerRef.current);
+      flushTimerRef.current = null;
+    }
+
+    if (inFlightFlushRef.current) {
+      await inFlightFlushRef.current;
+    }
+
     const entries = Object.values(pendingRef.current);
     if (entries.length === 0) {
       setSyncState("saved");
@@ -89,49 +98,49 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
       return false;
     }
 
-    if (flushingRef.current) {
-      return false;
-    }
+    const run = (async (): Promise<"flushed" | "more" | "failed"> => {
+      setSyncState("saving");
+      try {
+        const res = await fetch(`/api/prep/attempts/${attemptId}/answers`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            language: languageRef.current,
+            answers: entries,
+          }),
+        });
 
-    flushingRef.current = true;
-    setSyncState("saving");
+        if (!res.ok) {
+          setSyncState("error");
+          return "failed";
+        }
 
-    try {
-      const res = await fetch(`/api/prep/attempts/${attemptId}/answers`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          language: languageRef.current,
-          answers: entries,
-        }),
-      });
+        pendingRef.current = pruneAcknowledgedPending(
+          pendingRef.current,
+          entries
+        );
+        savePendingAnswers(attemptId, pendingRef.current);
 
-      if (!res.ok) {
-        setSyncState("error");
-        return false;
+        if (Object.keys(pendingRef.current).length === 0) {
+          setSyncState("saved");
+          return "flushed";
+        }
+        return "more";
+      } catch {
+        setSyncState("offline");
+        return "failed";
+      } finally {
+        inFlightFlushRef.current = null;
       }
+    })();
 
-      pendingRef.current = pruneAcknowledgedPending(
-        pendingRef.current,
-        entries
-      );
-      savePendingAnswers(attemptId, pendingRef.current);
+    inFlightFlushRef.current = run.then((status) => status !== "failed");
+    const result = await run;
 
-      if (Object.keys(pendingRef.current).length === 0) {
-        setSyncState("saved");
-      } else {
-        // Newer clicks arrived while PATCH was in flight; flush again
-        setTimeout(() => {
-          void flushPendingRef.current();
-        }, 250);
-      }
-      return true;
-    } catch {
-      setSyncState("offline");
-      return false;
-    } finally {
-      flushingRef.current = false;
+    if (result === "more") {
+      return flushPendingRef.current();
     }
+    return result === "flushed";
   }, [attemptId]);
 
   useEffect(() => {
