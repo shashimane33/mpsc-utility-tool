@@ -1,18 +1,29 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { sanitizeNextPath } from "@/lib/supabase/redirect";
 
 type AuthMode = "otp" | "signin" | "signup";
 
 interface AuthFormProps {
-  nextPath: string;
+  nextPath?: string;
   initialError?: string;
 }
 
-export function AuthForm({ nextPath, initialError }: AuthFormProps) {
+export function AuthForm({
+  nextPath: nextPathProp,
+  initialError: initialErrorProp,
+}: AuthFormProps = {}) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = sanitizeNextPath(
+    nextPathProp ?? searchParams.get("next"),
+    "/prep"
+  );
+  const initialError = initialErrorProp ?? searchParams.get("error") ?? undefined;
+
   const [mode, setMode] = useState<AuthMode>("otp");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,6 +38,20 @@ export function AuthForm({ nextPath, initialError }: AuthFormProps) {
         : null
   );
   const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (active && data.user) {
+        router.replace(nextPath);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [nextPath, router]);
 
   async function handleGoogleSignIn() {
     setError(null);

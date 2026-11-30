@@ -1,37 +1,136 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AttemptMode } from "@/features/prep/repositories/attemptRepository";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface PaperLaunchActionsProps {
   examId: string;
   canonicalPath: string;
-  isAuthenticated: boolean;
+  isAuthenticated?: boolean;
   isFeatureEnabled: boolean;
-  activeExamAttemptId: string | null;
-  activePracticeAttemptId: string | null;
+  activeExamAttemptId?: string | null;
+  activePracticeAttemptId?: string | null;
 }
 
 export function PaperLaunchActions({
   examId,
   canonicalPath,
-  isAuthenticated,
+  isAuthenticated: isAuthenticatedProp,
   isFeatureEnabled,
-  activeExamAttemptId,
-  activePracticeAttemptId,
+  activeExamAttemptId: activeExamAttemptIdProp = null,
+  activePracticeAttemptId: activePracticeAttemptIdProp = null,
 }: PaperLaunchActionsProps) {
   const router = useRouter();
+  const shouldHydrateClientAuth = isAuthenticatedProp === undefined;
+  const [checkingSession, setCheckingSession] = useState(
+    shouldHydrateClientAuth && isFeatureEnabled
+  );
+  const [clientAuth, setClientAuth] = useState<{
+    isAuthenticated: boolean;
+    activeExamAttemptId: string | null;
+    activePracticeAttemptId: string | null;
+  }>({
+    isAuthenticated: isAuthenticatedProp ?? false,
+    activeExamAttemptId: activeExamAttemptIdProp,
+    activePracticeAttemptId: activePracticeAttemptIdProp,
+  });
   const [loadingMode, setLoadingMode] = useState<AttemptMode | null>(null);
   const [confirmRestartMode, setConfirmRestartMode] =
     useState<AttemptMode | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!shouldHydrateClientAuth || !isFeatureEnabled) return;
+    let active = true;
+
+    async function hydrateSession() {
+      const supabase = createSupabaseBrowserClient();
+      if (!supabase) {
+        if (active) setCheckingSession(false);
+        return;
+      }
+
+      const {
+        data: { user },
+      } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+
+      if (!active) return;
+      if (!user) {
+        setClientAuth({
+          isAuthenticated: false,
+          activeExamAttemptId: null,
+          activePracticeAttemptId: null,
+        });
+        setCheckingSession(false);
+        return;
+      }
+
+      try {
+        const res = await fetch(
+          `/api/prep/attempts?examId=${encodeURIComponent(examId)}`,
+          { cache: "no-store" }
+        );
+        if (res.ok && active) {
+          const data = (await res.json()) as {
+            activeExamAttemptId?: string | null;
+            activePracticeAttemptId?: string | null;
+          };
+          setClientAuth({
+            isAuthenticated: true,
+            activeExamAttemptId: data.activeExamAttemptId ?? null,
+            activePracticeAttemptId: data.activePracticeAttemptId ?? null,
+          });
+          setCheckingSession(false);
+          return;
+        }
+      } catch {
+        // Fall back to authenticated without resume IDs
+      }
+
+      if (active) {
+        setClientAuth({
+          isAuthenticated: true,
+          activeExamAttemptId: null,
+          activePracticeAttemptId: null,
+        });
+        setCheckingSession(false);
+      }
+    }
+
+    void hydrateSession();
+    return () => {
+      active = false;
+    };
+  }, [examId, isFeatureEnabled, shouldHydrateClientAuth]);
+
+  const isAuthenticated =
+    isAuthenticatedProp !== undefined
+      ? isAuthenticatedProp
+      : clientAuth.isAuthenticated;
+  const activeExamAttemptId =
+    isAuthenticatedProp !== undefined
+      ? activeExamAttemptIdProp
+      : clientAuth.activeExamAttemptId;
+  const activePracticeAttemptId =
+    isAuthenticatedProp !== undefined
+      ? activePracticeAttemptIdProp
+      : clientAuth.activePracticeAttemptId;
+
   if (!isFeatureEnabled) {
     return (
       <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
         Previous Year Paper attempts are temporarily paused for maintenance.
+      </div>
+    );
+  }
+
+  if (checkingSession) {
+    return (
+      <div className="mt-6 border-t border-slate-100 pt-6">
+        <div className="h-11 w-56 animate-pulse rounded-xl bg-slate-100" />
       </div>
     );
   }

@@ -6,6 +6,7 @@ import {
 } from "@/features/prep/server/authGuard";
 import {
   createOfficialAttempt,
+  findActiveOfficialAttempt,
   type AttemptLanguage,
   type AttemptMode,
 } from "@/features/prep/repositories/attemptRepository";
@@ -13,6 +14,36 @@ import {
 export const dynamic = "force-dynamic";
 
 const NO_STORE = { "Cache-Control": "no-store, private" };
+
+export async function GET(request: NextRequest) {
+  try {
+    const { user, db } = await requireAuthenticatedPrepContext(
+      "prep_previous_papers"
+    );
+
+    const examId = request.nextUrl.searchParams.get("examId")?.trim() ?? "";
+    if (!examId) {
+      throw new PrepHttpError(400, "BAD_REQUEST", "examId is required.");
+    }
+
+    const [activeExam, activePractice] = await Promise.all([
+      findActiveOfficialAttempt(db, user.id, examId, "exam"),
+      findActiveOfficialAttempt(db, user.id, examId, "practice"),
+    ]);
+
+    return NextResponse.json(
+      {
+        activeExamAttemptId: activeExam?.id ?? null,
+        activePracticeAttemptId: activePractice?.id ?? null,
+      },
+      { status: 200, headers: NO_STORE }
+    );
+  } catch (error) {
+    const res = toPrepErrorResponse(error);
+    res.headers.set("Cache-Control", "no-store, private");
+    return res;
+  }
+}
 
 export async function POST(request: NextRequest) {
   try {

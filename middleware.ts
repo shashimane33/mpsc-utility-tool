@@ -8,6 +8,18 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
+    "/prep/attempts/:path*",
+    "/prep/my-preparation",
+    "/prep/custom-practice",
+    "/prep/bookmarks",
+    "/prep/mistakes",
+    "/auth/:path*",
+    "/api/prep/me",
+    "/api/prep/attempts/:path*",
+    "/api/prep/bookmarks/:path*",
+    "/api/prep/custom-practice/:path*",
+    "/api/prep/mistakes/:path*",
+    "/api/prep/my-preparation",
+    "/api/auth/:path*",
   ],
 };

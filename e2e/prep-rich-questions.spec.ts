@@ -118,9 +118,9 @@ test.describe("Phase 7A — Rich Questions & 100-Q Palette Scroll @regression", 
       await waitAndClick(page.getByRole("button", { name: "मराठी", exact: true }));
     });
 
-    // 3. Q63: has_image = 1 renders a loaded <img> (naturalWidth > 0)
+    // 3. Q69: active has_image = 1 question renders a loaded <img> (naturalWidth > 0)
     await test.step("Verify has_image=1 renders loaded diagram image", async () => {
-      await jumpToPaletteQuestion(page, 63);
+      await jumpToPaletteQuestion(page, 69);
       const img = page.locator('article img[src*="/images/questions/"]').first();
       await expect(img).toBeVisible({ timeout: DEFAULT_ELEMENT_TIMEOUT });
       await expect

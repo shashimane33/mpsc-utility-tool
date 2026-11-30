@@ -11,7 +11,9 @@ import type { SerializedAttemptQuestion } from "@/features/prep/server/attemptSe
 
 export const dynamic = "force-dynamic";
 
-const NO_STORE = { "Cache-Control": "no-store, private" };
+const PUBLIC_CACHE = {
+  "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+};
 const GUEST_SAMPLE_DURATION_SECONDS = 900;
 
 interface RawGuestSampleRow {
@@ -96,7 +98,7 @@ export async function GET() {
         durationSeconds: GUEST_SAMPLE_DURATION_SECONDS,
         questions,
       },
-      { status: 200, headers: NO_STORE }
+      { status: 200, headers: PUBLIC_CACHE }
     );
   } catch (error) {
     const res = toPrepErrorResponse(error);

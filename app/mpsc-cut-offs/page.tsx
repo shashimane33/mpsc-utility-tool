@@ -6,6 +6,8 @@ import CutoffExplorerClient from '@/components/CutoffExplorer';
 import ToolLinkMesh from '@/components/ToolLinkMesh';
 import AdSpace from '@/components/AdSpace';
 
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
   title: 'MPSC Cut-Off Explorer (2021–2026) | Rajyaseva, PSI, STI, ASO & Group C Trends',
   description:

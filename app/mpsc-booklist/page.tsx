@@ -7,6 +7,8 @@ import rawBooks from '@/data/mpscBooklist.json';
 import ToolLinkMesh from '@/components/ToolLinkMesh';
 import AdSpace from '@/components/AdSpace';
 
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
   title: 'MPSC Toppers Booklist in Marathi (2026) | राज्यसेवा व कम्बाईन पुस्तकांची यादी',
   description:

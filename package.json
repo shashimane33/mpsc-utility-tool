@@ -21,8 +21,8 @@
     "test:unit:watch": "vitest --config vitest.unit.config.ts",
     "test:integration": "vitest run --config vitest.d1.config.mts",
     "test:e2e": "playwright test",
-    "test:e2e:smoke": "playwright test --grep @smoke --workers=2",
-    "test:e2e:regression": "playwright test --grep @regression --workers=2",
+    "test:e2e:smoke": "playwright test --grep @smoke --workers=1",
+    "test:e2e:regression": "playwright test --grep @regression --workers=1",
     "test:e2e:ui": "playwright test --ui",
     "db:validate:local": "node scripts/validate-pyq-data.mjs",
     "db:validate:qa": "node scripts/validate-pyq-data.mjs --qa"

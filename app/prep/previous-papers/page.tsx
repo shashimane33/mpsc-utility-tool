@@ -12,7 +12,7 @@ import {
 } from "@/features/prep/domain/slugs";
 import { PaperCard } from "@/features/prep/components/PaperCard";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "MPSC Previous Year Question Papers | MPSC.ai",
