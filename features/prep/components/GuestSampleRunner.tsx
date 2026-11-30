@@ -244,10 +244,11 @@ export function GuestSampleRunner() {
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-2.5">
           <div className="min-w-0">
             <h1 className="truncate text-sm font-bold text-slate-900 sm:text-base">
-              Take a 15-Min Free MPSC Mock — No Sign-In Needed
+              Start 15-Min Free Mock
             </h1>
             <p className="text-[11px] text-slate-500">
-              Q.{currentIndex + 1}/{questions.length} • {answeredCount} answered
+              25 real Group C PYQs • No sign-in required • Q.{currentIndex + 1}/
+              {questions.length} ({answeredCount} answered)
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">

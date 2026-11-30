@@ -1,7 +1,6 @@
 import { Inter, Mukta } from 'next/font/google';
 import './globals.css';
-import Footer from '@/components/Footer';
-import Navbar from '@/components/Navbar';
+import AppChrome from '@/components/AppChrome';
 import Script from 'next/script';
 
 const inter = Inter({
@@ -46,9 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             style={{ display: 'none', visibility: 'hidden' }}
           />
         </noscript>
-        <Navbar />
-        {children}
-        <Footer />
+        <AppChrome>{children}</AppChrome>
       </body>
     </html>
   );

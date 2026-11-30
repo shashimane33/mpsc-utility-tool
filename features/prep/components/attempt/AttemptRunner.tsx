@@ -58,6 +58,11 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
   const [syncState, setSyncState] = useState<SyncState>("saved");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
+  const [leaveModalOpen, setLeaveModalOpen] = useState(false);
+  const [leaveActionPending, setLeaveActionPending] = useState<
+    "pause" | "discard" | null
+  >(null);
+  const [leaveError, setLeaveError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [checkingPractice, setCheckingPractice] = useState(false);
   const [bookmarkPendingId, setBookmarkPendingId] = useState<string | null>(null);
@@ -68,6 +73,8 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
   const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const languageRef = useRef<AttemptLanguage>(language);
   const flushPendingRef = useRef<() => Promise<boolean>>(async () => true);
+  const bypassLeaveGuardRef = useRef(false);
+  const historyGuardPushedRef = useRef(false);
 
   useEffect(() => {
     languageRef.current = language;
@@ -226,6 +233,7 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
         }
 
         clearPendingAnswers(attemptId);
+        bypassLeaveGuardRef.current = true;
         router.replace(`/prep/attempts/${attemptId}/result`);
       } catch {
         setBannerError("Network error while submitting. Please retry.");
@@ -256,6 +264,36 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
 
     return () => clearInterval(interval);
   }, [mode, status, remainingSeconds, submitting, handleSubmit]);
+
+  // Guard tab close / refresh and browser Back navigation while attempt is live
+  useEffect(() => {
+    if (status !== "in_progress") return;
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (bypassLeaveGuardRef.current) return;
+      e.preventDefault();
+      e.returnValue = "";
+    };
+
+    if (!historyGuardPushedRef.current) {
+      historyGuardPushedRef.current = true;
+      window.history.pushState(null, "", window.location.href);
+    }
+
+    const handlePopState = () => {
+      if (bypassLeaveGuardRef.current) return;
+      window.history.pushState(null, "", window.location.href);
+      setLeaveError(null);
+      setLeaveModalOpen(true);
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, [status]);
 
   const mutateQuestion = useCallback(
     (
@@ -334,6 +372,63 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
       setRemainingSeconds(data.remainingSeconds);
     } catch {
       setBannerError("Network error while updating pause state.");
+    }
+  }
+
+  async function handlePauseAndExit() {
+    setLeaveActionPending("pause");
+    setLeaveError(null);
+
+    const flushed = await flushPending();
+    if (!flushed && Object.keys(pendingRef.current).length > 0) {
+      setLeaveError(
+        "You appear to be offline. Could not sync your latest answers before pausing."
+      );
+      setLeaveActionPending(null);
+      return;
+    }
+
+    try {
+      if (status === "in_progress") {
+        const res = await fetch(`/api/prep/attempts/${attemptId}/pause`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "pause" }),
+        });
+        if (!res.ok) {
+          setLeaveError("Could not pause and save progress. Please retry.");
+          setLeaveActionPending(null);
+          return;
+        }
+      }
+      clearPendingAnswers(attemptId);
+      bypassLeaveGuardRef.current = true;
+      router.push("/prep/my-preparation");
+    } catch {
+      setLeaveError("Network error while pausing attempt. Please retry.");
+      setLeaveActionPending(null);
+    }
+  }
+
+  async function handleDiscardAndExit() {
+    setLeaveActionPending("discard");
+    setLeaveError(null);
+
+    try {
+      const res = await fetch(`/api/prep/attempts/${attemptId}/discard`, {
+        method: "POST",
+      });
+      if (!res.ok) {
+        setLeaveError("Could not discard attempt right now. Please retry.");
+        setLeaveActionPending(null);
+        return;
+      }
+      clearPendingAnswers(attemptId);
+      bypassLeaveGuardRef.current = true;
+      router.push("/prep");
+    } catch {
+      setLeaveError("Network error while discarding attempt. Please retry.");
+      setLeaveActionPending(null);
     }
   }
 
@@ -464,13 +559,13 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {/* Language Switch */}
             <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setLanguage("mr")}
-                className={`rounded-md px-2 py-1 transition-colors ${
+                className={`rounded-md px-1.5 py-1 transition-colors sm:px-2 ${
                   language === "mr"
                     ? "bg-white text-slate-900 shadow-xs"
                     : "text-slate-600"
@@ -481,7 +576,7 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
               <button
                 type="button"
                 onClick={() => setLanguage("en")}
-                className={`rounded-md px-2 py-1 transition-colors ${
+                className={`rounded-md px-1.5 py-1 transition-colors sm:px-2 ${
                   language === "en"
                     ? "bg-white text-slate-900 shadow-xs"
                     : "text-slate-600"
@@ -496,7 +591,7 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
               <>
                 <div
                   aria-label="Time remaining"
-                  className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs font-bold sm:text-sm ${
+                  className={`rounded-lg border px-2 py-1.5 font-mono text-xs font-bold sm:px-2.5 sm:text-sm ${
                     remainingSeconds <= 300
                       ? "border-rose-300 bg-rose-50 text-rose-700"
                       : "border-slate-200 bg-slate-50 text-slate-900"
@@ -518,9 +613,22 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 lg:hidden"
+              className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] font-semibold text-slate-700 sm:px-2.5 sm:text-xs lg:hidden"
             >
               Palette
+            </button>
+
+            {/* Exit Test Guard Trigger */}
+            <button
+              type="button"
+              disabled={submitting || leaveActionPending !== null}
+              onClick={() => {
+                setLeaveError(null);
+                setLeaveModalOpen(true);
+              }}
+              className="whitespace-nowrap rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60 sm:px-2.5 sm:text-xs"
+            >
+              Exit Test
             </button>
 
             {/* Primary Submit CTA */}
@@ -528,7 +636,7 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
               type="button"
               disabled={submitting}
               onClick={() => setSubmitModalOpen(true)}
-              className="rounded-lg bg-[#FF6B00] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#e56000] disabled:opacity-60 sm:px-4"
+              className="rounded-lg bg-[#FF6B00] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-[#e56000] disabled:opacity-60 sm:px-4 sm:text-xs"
             >
               Submit
             </button>
@@ -748,6 +856,69 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
                 currentIndex={currentIndex}
                 onSelectIndex={navigateTo}
               />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Leave Live Exam Modal */}
+      {leaveModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="leave-attempt-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+            <h3
+              id="leave-attempt-title"
+              className="text-lg font-bold text-slate-900"
+            >
+              Leave Live Exam?
+            </h3>
+            <p className="mt-2 text-sm text-slate-600">
+              Pause and save your progress to resume later from My Preparation,
+              or discard this attempt permanently.
+            </p>
+
+            {leaveError && (
+              <div
+                role="alert"
+                className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800"
+              >
+                {leaveError}
+              </div>
+            )}
+
+            <div className="mt-5 flex flex-col gap-2.5">
+              <button
+                type="button"
+                disabled={leaveActionPending !== null}
+                onClick={() => void handlePauseAndExit()}
+                className="w-full rounded-xl bg-[#FF6B00] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#e56000] disabled:opacity-60"
+              >
+                {leaveActionPending === "pause"
+                  ? "Saving Progress..."
+                  : "Pause & Save Progress"}
+              </button>
+              <button
+                type="button"
+                disabled={leaveActionPending !== null}
+                onClick={() => void handleDiscardAndExit()}
+                className="w-full rounded-xl border border-rose-300 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 transition-colors hover:bg-rose-50 disabled:opacity-60"
+              >
+                {leaveActionPending === "discard"
+                  ? "Discarding Attempt..."
+                  : "Discard Attempt"}
+              </button>
+              <button
+                type="button"
+                disabled={leaveActionPending !== null}
+                onClick={() => setLeaveModalOpen(false)}
+                className="mt-1 w-full rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-900 disabled:opacity-60"
+              >
+                Continue Test
+              </button>
             </div>
           </div>
         </div>
