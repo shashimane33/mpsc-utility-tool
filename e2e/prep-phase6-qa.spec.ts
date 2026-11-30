@@ -27,6 +27,11 @@ test.describe("Phase 6 Authenticated QA Suite (6A + 6B + 6C)", () => {
   test.beforeEach(({ viewport }) => {
     test.setTimeout(90_000);
     test.skip(
+      !config.baseUrl.includes("qa.mpsc.ai") &&
+        process.env.E2E_RUN_PHASE6_QA !== "1",
+      "Phase 6 authenticated QA suite targets https://qa.mpsc.ai (or set E2E_RUN_PHASE6_QA=1)."
+    );
+    test.skip(
       !config.email || !config.password,
       "Set E2E_TEST_EMAIL and E2E_TEST_PASSWORD in .env.qa to run authenticated QA tests."
     );
@@ -95,14 +100,24 @@ test.describe("Phase 6 Authenticated QA Suite (6A + 6B + 6C)", () => {
     await startOrRestartMode(page, "practice");
     await verifyQuestionAndOptionsVisible(page, 1);
 
-    // Toggle Bookmark inside Practice Mode
+    // Toggle Bookmark inside Practice Mode idempotently (guarantees bookmarked=true)
     const bookmarkBtn = page
       .getByRole("button", { name: /Bookmark/i })
       .first();
+    const wasPressed =
+      (await bookmarkBtn.getAttribute("aria-pressed")) === "true";
     await waitAndClick(bookmarkBtn);
-    await expect(bookmarkBtn).toHaveAttribute("aria-pressed", "true", {
-      timeout: DEFAULT_ELEMENT_TIMEOUT,
-    });
+    await expect(bookmarkBtn).toHaveAttribute(
+      "aria-pressed",
+      wasPressed ? "false" : "true",
+      { timeout: DEFAULT_ELEMENT_TIMEOUT }
+    );
+    if (wasPressed) {
+      await waitAndClick(bookmarkBtn);
+      await expect(bookmarkBtn).toHaveAttribute("aria-pressed", "true", {
+        timeout: DEFAULT_ELEMENT_TIMEOUT,
+      });
+    }
 
     // Check Q1 answer and submit so Mistake Notebook + My Preparation update
     const firstOption = page.getByRole("radiogroup").getByRole("radio").first();
