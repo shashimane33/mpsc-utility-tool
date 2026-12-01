@@ -7,3 +7,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## MPSC.ai UI Conventions (Always-On Workspace Rule)
+
+- Whenever working on UI, layout, styling, copy, or frontend components in this repository, read and follow `.agents/skills/mpsc-ui-conventions/SKILL.md`.
+- Whenever the user provides new UI improvement guides, visual rules, or design prompts for MPSC.ai, update `.agents/skills/mpsc-ui-conventions/SKILL.md` in the same task to keep the conventions current.

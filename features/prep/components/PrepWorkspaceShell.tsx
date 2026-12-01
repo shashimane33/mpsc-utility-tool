@@ -18,12 +18,37 @@ import {
 const STORAGE_KEY = "mpsc_prep_sidebar_collapsed";
 
 const PREP_NAV_ITEMS = [
-  { href: "/prep", label: "Overview", icon: LayoutGrid },
-  { href: "/prep/previous-papers", label: "Previous Papers", icon: FileStack },
-  { href: "/prep/custom-practice", label: "Custom Practice", icon: SlidersHorizontal },
-  { href: "/prep/my-preparation", label: "My Preparation", icon: BarChart2 },
-  { href: "/prep/mistakes", label: "Mistake Notebook", icon: AlertCircle },
-  { href: "/prep/bookmarks", label: "Bookmarks", icon: Bookmark },
+  { href: "/prep", label: "Overview", mobileLabel: "Overview", icon: LayoutGrid },
+  {
+    href: "/prep/previous-papers",
+    label: "Previous Papers",
+    mobileLabel: "Papers",
+    icon: FileStack,
+  },
+  {
+    href: "/prep/custom-practice",
+    label: "Custom Practice",
+    mobileLabel: "Custom",
+    icon: SlidersHorizontal,
+  },
+  {
+    href: "/prep/my-preparation",
+    label: "My Preparation",
+    mobileLabel: "My Prep",
+    icon: BarChart2,
+  },
+  {
+    href: "/prep/mistakes",
+    label: "Mistake Notebook",
+    mobileLabel: "Mistakes",
+    icon: AlertCircle,
+  },
+  {
+    href: "/prep/bookmarks",
+    label: "Bookmarks",
+    mobileLabel: "Bookmarks",
+    icon: Bookmark,
+  },
 ] as const;
 
 const BREADCRUMB_TITLES: Record<string, string> = {
@@ -105,35 +130,44 @@ export function PrepWorkspaceShell({
   const breadcrumbLabel = BREADCRUMB_TITLES[normalizedPath] ?? null;
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Mobile Compact Horizontal Sub-Nav */}
+    <div className="bg-blueprint-light min-h-screen">
+      {/* Mobile Sticky Edge-to-Edge Horizontal Pill Tab Bar */}
       <nav
         aria-label="MPSC Prep Navigation"
-        className="border-b border-slate-200 bg-white lg:hidden"
+        className="sticky top-16 z-30 border-b border-slate-200/70 bg-[#FAF9F6]/90 backdrop-blur-md lg:hidden"
       >
-        <div className="flex items-center gap-1.5 overflow-x-auto px-4 py-2">
-          {PREP_NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = isItemActive(pathname, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                  active
-                    ? "bg-amber-50 text-amber-900 ring-1 ring-amber-200"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                }`}
-              >
-                <Icon
-                  className={`h-3.5 w-3.5 shrink-0 ${
-                    active ? "text-amber-600" : "text-slate-400"
+        <div className="relative">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-4 py-2 pr-10">
+            {PREP_NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = isItemActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-label={item.label}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? "bg-[#FF6B00] text-white shadow-xs"
+                      : "bg-white/85 text-slate-700 ring-1 ring-slate-200/80 hover:bg-white hover:text-slate-950"
                   }`}
-                />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+                >
+                  <Icon
+                    className={`h-3.5 w-3.5 shrink-0 ${
+                      active ? "text-white" : "text-slate-400"
+                    }`}
+                  />
+                  <span>{item.mobileLabel}</span>
+                </Link>
+              );
+            })}
+          </div>
+          <div
+            aria-hidden="true"
+            data-testid="prep-mobile-nav-fade"
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#FAF9F6] via-[#FAF9F6]/80 to-transparent"
+          />
         </div>
       </nav>
 
@@ -141,7 +175,7 @@ export function PrepWorkspaceShell({
       <div className="mx-auto flex w-full max-w-7xl items-start gap-6 lg:px-6 xl:px-8">
         <aside
           aria-label="Prep Workspace Sidebar"
-          className={`sticky top-20 mt-6 hidden shrink-0 flex-col rounded-2xl border border-slate-200 bg-white p-2 shadow-xs transition-[width] duration-200 lg:flex ${
+          className={`sticky top-20 mt-6 hidden shrink-0 flex-col rounded-2xl border border-slate-200/80 bg-white p-2 shadow-2xs transition-[width] duration-200 lg:flex ${
             collapsed ? "w-16" : "w-60"
           }`}
         >
@@ -152,7 +186,7 @@ export function PrepWorkspaceShell({
               onClick={toggleCollapsed}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               aria-expanded={!collapsed}
-              className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+              className="ml-auto inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
             >
               {collapsed ? (
                 <ChevronsRight className="h-4 w-4" />
@@ -171,17 +205,18 @@ export function PrepWorkspaceShell({
                   key={item.href}
                   href={item.href}
                   title={collapsed ? item.label : undefined}
+                  aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-colors ${
                     collapsed ? "justify-center" : ""
                   } ${
                     active
-                      ? "bg-amber-50 font-bold text-amber-900 ring-1 ring-amber-200/80"
+                      ? "bg-orange-50 font-bold text-[#EA580C] ring-1 ring-orange-200/80"
                       : "text-slate-700 hover:bg-slate-100 hover:text-slate-950"
                   }`}
                 >
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      active ? "text-amber-600" : "text-slate-500"
+                      active ? "text-[#FF6B00]" : "text-slate-500"
                     }`}
                   />
                   {!collapsed && <span className="truncate">{item.label}</span>}
@@ -195,7 +230,7 @@ export function PrepWorkspaceShell({
           {breadcrumbLabel && (
             <nav
               aria-label="Breadcrumb"
-              className="mx-auto max-w-6xl px-4 pt-5 text-xs font-medium text-slate-500 sm:px-6"
+              className="mx-auto max-w-6xl px-4 pt-4 text-xs font-medium text-slate-500 sm:px-6 sm:pt-5"
             >
               <Link href="/prep" className="hover:text-slate-900">
                 MPSC Prep

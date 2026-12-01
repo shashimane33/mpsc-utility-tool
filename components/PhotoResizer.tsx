@@ -366,7 +366,7 @@ export default function PhotoResizerClient() {
                     type="button"
                     onClick={startOver}
                     disabled={isProcessing}
-                    className="flex shrink-0 items-center gap-1 rounded-xl border border-slate-300 bg-surface px-3 py-1.5 text-xs font-extrabold text-ink transition-colors hover:bg-slate-100 focus:outline-none disabled:opacity-50 cursor-pointer"
+                    className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl border border-slate-300 bg-surface px-3 py-1.5 text-xs font-extrabold text-ink transition-colors hover:bg-slate-100 focus:outline-none disabled:opacity-50 cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" /> बदला (Remove)
                   </button>

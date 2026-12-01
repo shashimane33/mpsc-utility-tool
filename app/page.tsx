@@ -17,6 +17,28 @@ const PROOF_METRICS = [
   { label: "Account-Synced Progress", dotClass: "bg-amber-500" },
 ] as const;
 
+function ProofMetricsTrack({ hidden }: { hidden?: boolean }) {
+  return (
+    <div
+      aria-hidden={hidden || undefined}
+      className="flex shrink-0 items-center gap-6 pr-6"
+    >
+      {PROOF_METRICS.map((item) => (
+        <span
+          key={`${hidden ? "dup-" : ""}${item.label}`}
+          className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-xs font-medium text-slate-600"
+        >
+          <span
+            aria-hidden="true"
+            className={`h-1.5 w-1.5 rounded-full ${item.dotClass}`}
+          />
+          {item.label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export default async function HomePage() {
   const db = await getPrepDb();
   let previewQuestions: HeroPreviewQuestion[] = [];
@@ -42,42 +64,40 @@ export default async function HomePage() {
           }}
         />
 
-        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-7 px-4 pt-6 pb-10 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pt-8 lg:pb-12">
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-4 pt-5 pb-8 sm:px-6 sm:pt-7 sm:pb-10 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pt-8 lg:pb-12">
           {/* Left Column: Copy & CTAs */}
           <div className="lg:col-span-6">
             <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50/90 px-3 py-1 text-[11px] font-extrabold tracking-wider text-amber-900 uppercase">
               VERIFIED OFFICIAL PYQS • MARATHI &amp; ENGLISH
             </span>
 
-            <h1 className="mt-3.5 text-4xl leading-[1.1] font-black tracking-tight text-slate-900 sm:text-5xl">
+            <h1 className="mt-3 text-[30px] leading-[1.12] font-black tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
               Practice Like Exam Day. Every Single Day.
             </h1>
 
-            <p className="mt-3 max-w-xl text-sm leading-relaxed font-medium text-slate-700 sm:text-base">
+            <p className="mt-2.5 max-w-xl text-sm leading-relaxed font-medium text-slate-700 sm:text-base">
               Solve verified MPSC previous year papers with official negative
-              marking, subject analytics, and a Mistake Notebook—plus
-              browser-local exam utilities.
+              marking, subject analytics, and a Mistake Notebook.
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
               <Link
                 href="/prep/sample"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#FF6B00] px-5 py-2.5 text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-[#e56000]"
+                aria-label="Start 15-Min Free Mock"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#FF6B00] px-3.5 py-2.5 text-center text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-[#e56000] sm:px-5 sm:text-sm"
               >
-                Start 15-Min Free Mock
+                <span className="sm:hidden">15-Min Free Mock</span>
+                <span className="hidden sm:inline">Start 15-Min Free Mock</span>
               </Link>
               <Link
                 href="/prep"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border-2 border-slate-900 bg-white px-5 py-2.5 text-sm font-extrabold text-slate-900 transition-colors hover:bg-slate-900 hover:text-white"
+                aria-label="Explore Official Papers"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border-2 border-slate-900 bg-white px-3.5 py-2.5 text-center text-xs font-extrabold text-slate-900 transition-colors hover:bg-slate-900 hover:text-white sm:px-5 sm:text-sm"
               >
-                Explore Official Papers
+                <span className="sm:hidden">Official PYQs</span>
+                <span className="hidden sm:inline">Explore Official Papers</span>
               </Link>
             </div>
-
-            <p className="mt-4 text-xs font-semibold text-slate-600">
-              ✓ Free 25-Q guest mock &nbsp;•&nbsp; ✓ Verified MPSC final answer
-              keys &nbsp;•&nbsp; ✓ Browser-local upload tools
-            </p>
           </div>
 
           {/* Right Column: Interactive 5-Q Card */}
@@ -86,12 +106,19 @@ export default async function HomePage() {
           </div>
         </div>
 
-        {/* Proof & Scale Strip */}
+        {/* Moving Trust Ticker (< md) & Static Single-Row Strip (md+) */}
         <div
           aria-label="Platform highlights"
-          className="relative border-t border-slate-200/80 bg-white/80 backdrop-blur-xs"
+          className="relative border-y border-slate-200/80 bg-white/80 backdrop-blur-xs"
         >
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4 py-2.5 sm:px-6 lg:justify-between lg:px-8">
+          <div className="marquee-wrapper overflow-hidden py-2.5 md:hidden">
+            <div className="animate-marquee flex w-max">
+              <ProofMetricsTrack />
+              <ProofMetricsTrack hidden />
+            </div>
+          </div>
+
+          <div className="mx-auto hidden max-w-7xl items-center justify-center gap-8 px-6 py-2.5 md:flex lg:px-8">
             {PROOF_METRICS.map((item) => (
               <span
                 key={item.label}

@@ -259,7 +259,7 @@ export default function BooklistExplorerClient() {
         </div>
 
         {/* Subject Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-2 border-t border-slate-200">
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 pt-2 border-t border-slate-200">
           {SUBJECT_TABS.map((tab) => {
             const active = selectedSubject === tab.id;
             return (
@@ -267,7 +267,7 @@ export default function BooklistExplorerClient() {
                 key={tab.id}
                 type="button"
                 onClick={() => setSelectedSubject(tab.id)}
-                className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-extrabold transition-colors cursor-pointer ${
+                className={`min-h-[44px] whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-extrabold transition-colors cursor-pointer ${
                   active
                     ? 'bg-ink text-white shadow-2xs'
                     : 'bg-surface text-muted hover:bg-slate-200/70 hover:text-ink'
