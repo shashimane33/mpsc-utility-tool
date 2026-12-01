@@ -189,7 +189,7 @@ export function UtilitiesMarquee() {
   return (
     <section
       aria-labelledby="utilities-marquee-heading"
-      className="bg-blueprint-light border-t border-slate-200 py-14 sm:py-18"
+      className="bg-blueprint-light border-t border-slate-200 py-14 lg:py-16"
     >
       <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
         <span className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
