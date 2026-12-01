@@ -51,6 +51,8 @@ describe("PrepWorkspaceShell", () => {
     expect(within(mobileNav).getByRole("link", { name: "My Preparation" }).getAttribute("aria-current")).toBe("page");
     expect(within(mobileNav).getByText("My Prep")).toBeTruthy();
     expect(within(mobileNav).getByText("Papers")).toBeTruthy();
+    expect(within(mobileNav).getByTestId("prep-mobile-nav-fade")).toBeTruthy();
+    expect(mobileNav.querySelector(".overflow-x-auto.pr-10")).not.toBeNull();
 
     const breadcrumb = screen.getByLabelText("Breadcrumb");
     expect(breadcrumb.textContent).toContain("MPSC Prep");

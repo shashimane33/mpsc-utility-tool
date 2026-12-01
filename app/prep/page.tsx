@@ -48,53 +48,98 @@ export default async function PrepHubPage() {
           subject-wise breakdowns, and account-synced progress tracking.
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div className="mt-5 grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center md:gap-3">
           <Link
             href="/prep/previous-papers"
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#FF6B00] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#e56000]"
+            className="col-span-2 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#FF6B00] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#e56000]"
           >
             <span>Browse Previous Year Papers</span>
             <span aria-hidden="true">→</span>
           </Link>
           <Link
             href="/prep/sample"
-            className="inline-flex min-h-[44px] flex-col items-start justify-center rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-amber-950 transition-colors hover:bg-amber-100"
+            aria-label="Start 15-Min Free Mock"
+            className="inline-flex min-h-[44px] flex-col items-center justify-center rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-center text-amber-950 transition-colors hover:bg-amber-100 md:items-start md:px-4 md:text-left"
           >
-            <span className="text-sm font-semibold leading-tight">
+            <span className="text-xs font-semibold leading-tight md:hidden">
+              15-Min Free Mock
+            </span>
+            <span className="hidden text-sm font-semibold leading-tight md:inline">
               Start 15-Min Free Mock
             </span>
-            <span className="text-[11px] font-medium text-amber-800">
+            <span className="hidden text-[11px] font-medium text-amber-800 md:inline">
               25 real Group C PYQs • No sign-in required
             </span>
           </Link>
           <Link
             href="/prep/custom-practice"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+            aria-label="Custom PYQ Practice"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-slate-900 px-3 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-slate-800 md:px-4 md:text-sm"
           >
-            Custom PYQ Practice
+            <span className="md:hidden">Custom Practice</span>
+            <span className="hidden md:inline">Custom PYQ Practice</span>
           </Link>
+        </div>
+
+        {/* Mobile Secondary Quick Links */}
+        <div className="mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 lg:hidden">
           <Link
             href="/prep/my-preparation"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+            aria-label="My Preparation"
+            className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-slate-200 bg-slate-50/80 px-2 py-1.5 text-center text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950"
           >
-            My Preparation
+            My Prep
           </Link>
           <Link
             href="/prep/mistakes"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+            aria-label="Mistake Notebook"
+            className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-slate-200 bg-slate-50/80 px-2 py-1.5 text-center text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950"
           >
-            Mistake Notebook
+            Mistakes
           </Link>
           <Link
             href="/prep/bookmarks"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+            aria-label="Saved Bookmarks"
+            className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-slate-200 bg-slate-50/80 px-2 py-1.5 text-center text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950"
+          >
+            Bookmarks
+          </Link>
+        </div>
+
+        {/* Desktop Secondary Quick-Link Strip */}
+        <div className="mt-4 hidden flex-wrap items-center gap-4 border-t border-slate-100 pt-3 text-xs font-medium text-slate-600 lg:flex">
+          <Link
+            href="/prep/my-preparation"
+            className="transition-colors hover:text-slate-950"
+          >
+            My Preparation
+          </Link>
+          <span aria-hidden="true" className="text-slate-300">
+            •
+          </span>
+          <Link
+            href="/prep/mistakes"
+            className="transition-colors hover:text-slate-950"
+          >
+            Mistake Notebook
+          </Link>
+          <span aria-hidden="true" className="text-slate-300">
+            •
+          </span>
+          <Link
+            href="/prep/bookmarks"
+            className="transition-colors hover:text-slate-950"
           >
             Saved Bookmarks
           </Link>
-          <span className="text-xs font-medium text-slate-500">
+          <span className="ml-auto text-[11px] text-slate-500">
             Sign-in required to save attempts, bookmarks, and Mistake Notebook.
           </span>
         </div>
+
+        <p className="mt-2.5 text-[11px] font-medium text-slate-500 lg:hidden">
+          Sign-in required to save attempts, bookmarks, and Mistake Notebook.
+        </p>
       </section>
 
       {/* Core Modules */}

@@ -136,31 +136,38 @@ export function PrepWorkspaceShell({
         aria-label="MPSC Prep Navigation"
         className="sticky top-16 z-30 border-b border-slate-200/70 bg-[#FAF9F6]/90 backdrop-blur-md lg:hidden"
       >
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-4 py-2">
-          {PREP_NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = isItemActive(pathname, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-label={item.label}
-                aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  active
-                    ? "bg-[#FF6B00] text-white shadow-xs"
-                    : "bg-white/85 text-slate-700 ring-1 ring-slate-200/80 hover:bg-white hover:text-slate-950"
-                }`}
-              >
-                <Icon
-                  className={`h-3.5 w-3.5 shrink-0 ${
-                    active ? "text-white" : "text-slate-400"
+        <div className="relative">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-4 py-2 pr-10">
+            {PREP_NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = isItemActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-label={item.label}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? "bg-[#FF6B00] text-white shadow-xs"
+                      : "bg-white/85 text-slate-700 ring-1 ring-slate-200/80 hover:bg-white hover:text-slate-950"
                   }`}
-                />
-                <span>{item.mobileLabel}</span>
-              </Link>
-            );
-          })}
+                >
+                  <Icon
+                    className={`h-3.5 w-3.5 shrink-0 ${
+                      active ? "text-white" : "text-slate-400"
+                    }`}
+                  />
+                  <span>{item.mobileLabel}</span>
+                </Link>
+              );
+            })}
+          </div>
+          <div
+            aria-hidden="true"
+            data-testid="prep-mobile-nav-fade"
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#FAF9F6] via-[#FAF9F6]/80 to-transparent"
+          />
         </div>
       </nav>
 

@@ -269,7 +269,7 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
               type="button"
               disabled={isAnswered}
               onClick={() => handleSelectOption(optNum)}
-              className={`flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-medium transition-colors disabled:cursor-default sm:text-sm ${rowStyle}`}
+              className={`flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm leading-snug font-medium transition-colors disabled:cursor-default ${rowStyle}`}
             >
               <span
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-extrabold ${badgeStyle}`}
@@ -300,7 +300,7 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
 
       {/* Instant Feedback Status + Optional Explanation */}
       {isAnswered && (
-        <div className="mt-2.5 space-y-1.5">
+        <div className="mt-2.5">
           <p
             role="status"
             className={`text-xs font-bold tabular-nums ${
@@ -313,7 +313,7 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
           </p>
 
           {q.explanation && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-700">
+            <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-700">
               <span className="font-bold text-slate-900">Explanation: </span>
               {q.explanation}
             </div>
