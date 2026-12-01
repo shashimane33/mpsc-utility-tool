@@ -13,8 +13,9 @@ import EligibilityForm from '@/components/EligibilityForm';
 import EligibilityCard from '@/components/EligibilityCard';
 import EligibilitySeoGuide from '@/components/EligibilitySeoGuide';
 import  AdSpace from '@/components/AdSpace';
-import { CalendarCheck, CalendarClock, Sparkles, UserCheck, Zap } from 'lucide-react';
+import { CalendarClock, Sparkles, UserCheck, Zap } from 'lucide-react';
 import ToolLinkMesh from '@/components/ToolLinkMesh';
+import { UtilityPageHeader } from '@/components/UtilityPageHeader';
 
 const INITIAL_PROFILE: CandidateProfile = {
   dobDay: '',
@@ -86,23 +87,14 @@ export default function EligibilityCalculatorPage() {
   });
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-8">
-      {/* Enterprise Header */}
-      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
-        <div className="flex items-start gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-card text-brand shadow-2xs mt-0.5">
-            <CalendarCheck className="h-5 w-5" strokeWidth={2.2} />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">
-              MPSC Age &amp; Category Eligibility Engine
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm font-medium text-muted max-w-3xl leading-relaxed">
-              Verify your exact age window, reservation relaxations, and degree eligibility across all 7 major Maharashtra Public Service Commission cadres instantly.
-            </p>
-          </div>
-        </div>
-      </header>
+    <div className="bg-blueprint-light min-h-screen">
+      <main className="mx-auto max-w-7xl space-y-8 px-4 py-6 sm:px-6 lg:px-8">
+        <UtilityPageHeader
+          title="MPSC Age & Category Eligibility Engine"
+          subtitle="Verify your exact age window, reservation relaxations, and degree eligibility across all 7 major Maharashtra Public Service Commission cadres instantly."
+          badge="Verified Official Data"
+          badgeVariant="verified"
+        />
 
       {/* Bounded Split-Screen Workspace */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:h-[720px]">
@@ -135,7 +127,7 @@ export default function EligibilityCalculatorPage() {
                 aria-label="Reference Month"
                 value={refMonth}
                 onChange={(e) => setRefMonth(Number(e.target.value))}
-                className="rounded-xl border border-slate-300 bg-surface px-3.5 py-2 text-xs font-bold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-slate-900/10 cursor-pointer"
+                className="min-h-[44px] cursor-pointer rounded-xl border border-slate-300 bg-surface px-3.5 py-2 text-xs font-bold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-slate-900/10"
               >
                 {REF_MONTHS.map((m) => (
                   <option key={m.value} value={m.value}>{m.label}</option>
@@ -146,7 +138,7 @@ export default function EligibilityCalculatorPage() {
                 aria-label="Reference Year"
                 value={refYear}
                 onChange={(e) => setRefYear(Number(e.target.value))}
-                className="rounded-xl border border-slate-300 bg-surface px-3.5 py-2 text-xs font-bold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-slate-900/10 cursor-pointer"
+                className="min-h-[44px] cursor-pointer rounded-xl border border-slate-300 bg-surface px-3.5 py-2 text-xs font-bold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-slate-900/10"
               >
                 {REF_YEARS.map((y) => (
                   <option key={y} value={y}>{y}</option>
@@ -226,6 +218,7 @@ export default function EligibilityCalculatorPage() {
       <EligibilitySeoGuide />
       <ToolLinkMesh currentPath="/eligibility-calculator" />
       <AdSpace />
-    </main>
+      </main>
+    </div>
   );
 }

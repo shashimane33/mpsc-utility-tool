@@ -113,11 +113,11 @@ export function MyPreparationView({ initialSummary }: MyPreparationViewProps) {
     overview.mistakesNeedsPracticeCount > 0;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+    <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
       {/* Header */}
-      <section className="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:p-7">
+      <section className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             My Preparation
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -129,13 +129,13 @@ export function MyPreparationView({ initialSummary }: MyPreparationViewProps) {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/prep/custom-practice"
-            className="inline-flex items-center justify-center rounded-xl bg-[#FF6B00] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#e56000]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#FF6B00] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#e56000]"
           >
             Custom Practice
           </Link>
           <Link
             href="/prep/previous-papers"
-            className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
           >
             Previous Papers
           </Link>
@@ -147,7 +147,7 @@ export function MyPreparationView({ initialSummary }: MyPreparationViewProps) {
         aria-label="Preparation summary KPIs"
         className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4"
       >
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
           <p className="text-xs font-semibold text-slate-500">Total Solved</p>
           <p className="mt-1 text-2xl font-extrabold text-slate-900">
             {overview.totalSolved}

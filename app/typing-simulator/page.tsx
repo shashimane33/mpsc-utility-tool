@@ -8,8 +8,8 @@ import WordRenderer from '@/components/WordRenderer';
 import TypingRulesInfo from '@/components/TypingRulesInfo';
 import ToolLinkMesh from '@/components/ToolLinkMesh';
 import AdSpace from '@/components/AdSpace';
+import { UtilityPageHeader } from '@/components/UtilityPageHeader';
 import {
-  Keyboard,
   Play,
   RotateCcw,
   CheckCircle2,
@@ -17,7 +17,6 @@ import {
   ChevronDown,
   Square,
   Loader2,
-  ShieldCheck,
 } from 'lucide-react';
 
 import { LanguageKey, DurationKey, TestResult } from '@/types/typing';
@@ -274,35 +273,15 @@ export default function TypingSimulatorPage() {
 
   // ── SETUP VIEW ──
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-8">
-      {/* Enterprise Header */}
-      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
-        <div className="flex items-start gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-brand shadow-2xs mt-0.5">
-            <Keyboard className="h-5 w-5" strokeWidth={2.2} />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950 font-devanagari">
-              MPSC Remington Typing Simulator (कौशल्य चाचणी)
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm font-medium text-slate-700 max-w-3xl leading-relaxed">
-              Practice official Marathi (30 WPM) and English (40 WPM) passages for Group C Clerk-Typist &amp; Tax Assistant skill tests with strict 7% error tracking.
-            </p>
-          </div>
-        </div>
-
-        <div className="hidden md:flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-2xs shrink-0">
-          <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
-          <div className="text-left">
-            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-              Exam Standard
-            </span>
-            <span className="text-xs font-extrabold text-slate-950">
-              Remington Unicode • 7% Limit
-            </span>
-          </div>
-        </div>
-      </header>
+    <div className="bg-blueprint-light min-h-screen">
+      <main className="mx-auto max-w-7xl space-y-8 px-4 py-6 sm:px-6 lg:px-8">
+        <UtilityPageHeader
+          title="MPSC Remington Typing Simulator (कौशल्य चाचणी)"
+          subtitle="Practice official Marathi (30 WPM) and English (40 WPM) passages for Group C Clerk-Typist & Tax Assistant skill tests with strict 7% error tracking."
+          badge="100% Browser-Local"
+          badgeVariant="local"
+          titleClassName="font-devanagari"
+        />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
         {/* Left Column: Form Setup (Balanced vertically to match right column) */}
@@ -402,6 +381,7 @@ export default function TypingSimulatorPage() {
 
       <ToolLinkMesh currentPath="/typing-simulator" />
       <AdSpace />
-    </main>
+      </main>
+    </div>
   );
 }

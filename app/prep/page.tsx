@@ -32,34 +32,33 @@ export default async function PrepHubPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
       {/* Hero */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs sm:p-6">
         <div className="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200/80">
           MPSC Prep • Bilingual (मराठी / English)
         </div>
 
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           Official MPSC Previous Year Papers &amp; Exam Practice
         </h1>
 
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
           Solve verified MPSC question papers with official negative marking,
-          subject-wise breakdowns, and server-backed progress tracking across
-          devices.
+          subject-wise breakdowns, and account-synced progress tracking.
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3">
           <Link
             href="/prep/previous-papers"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF6B00] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#e56000]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#FF6B00] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#e56000]"
           >
             <span>Browse Previous Year Papers</span>
             <span aria-hidden="true">→</span>
           </Link>
           <Link
             href="/prep/sample"
-            className="inline-flex flex-col items-start justify-center rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-amber-950 transition-colors hover:bg-amber-100"
+            className="inline-flex min-h-[44px] flex-col items-start justify-center rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-amber-950 transition-colors hover:bg-amber-100"
           >
             <span className="text-sm font-semibold leading-tight">
               Start 15-Min Free Mock
@@ -70,25 +69,25 @@ export default async function PrepHubPage() {
           </Link>
           <Link
             href="/prep/custom-practice"
-            className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
           >
             Custom PYQ Practice
           </Link>
           <Link
             href="/prep/my-preparation"
-            className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
           >
             My Preparation
           </Link>
           <Link
             href="/prep/mistakes"
-            className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
           >
             Mistake Notebook
           </Link>
           <Link
             href="/prep/bookmarks"
-            className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
           >
             Saved Bookmarks
           </Link>
@@ -99,12 +98,12 @@ export default async function PrepHubPage() {
       </section>
 
       {/* Core Modules */}
-      <section className="mt-10">
-        <h2 className="text-xl font-bold text-slate-900">
+      <section className="mt-8">
+        <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
           How MPSC Prep Works
         </h2>
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs sm:p-6">
             <span className="text-xs font-semibold uppercase tracking-wide text-amber-700">
               Official Papers
             </span>
@@ -119,7 +118,7 @@ export default async function PrepHubPage() {
 
           <Link
             href="/prep/custom-practice"
-            className="rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-indigo-300"
+            className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs transition-colors hover:border-indigo-300 sm:p-6"
           >
             <span className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
               Targeted Drills
@@ -135,7 +134,7 @@ export default async function PrepHubPage() {
 
           <Link
             href="/prep/my-preparation"
-            className="rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-emerald-300"
+            className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs transition-colors hover:border-emerald-300 sm:p-6"
           >
             <span className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
               Retention
@@ -152,10 +151,10 @@ export default async function PrepHubPage() {
       </section>
 
       {/* Live D1 Exam Groups */}
-      <section className="mt-10">
+      <section className="mt-8">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">
+            <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
               Available Exam Catalogues
             </h2>
             <p className="mt-1 text-sm text-slate-600">
@@ -164,18 +163,18 @@ export default async function PrepHubPage() {
           </div>
           <Link
             href="/prep/previous-papers"
-            className="text-sm font-semibold text-amber-700 hover:text-amber-800"
+            className="text-sm font-semibold text-[#EA580C] hover:text-[#FF6B00]"
           >
             View all papers →
           </Link>
         </div>
 
         {groupStages.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-600">
+          <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white/80 p-6 text-center text-sm text-slate-600">
             Verified papers are being published. Check back shortly.
           </div>
         ) : (
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {groupStages.map((item) => {
               const group = getExamGroupLabel(item.exam_code);
               const stage = getStageLabel(item.stage);
@@ -189,7 +188,7 @@ export default async function PrepHubPage() {
                 <Link
                   key={`${item.exam_code}-${item.stage}`}
                   href={href}
-                  className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:border-amber-300 hover:shadow-md"
+                  className="group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs transition-all hover:border-amber-300 hover:shadow-md sm:p-6"
                 >
                   <div>
                     <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">

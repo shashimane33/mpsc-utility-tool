@@ -16,7 +16,7 @@ export function PaperCard({ exam }: PaperCardProps) {
   const href = buildPaperPath(exam.exam_code, exam.stage, exam.exam_year, exam.slug);
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+    <article className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs transition-shadow hover:shadow-md sm:p-6">
       <div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200/70">
@@ -52,7 +52,7 @@ export function PaperCard({ exam }: PaperCardProps) {
       <div className="mt-5 pt-2">
         <Link
           href={href}
-          className="inline-flex w-full items-center justify-between rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+          className="inline-flex min-h-[44px] w-full items-center justify-between rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
         >
           <span>View Paper Details</span>
           <span aria-hidden="true">→</span>

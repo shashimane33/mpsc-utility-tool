@@ -238,7 +238,7 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
       </div>
 
       {/* 4 Clickable Option Rows */}
-      <div className="mt-3 space-y-1.5">
+      <div className="mt-3 space-y-2">
         {content.options.slice(0, 4).map((optText, idx) => {
           const optNum = idx + 1;
           const letter = OPTION_LETTERS[idx] ?? String(optNum);
@@ -269,7 +269,7 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
               type="button"
               disabled={isAnswered}
               onClick={() => handleSelectOption(optNum)}
-              className={`flex min-h-[42px] w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-medium transition-colors disabled:cursor-default sm:text-sm ${rowStyle}`}
+              className={`flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-medium transition-colors disabled:cursor-default sm:text-sm ${rowStyle}`}
             >
               <span
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-extrabold ${badgeStyle}`}
@@ -322,12 +322,13 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
       )}
 
       {/* Card Footer */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
-        <div className="flex items-center gap-2.5">
-          <span className="text-[11px] font-medium text-slate-500 tabular-nums">
-            Question {currentIndex + 1} of {questions.length} • No account needed
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+        <div className="flex min-w-0 shrink-0 items-center gap-2">
+          <span className="whitespace-nowrap text-[11px] font-medium text-slate-500 tabular-nums">
+            Question {currentIndex + 1} of {questions.length}
+            <span className="hidden sm:inline"> • No account needed</span>
           </span>
-          <div className="flex items-center gap-1" aria-hidden="true">
+          <div className="flex shrink-0 items-center gap-1" aria-hidden="true">
             {questions.map((item, idx) => {
               const choice = selectedByIndex[idx];
               let dotClass = "w-1.5 bg-slate-200";
@@ -352,17 +353,34 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
         <button
           type="button"
           onClick={handleAdvance}
-          className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors ${
+          aria-label={
+            isAnswered
+              ? currentIndex < questions.length - 1
+                ? "Next Question"
+                : "See Mini Score"
+              : "Skip"
+          }
+          className={`min-h-[40px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
             isAnswered
               ? "bg-slate-900 text-white hover:bg-slate-800"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
-          {isAnswered
-            ? currentIndex < questions.length - 1
-              ? "Next Question →"
-              : "See Mini Score →"
-            : "Skip →"}
+          {isAnswered ? (
+            currentIndex < questions.length - 1 ? (
+              <>
+                <span className="sm:hidden">Next →</span>
+                <span className="hidden sm:inline">Next Question →</span>
+              </>
+            ) : (
+              <>
+                <span className="sm:hidden">Score →</span>
+                <span className="hidden sm:inline">See Mini Score →</span>
+              </>
+            )
+          ) : (
+            "Skip →"
+          )}
         </button>
       </div>
     </div>

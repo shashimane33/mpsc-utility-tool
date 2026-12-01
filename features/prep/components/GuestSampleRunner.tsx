@@ -122,8 +122,9 @@ export function GuestSampleRunner() {
   if (result) {
     const { summary, answerKeys } = result;
     return (
-      <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
-        <section className="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+      <div className="bg-blueprint-light min-h-screen">
+        <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+          <section className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
             <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">
               Free Guest Sample • 25 Questions
@@ -231,7 +232,8 @@ export function GuestSampleRunner() {
             );
           })}
         </div>
-      </main>
+        </main>
+      </div>
     );
   }
 
@@ -239,7 +241,7 @@ export function GuestSampleRunner() {
   const answeredCount = questions.filter((q) => q.selectedOption !== null).length;
 
   return (
-    <main className="min-h-screen bg-slate-50 pb-10">
+    <main className="bg-blueprint-light min-h-screen pb-10">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-2.5">
           <div className="min-w-0">

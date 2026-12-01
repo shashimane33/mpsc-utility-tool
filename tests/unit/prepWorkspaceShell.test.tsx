@@ -47,6 +47,11 @@ describe("PrepWorkspaceShell", () => {
     expect(within(sidebar).getByRole("link", { name: "Mistake Notebook" })).toBeTruthy();
     expect(within(sidebar).getByRole("link", { name: "Bookmarks" })).toBeTruthy();
 
+    const mobileNav = screen.getByRole("navigation", { name: "MPSC Prep Navigation" });
+    expect(within(mobileNav).getByRole("link", { name: "My Preparation" }).getAttribute("aria-current")).toBe("page");
+    expect(within(mobileNav).getByText("My Prep")).toBeTruthy();
+    expect(within(mobileNav).getByText("Papers")).toBeTruthy();
+
     const breadcrumb = screen.getByLabelText("Breadcrumb");
     expect(breadcrumb.textContent).toContain("MPSC Prep");
     expect(breadcrumb.textContent).toContain("My Preparation");

@@ -809,7 +809,7 @@ export default function CutoffExplorerClient() {
                   key={c.year}
                   type="button"
                   onClick={() => setActiveTableYear(c.year)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-extrabold transition-colors cursor-pointer ${
+                  className={`min-h-[44px] cursor-pointer rounded-lg px-3 py-1.5 text-xs font-extrabold transition-colors ${
                     activeTableYear === c.year
                       ? 'bg-brand text-white shadow-2xs'
                       : 'text-muted hover:text-ink'
@@ -828,7 +828,7 @@ export default function CutoffExplorerClient() {
                 value={tableSearch}
                 onChange={(e) => setTableSearch(e.target.value)}
                 placeholder="प्रवर्ग शोधा (उदा. Female, OBC, EWS)..."
-                className="w-full sm:w-60 rounded-xl border border-slate-300 bg-surface pl-8 pr-3 py-2 text-xs font-bold text-ink placeholder:font-medium placeholder:text-muted focus:border-ink focus:bg-card focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                className="min-h-[44px] w-full sm:w-60 rounded-xl border border-slate-300 bg-surface pl-8 pr-3 py-2 text-xs font-bold text-ink placeholder:font-medium placeholder:text-muted focus:border-ink focus:bg-card focus:outline-none focus:ring-2 focus:ring-slate-900/10"
               />
             </div>
           </div>

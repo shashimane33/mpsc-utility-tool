@@ -136,7 +136,7 @@ export default async function PaperDetailPage({ params }: PaperDetailPageProps) 
   };
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+    <main className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -162,7 +162,7 @@ export default async function PaperDetailPage({ params }: PaperDetailPageProps) 
       </nav>
 
       {/* Paper Overview Card */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200/80">
             {exam.exam_year} • {stageLabel.en}

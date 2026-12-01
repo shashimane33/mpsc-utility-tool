@@ -123,8 +123,8 @@ export function ProfileForm({ initialProfile, email }: ProfileFormProps) {
   const initials = getInitials(fullName, email);
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+    <main className="mx-auto w-full max-w-4xl px-4 py-5 sm:px-6 sm:py-8">
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs sm:p-6">
         <div className="flex flex-col gap-5 border-b border-slate-100 pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
             <AvatarRing
@@ -136,13 +136,13 @@ export function ProfileForm({ initialProfile, email }: ProfileFormProps) {
               textClassName="text-xl"
             />
             <div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                 My Profile
               </h1>
               <p className="mt-0.5 text-xs font-medium text-slate-500">
                 {email ?? "Signed-in Aspirant"}
               </p>
-              <p className="mt-1.5 inline-flex items-center rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-bold text-[#F97316] ring-1 ring-orange-200">
+              <p className="mt-1.5 inline-flex items-center rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-bold text-[#FF6B00] ring-1 ring-orange-200">
                 {liveCompletion.percent}% Complete
               </p>
             </div>
