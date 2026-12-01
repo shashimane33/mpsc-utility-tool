@@ -26,24 +26,24 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
     return (
       <div
         data-testid="hero-mini-quiz-fallback"
-        className="relative rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xl shadow-slate-900/5"
+        className="relative rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xl shadow-slate-900/5"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 ring-1 ring-amber-200">
             Exam Desk Preview
           </span>
-          <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">
+          <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 tabular-nums">
             +1.0 / -0.25 Marking
           </span>
         </div>
-        <h2 className="mt-4 text-lg font-extrabold text-slate-900">
+        <h2 className="mt-3 text-lg font-extrabold text-slate-900">
           25-Question Bilingual MPSC Group C Mock
         </h2>
         <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
           Practice verified previous year questions with instant Marathi /
           English toggle and official MPSC negative-marking evaluation.
         </p>
-        <div className="mt-5 grid grid-cols-4 gap-2">
+        <div className="mt-4 grid grid-cols-4 gap-2">
           {OPTION_LETTERS.map((letter) => (
             <div
               key={letter}
@@ -53,13 +53,13 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
             </div>
           ))}
         </div>
-        <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
           <span className="text-xs font-medium text-slate-500">
             15-Min Timed • No sign-in required
           </span>
           <Link
             href="/prep/sample"
-            className="inline-flex items-center rounded-xl bg-[#FF6B00] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#e56000]"
+            className="inline-flex min-h-[40px] items-center rounded-xl bg-[#FF6B00] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#e56000]"
           >
             Start 15-Min Free Mock →
           </Link>
@@ -156,15 +156,15 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
   return (
     <div
       data-testid="hero-mini-quiz-question"
-      className="relative rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xl shadow-slate-900/5 sm:p-6"
+      className="relative rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xl shadow-slate-900/5 sm:p-5"
     >
       {/* Card Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-          <span className="truncate rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-800 ring-1 ring-indigo-200/70">
+          <span className="truncate rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-800 ring-1 ring-indigo-200/70">
             {q.subject}
           </span>
-          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums">
             Past paper • {q.examYear}
           </span>
         </div>
@@ -179,7 +179,7 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
             type="button"
             aria-pressed={language === "mr"}
             onClick={() => setLanguage("mr")}
-            className={`rounded-md px-2.5 py-1 transition-colors ${
+            className={`cursor-pointer rounded-md px-2.5 py-1 transition-colors ${
               language === "mr"
                 ? "bg-white text-slate-900 shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -191,7 +191,7 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
             type="button"
             aria-pressed={language === "en"}
             onClick={() => setLanguage("en")}
-            className={`rounded-md px-2.5 py-1 transition-colors ${
+            className={`cursor-pointer rounded-md px-2.5 py-1 transition-colors ${
               language === "en"
                 ? "bg-white text-slate-900 shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -203,22 +203,22 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
       </div>
 
       {/* Question Body */}
-      <div className="mt-4">
+      <div className="mt-3">
         {content.preamble && (
-          <p className="mb-2 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600">
+          <p className="mb-1.5 rounded-xl bg-slate-50 px-2.5 py-1.5 text-[11px] leading-snug text-slate-600">
             {content.preamble}
           </p>
         )}
         <p
-          className={`whitespace-pre-line text-sm font-bold leading-relaxed text-slate-900 sm:text-base ${
-            language === "mr" ? "font-devanagari" : ""
+          className={`whitespace-pre-line text-sm font-bold text-slate-900 sm:text-[15px] ${
+            language === "mr" ? "font-devanagari" : "leading-relaxed"
           }`}
         >
           {content.question}
         </p>
 
         {content.matchPairs && content.matchPairs.length > 0 && (
-          <div className="mt-2.5 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/70 p-2 text-xs">
+          <div className="mt-2 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/70 p-2 text-xs">
             <table className="w-full text-left">
               <tbody className="divide-y divide-slate-200/70">
                 {content.matchPairs.map((pair, idx) => (
@@ -238,7 +238,7 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
       </div>
 
       {/* 4 Clickable Option Rows */}
-      <div className="mt-4 space-y-2">
+      <div className="mt-3 space-y-1.5">
         {content.options.slice(0, 4).map((optText, idx) => {
           const optNum = idx + 1;
           const letter = OPTION_LETTERS[idx] ?? String(optNum);
@@ -269,7 +269,7 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
               type="button"
               disabled={isAnswered}
               onClick={() => handleSelectOption(optNum)}
-              className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-colors sm:text-sm ${rowStyle}`}
+              className={`flex min-h-[42px] w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-medium transition-colors disabled:cursor-default sm:text-sm ${rowStyle}`}
             >
               <span
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-extrabold ${badgeStyle}`}
@@ -284,12 +284,12 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
                 {optText}
               </span>
               {isAnswered && isCorrectOpt && (
-                <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-extrabold text-emerald-800">
+                <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-extrabold text-emerald-800 tabular-nums">
                   ✓ {positiveText}
                 </span>
               )}
               {isWrongChosen && (
-                <span className="shrink-0 rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-extrabold text-rose-800">
+                <span className="shrink-0 rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-extrabold text-rose-800 tabular-nums">
                   {negativeText}
                 </span>
               )}
@@ -300,10 +300,10 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
 
       {/* Instant Feedback Status + Optional Explanation */}
       {isAnswered && (
-        <div className="mt-3 space-y-2">
+        <div className="mt-2.5 space-y-1.5">
           <p
             role="status"
-            className={`text-xs font-bold ${
+            className={`text-xs font-bold tabular-nums ${
               isUserCorrect ? "text-emerald-700" : "text-rose-700"
             }`}
           >
@@ -313,7 +313,7 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
           </p>
 
           {q.explanation && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-slate-700">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-700">
               <span className="font-bold text-slate-900">Explanation: </span>
               {q.explanation}
             </div>
@@ -322,9 +322,9 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
       )}
 
       {/* Card Footer */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
         <div className="flex items-center gap-2.5">
-          <span className="text-[11px] font-medium text-slate-500">
+          <span className="text-[11px] font-medium text-slate-500 tabular-nums">
             Question {currentIndex + 1} of {questions.length} • No account needed
           </span>
           <div className="flex items-center gap-1" aria-hidden="true">
@@ -352,7 +352,7 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
         <button
           type="button"
           onClick={handleAdvance}
-          className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors ${
+          className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors ${
             isAnswered
               ? "bg-slate-900 text-white hover:bg-slate-800"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"

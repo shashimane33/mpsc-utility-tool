@@ -11,7 +11,13 @@ const ONE_HOUR_SEC = 3600;
 const CACHE_NAME = "incremental-cache";
 
 // Routes that read D1 at runtime and must NOT serve empty build-time static cache
-const D1_ISR_KEYS = new Set(["prep", "prep/previous-papers", "sitemap.xml"]);
+const D1_ISR_KEYS = new Set([
+  "",
+  "index",
+  "prep",
+  "prep/previous-papers",
+  "sitemap.xml",
+]);
 
 function extractRouteKey(key: string): string {
   const normalized = key.replace(/\\/g, "/");
@@ -30,8 +36,8 @@ function getEdgeCacheUrl(key: string, cacheType?: CacheEntryType): string {
 
 /**
  * 100% Free-Tier Cloudflare Incremental Cache:
- * - Static SSG pages (`/` and tool routes) load directly from Workers Static Assets (`ASSETS`).
- * - Dynamic ISR pages (`/prep`, `/prep/previous-papers`, `/prep/[group]/[stage]`, paper pages, `/sitemap.xml`)
+ * - Static SSG tool routes load directly from Workers Static Assets (`ASSETS`).
+ * - Dynamic ISR pages (`/`, `/prep`, `/prep/previous-papers`, `/prep/[group]/[stage]`, paper pages, `/sitemap.xml`)
  *   bypass build-time empty D1 HTML and cache live D1 renders in Cloudflare's free Cache API (`caches.open`).
  * - Zero R2, KV, or Durable Object bindings required.
  */
