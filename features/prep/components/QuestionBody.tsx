@@ -1,6 +1,52 @@
 "use client";
 
+import { useState } from "react";
 import type { ParsedQuestionLang } from "@/features/prep/domain/questionParser";
+
+interface DiagramImageProps {
+  imageUrl: string;
+  alt: string;
+}
+
+function DiagramImage({ imageUrl, alt }: DiagramImageProps) {
+  const [retryCount, setRetryCount] = useState(0);
+  const [failed, setFailed] = useState(false);
+
+  const src =
+    retryCount > 0
+      ? `${imageUrl}${imageUrl.includes("?") ? "&" : "?"}retry=${retryCount}`
+      : imageUrl;
+
+  return (
+    <figure className="mt-4 flex min-h-[160px] items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 sm:min-h-[200px]">
+      {failed ? (
+        <div className="flex flex-col items-center gap-2 py-4 text-center">
+          <p className="text-xs font-medium text-slate-600">
+            Diagram could not load on this connection.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setFailed(false);
+              setRetryCount((c) => c + 1);
+            }}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition-colors hover:bg-slate-100"
+          >
+            Tap to retry image
+          </button>
+        </div>
+      ) : (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={src}
+          alt={alt}
+          onError={() => setFailed(true)}
+          className="mx-auto max-h-80 w-auto max-w-full rounded-lg object-contain"
+        />
+      )}
+    </figure>
+  );
+}
 
 interface QuestionBodyProps {
   content: ParsedQuestionLang;
@@ -75,14 +121,11 @@ export function QuestionBody({
       )}
 
       {hasImage && imageUrl && (
-        <figure className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={imageUrl}
-            alt={imageDescription ?? `Diagram for question ${questionNumber}`}
-            className="mx-auto max-h-80 w-auto max-w-full rounded-lg object-contain"
-          />
-        </figure>
+        <DiagramImage
+          key={imageUrl}
+          imageUrl={imageUrl}
+          alt={imageDescription ?? `Diagram for question ${questionNumber}`}
+        />
       )}
     </>
   );

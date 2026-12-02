@@ -25,7 +25,8 @@
     "test:e2e:regression": "playwright test --grep @regression --workers=1",
     "test:e2e:ui": "playwright test --ui",
     "db:validate:local": "node scripts/validate-pyq-data.mjs",
-    "db:validate:qa": "node scripts/validate-pyq-data.mjs --qa"
+    "db:validate:qa": "node scripts/validate-pyq-data.mjs --qa",
+    "db:validate:prod": "node scripts/validate-pyq-data.mjs --prod"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.15",
@@ -34,7 +35,7 @@
     "@tailwindcss/postcss": "^4.0.0",
     "autoprefixer": "^10.6.2",
     "lucide-react": "^1.66.0",
-    "next": "16.4.3",
+    "next": "^16.4.5",
     "pica": "^10.0.3",
     "postcss": "^8.5.32",
     "react": "19.3.0",

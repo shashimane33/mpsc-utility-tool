@@ -7,8 +7,9 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
+import { LockedLink } from "@/components/LockedLink";
 import type {
   MyPreparationSummary,
   OfficialPaperProgressRow,
@@ -47,12 +48,57 @@ const BAND_META: Record<
   },
 };
 
-function formatDateShort(raw: string | null): string {
+const IST_PARTS_FMT = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Kolkata",
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+});
+
+const IST_TIME_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Kolkata",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+function getIstDateParts(date: Date): {
+  year: string;
+  month: string;
+  day: string;
+} {
+  const parts = IST_PARTS_FMT.formatToParts(date);
+  return {
+    year: parts.find((p) => p.type === "year")?.value ?? "",
+    month: parts.find((p) => p.type === "month")?.value ?? "",
+    day: parts.find((p) => p.type === "day")?.value ?? "",
+  };
+}
+
+export function formatAttemptTimestampIST(
+  raw: string | null,
+  nowMs = Date.now()
+): string {
   if (!raw) return "";
   const iso = raw.includes("T") ? raw : `${raw.replace(" ", "T")}Z`;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return raw.slice(0, 10);
-  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+
+  const dParts = getIstDateParts(d);
+  const nowParts = getIstDateParts(new Date(nowMs));
+  const timeStr = IST_TIME_FMT.format(d);
+
+  if (
+    dParts.year === nowParts.year &&
+    dParts.month === nowParts.month &&
+    dParts.day === nowParts.day
+  ) {
+    return `Today, ${timeStr}`;
+  }
+  if (dParts.year === nowParts.year) {
+    return `${dParts.day} ${dParts.month}, ${timeStr}`;
+  }
+  return `${dParts.day} ${dParts.month} ${dParts.year}, ${timeStr}`;
 }
 
 function formatDelta(delta: number): { label: string; badgeClass: string } {
@@ -85,8 +131,11 @@ export function MyPreparationView({ initialSummary }: MyPreparationViewProps) {
   >(initialSummary.activeAttempts);
   const [discardingId, setDiscardingId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const discardingRef = useRef<string | null>(null);
 
   async function handleDiscard(attemptId: string) {
+    if (discardingRef.current === attemptId) return;
+    discardingRef.current = attemptId;
     setDiscardingId(attemptId);
     setErrorMsg(null);
     try {
@@ -101,6 +150,7 @@ export function MyPreparationView({ initialSummary }: MyPreparationViewProps) {
     } catch {
       setErrorMsg("Network error while discarding attempt.");
     } finally {
+      discardingRef.current = null;
       setDiscardingId(null);
     }
   }
@@ -258,12 +308,13 @@ export function MyPreparationView({ initialSummary }: MyPreparationViewProps) {
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <Link
+                      <LockedLink
                         href={`/prep/attempts/${att.id}`}
+                        pendingLabel="Resuming..."
                         className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
                       >
                         Resume
-                      </Link>
+                      </LockedLink>
                       {att.attemptKind === "custom_practice" && (
                         <button
                           type="button"
@@ -536,7 +587,7 @@ export function MyPreparationView({ initialSummary }: MyPreparationViewProps) {
                         {att.accuracyPercent !== null && (
                           <span>Accuracy: {att.accuracyPercent}%</span>
                         )}
-                        <span>{formatDateShort(att.submittedAt)}</span>
+                        <span>{formatAttemptTimestampIST(att.submittedAt)}</span>
                       </div>
                     </div>
 

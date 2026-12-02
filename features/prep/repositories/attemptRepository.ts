@@ -164,11 +164,25 @@ export async function createOfficialAttempt(
   options?: { discardExisting?: boolean; language?: AttemptLanguage }
 ): Promise<{ attemptId: string; resumed: boolean }> {
   const existing = await findActiveOfficialAttempt(db, userId, examId, mode);
+  const nowCheckMs = Date.now();
 
   if (existing) {
     if (!options?.discardExisting) {
       return { attemptId: existing.id, resumed: true };
     }
+
+    // Double-tap guard: if a brand-new untouched attempt was just created (< 3s), reuse it
+    const createdMs = parseSqliteUtcMs(existing.created_at);
+    if (
+      existing.status === "in_progress" &&
+      existing.version === 1 &&
+      createdMs !== null &&
+      nowCheckMs - createdMs >= 0 &&
+      nowCheckMs - createdMs < 3_000
+    ) {
+      return { attemptId: existing.id, resumed: true };
+    }
+
     await discardAttempt(db, userId, existing.id);
   }
 
@@ -222,31 +236,43 @@ export async function createOfficialAttempt(
     marks_negative_default: exam.marks_negative_default,
   });
 
-  await db
-    .prepare(
-      `INSERT INTO prep_attempts (
-        id, user_id, attempt_kind, mode, source_exam_id, status, language,
-        duration_seconds, started_at, deadline_at,
-        total_questions, scored_questions, canceled_questions,
-        unanswered_count, config_snapshot_json
-      ) VALUES (?, ?, 'official_paper', ?, ?, 'in_progress', ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    )
-    .bind(
-      attemptId,
-      userId,
-      mode,
-      exam.id,
-      language,
-      durationSeconds,
-      startedAt,
-      deadlineAt,
-      totalQuestions,
-      totalQuestions - canceledQuestions,
-      canceledQuestions,
-      totalQuestions - canceledQuestions,
-      configSnapshot
-    )
-    .run();
+  try {
+    await db
+      .prepare(
+        `INSERT INTO prep_attempts (
+          id, user_id, attempt_kind, mode, source_exam_id, status, language,
+          duration_seconds, started_at, deadline_at,
+          total_questions, scored_questions, canceled_questions,
+          unanswered_count, config_snapshot_json
+        ) VALUES (?, ?, 'official_paper', ?, ?, 'in_progress', ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(
+        attemptId,
+        userId,
+        mode,
+        exam.id,
+        language,
+        durationSeconds,
+        startedAt,
+        deadlineAt,
+        totalQuestions,
+        totalQuestions - canceledQuestions,
+        canceledQuestions,
+        totalQuestions - canceledQuestions,
+        configSnapshot
+      )
+      .run();
+  } catch (err) {
+    // Handle concurrent slow-4G double-tap hitting uq_prep_attempts_active_official
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes("UNIQUE") || msg.includes("constraint")) {
+      const winner = await findActiveOfficialAttempt(db, userId, exam.id, mode);
+      if (winner) {
+        return { attemptId: winner.id, resumed: true };
+      }
+    }
+    throw err;
+  }
 
   // Single atomic snapshot of all questions from pyq_questions into prep_attempt_questions
   await db
@@ -315,6 +341,21 @@ export async function createOfficialAttempt(
     .run();
 
   return { attemptId, resumed: false };
+}
+
+export async function getAttemptRowByUser(
+  db: D1DatabaseLike,
+  userId: string,
+  attemptId: string
+): Promise<AttemptRow | null> {
+  return queryFirst<AttemptRow>(
+    db,
+    `SELECT *
+     FROM prep_attempts
+     WHERE id = ? AND user_id = ?
+     LIMIT 1`,
+    [attemptId, userId]
+  );
 }
 
 export async function getAttemptHeaderByUser(
@@ -403,13 +444,16 @@ export async function upsertAttemptAnswersBatch(
   payload: {
     language?: AttemptLanguage;
     answers: AnswerUpsertInput[];
+    existingAttempt?: AttemptRow;
   }
 ): Promise<{ updated: boolean; version: number } | null> {
-  const attempt = await queryFirst<AttemptRow>(
-    db,
-    `SELECT * FROM prep_attempts WHERE id = ? AND user_id = ? LIMIT 1`,
-    [attemptId, userId]
-  );
+  const attempt =
+    payload.existingAttempt ??
+    (await queryFirst<AttemptRow>(
+      db,
+      `SELECT * FROM prep_attempts WHERE id = ? AND user_id = ? LIMIT 1`,
+      [attemptId, userId]
+    ));
 
   if (!attempt || (attempt.status !== "in_progress" && attempt.status !== "paused")) {
     return null;
@@ -458,41 +502,78 @@ export async function upsertAttemptAnswersBatch(
     );
   }
 
-  const nextVersion = attempt.version + 1;
-  statements.push(
-    db
-      .prepare(
-        `UPDATE prep_attempts
-         SET language = COALESCE(?, language),
-             version = ?,
-             updated_at = ?
-         WHERE id = ? AND user_id = ?`
-      )
-      .bind(payload.language ?? null, nextVersion, nowStr, attemptId, userId)
-  );
+  const languageChanged =
+    payload.language !== undefined && payload.language !== attempt.language;
+  let nextVersion = attempt.version;
+  if (languageChanged) {
+    nextVersion = attempt.version + 1;
+    statements.push(
+      db
+        .prepare(
+          `UPDATE prep_attempts
+           SET language = ?,
+               version = ?,
+               updated_at = ?
+           WHERE id = ? AND user_id = ?`
+        )
+        .bind(payload.language, nextVersion, nowStr, attemptId, userId)
+    );
+  }
+
+  if (statements.length === 0) {
+    return { updated: false, version: attempt.version };
+  }
 
   await runBatch(db, statements);
   return { updated: true, version: nextVersion };
+}
+
+export interface PauseResumeOptions {
+  nowMs?: number;
+  clientRemainingSeconds?: number | null;
+  existingAttempt?: AttemptRow;
 }
 
 export async function pauseAttempt(
   db: D1DatabaseLike,
   userId: string,
   attemptId: string,
-  nowMs = Date.now()
+  options?: number | PauseResumeOptions
 ): Promise<AttemptRow | null> {
-  const attempt = await queryFirst<AttemptRow>(
-    db,
-    `SELECT * FROM prep_attempts WHERE id = ? AND user_id = ? LIMIT 1`,
-    [attemptId, userId]
-  );
+  const opts: PauseResumeOptions =
+    typeof options === "number" ? { nowMs: options } : (options ?? {});
+  const nowMs = opts.nowMs ?? Date.now();
+
+  const attempt =
+    opts.existingAttempt ??
+    (await queryFirst<AttemptRow>(
+      db,
+      `SELECT * FROM prep_attempts WHERE id = ? AND user_id = ? LIMIT 1`,
+      [attemptId, userId]
+    ));
 
   if (!attempt || attempt.status !== "in_progress") {
     return null;
   }
 
   const nowStr = toSqliteUtc(nowMs);
-  const remaining = computeRemainingSeconds(attempt, nowMs);
+  const serverRemaining = computeRemainingSeconds(attempt, nowMs);
+  let remaining = serverRemaining;
+  if (
+    attempt.duration_seconds !== null &&
+    typeof opts.clientRemainingSeconds === "number" &&
+    Number.isFinite(opts.clientRemainingSeconds)
+  ) {
+    const maxAllowed = Math.max(
+      0,
+      attempt.duration_seconds - attempt.active_time_seconds
+    );
+    remaining = Math.min(
+      maxAllowed,
+      Math.max(0, Math.floor(opts.clientRemainingSeconds))
+    );
+  }
+
   const elapsedFromDuration =
     attempt.duration_seconds !== null && remaining !== null
       ? Math.max(0, attempt.duration_seconds - remaining)
@@ -524,22 +605,62 @@ export async function resumeAttempt(
   db: D1DatabaseLike,
   userId: string,
   attemptId: string,
-  nowMs = Date.now()
+  options?: number | PauseResumeOptions
 ): Promise<AttemptRow | null> {
-  const attempt = await queryFirst<AttemptRow>(
-    db,
-    `SELECT * FROM prep_attempts WHERE id = ? AND user_id = ? LIMIT 1`,
-    [attemptId, userId]
-  );
+  const opts: PauseResumeOptions =
+    typeof options === "number" ? { nowMs: options } : (options ?? {});
+  const nowMs = opts.nowMs ?? Date.now();
 
-  if (!attempt || attempt.status !== "paused") {
+  const attempt =
+    opts.existingAttempt ??
+    (await queryFirst<AttemptRow>(
+      db,
+      `SELECT * FROM prep_attempts WHERE id = ? AND user_id = ? LIMIT 1`,
+      [attemptId, userId]
+    ));
+
+  const hasClientRemaining =
+    typeof opts.clientRemainingSeconds === "number" &&
+    Number.isFinite(opts.clientRemainingSeconds);
+
+  const canResumeFromPaused = attempt?.status === "paused";
+  const canResumeAutoPausedExam =
+    attempt?.status === "in_progress" &&
+    attempt.mode === "exam" &&
+    hasClientRemaining;
+
+  if (!attempt || (!canResumeFromPaused && !canResumeAutoPausedExam)) {
     return null;
   }
 
   const nowStr = toSqliteUtc(nowMs);
-  const remaining = attempt.paused_remaining_seconds;
+  const serverMaxRemaining =
+    attempt.status === "paused"
+      ? attempt.paused_remaining_seconds
+      : attempt.duration_seconds !== null
+        ? Math.max(0, attempt.duration_seconds - attempt.active_time_seconds)
+        : null;
+
+  let effectiveRemaining = serverMaxRemaining;
+  if (serverMaxRemaining !== null && hasClientRemaining) {
+    effectiveRemaining = Math.min(
+      serverMaxRemaining,
+      Math.max(0, Math.floor(opts.clientRemainingSeconds!))
+    );
+  }
+
   const nextDeadline =
-    remaining !== null ? toSqliteUtc(nowMs + Math.max(0, remaining) * 1000) : null;
+    effectiveRemaining !== null
+      ? toSqliteUtc(nowMs + Math.max(0, effectiveRemaining) * 1000)
+      : null;
+
+  const nextActiveTimeSeconds =
+    attempt.duration_seconds !== null && effectiveRemaining !== null
+      ? Math.max(
+          attempt.active_time_seconds,
+          attempt.duration_seconds - effectiveRemaining
+        )
+      : attempt.active_time_seconds;
 
   await db
     .prepare(
@@ -548,11 +669,12 @@ export async function resumeAttempt(
            paused_at = NULL,
            paused_remaining_seconds = NULL,
            deadline_at = ?,
+           active_time_seconds = ?,
            version = version + 1,
            updated_at = ?
-       WHERE id = ? AND user_id = ? AND status = 'paused'`
+       WHERE id = ? AND user_id = ? AND status IN ('paused', 'in_progress')`
     )
-    .bind(nextDeadline, nowStr, attemptId, userId)
+    .bind(nextDeadline, nextActiveTimeSeconds, nowStr, attemptId, userId)
     .run();
 
   return queryFirst<AttemptRow>(
@@ -644,6 +766,7 @@ export async function checkPracticeQuestion(
   const alreadyChecked = existingAnswer?.is_practice_submitted === 1;
 
   await upsertAttemptAnswersBatch(db, userId, attemptId, {
+    existingAttempt: attempt,
     answers: [
       {
         attemptQuestionId,
@@ -773,19 +896,37 @@ export async function submitAttempt(
     )
     .run();
 
-  // Populate Mistake Notebook for all non-cancelled questions not already
-  // recorded via Practice Mode's instant check. Includes both wrong choices
-  // and unattempted (skipped) questions per negative-marking policy, and
-  // transitions previously tracked items to 'improved' when answered correctly.
+  // Populate Mistake Notebook on submit:
+  // - Wrong answers: always log (and correct answers transition tracked items to 'improved').
+  // - Unattempted questions: log ONLY if visited AND at least 20% of non-cancelled
+  //   questions were attempted (prevents mostly-blank quick-submits from flooding Notebook).
+  const nonCanceledCount = data.questions.filter((q) => q.is_canceled !== 1).length;
+  const attemptedCount = data.questions.filter(
+    (q) => q.is_canceled !== 1 && q.selected_option !== null
+  ).length;
+  const allowUnattemptedLog =
+    nonCanceledCount > 0 && attemptedCount >= Math.ceil(nonCanceledCount * 0.2);
+
   const outcomes: MistakeOutcomeInput[] = [];
   for (const q of data.questions) {
     if (q.is_canceled === 1 || q.is_practice_submitted === 1) {
       continue;
     }
+
+    if (q.selected_option === null) {
+      if (q.is_visited === 1 && allowUnattemptedLog) {
+        outcomes.push({
+          sourceQuestionId: q.source_question_id,
+          attemptId,
+          selectedOption: null,
+          isCorrect: 0,
+        });
+      }
+      continue;
+    }
+
     const isCorrect =
-      q.selected_option !== null &&
-      q.correct_option !== null &&
-      q.selected_option === q.correct_option;
+      q.correct_option !== null && q.selected_option === q.correct_option;
 
     outcomes.push({
       sourceQuestionId: q.source_question_id,

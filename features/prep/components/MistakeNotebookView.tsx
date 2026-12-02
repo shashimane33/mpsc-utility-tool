@@ -15,7 +15,7 @@
  */
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type {
@@ -53,6 +53,7 @@ export function MistakeNotebookView({
   const [launchingTarget, setLaunchingTarget] =
     useState<MistakeMissReasonFilter | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const launchingRef = useRef(false);
 
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
@@ -96,8 +97,9 @@ export function MistakeNotebookView({
   async function handleStartRetry(targetReason: MistakeMissReasonFilter) {
     const count =
       targetReason === "all" ? allNeedsPracticeCount : sectionNeedsPracticeCount;
-    if (count === 0 || launchingTarget !== null) return;
+    if (count === 0 || launchingRef.current || launchingTarget !== null) return;
 
+    launchingRef.current = true;
     setLaunchingTarget(targetReason);
     setErrorMsg(null);
 
@@ -122,6 +124,7 @@ export function MistakeNotebookView({
         setErrorMsg(
           data?.error?.message ?? "Could not launch Mistake Retry drill."
         );
+        launchingRef.current = false;
         setLaunchingTarget(null);
         return;
       }
@@ -129,6 +132,7 @@ export function MistakeNotebookView({
       router.push(`/prep/attempts/${data.attemptId}`);
     } catch {
       setErrorMsg("Network error launching Mistake Retry drill.");
+      launchingRef.current = false;
       setLaunchingTarget(null);
     }
   }

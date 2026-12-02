@@ -2,8 +2,71 @@ import type { AnswerUpsertInput } from "@/features/prep/repositories/attemptRepo
 import type { SerializedAttemptQuestion } from "@/features/prep/server/attemptSerializer";
 
 const STORAGE_PREFIX = "mpsc_prep_pending_v1:";
+const AUTOPAUSE_PREFIX = "mpsc_prep_autopause_v1:";
+
+export const AUTO_PAUSE_GRACE_MS = 5_000;
+
+export interface PersistedAutoPauseState {
+  hiddenAt: number | null;
+  autoPaused: boolean;
+  frozenRemainingSeconds: number | null;
+}
 
 export type PendingAnswerMap = Record<string, AnswerUpsertInput>;
+
+export function getAutoPauseStorageKey(attemptId: string): string {
+  return `${AUTOPAUSE_PREFIX}${attemptId}`;
+}
+
+export function loadAutoPauseState(
+  attemptId: string
+): PersistedAutoPauseState | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(getAutoPauseStorageKey(attemptId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PersistedAutoPauseState>;
+    if (!parsed || typeof parsed !== "object") return null;
+    return {
+      hiddenAt:
+        typeof parsed.hiddenAt === "number" && Number.isFinite(parsed.hiddenAt)
+          ? parsed.hiddenAt
+          : null,
+      autoPaused: Boolean(parsed.autoPaused),
+      frozenRemainingSeconds:
+        typeof parsed.frozenRemainingSeconds === "number" &&
+        Number.isFinite(parsed.frozenRemainingSeconds)
+          ? Math.max(0, Math.floor(parsed.frozenRemainingSeconds))
+          : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveAutoPauseState(
+  attemptId: string,
+  state: PersistedAutoPauseState
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      getAutoPauseStorageKey(attemptId),
+      JSON.stringify(state)
+    );
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function clearAutoPauseState(attemptId: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(getAutoPauseStorageKey(attemptId));
+  } catch {
+    // Ignore
+  }
+}
 
 export function getPendingStorageKey(attemptId: string): string {
   return `${STORAGE_PREFIX}${attemptId}`;

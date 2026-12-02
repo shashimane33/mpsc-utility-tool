@@ -16,3 +16,6 @@ Never edit a migration file after it has been applied to QA or Production.
 3. Production (`marvel`) is applied only during a reviewed release step:
    `npx wrangler d1 migrations list DB --remote --env production`
    `npx wrangler d1 migrations apply DB --remote --env production`
+
+4. Force apply migration 
+   `npx wrangler d1 execute DB --local --env qa --file=migrations/0011_seed_group_c_prelims_2025.sql`

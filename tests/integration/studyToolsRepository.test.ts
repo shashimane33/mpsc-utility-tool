@@ -134,6 +134,7 @@ describe("studyToolsRepository (0004_prep_study_tools schema)", () => {
       examAttempt.attemptId
     );
     const q1 = loadedExam!.questions.find((q) => q.source_question_id === "st-q1")!;
+    const q2 = loadedExam!.questions.find((q) => q.source_question_id === "st-q2")!;
     const q3 = loadedExam!.questions.find((q) => q.source_question_id === "st-q3")!;
 
     await upsertAttemptAnswersBatch(env.DB, userA, examAttempt.attemptId, {
@@ -141,6 +142,13 @@ describe("studyToolsRepository (0004_prep_study_tools schema)", () => {
         {
           attemptQuestionId: q1.attempt_question_id,
           selectedOption: 1,
+          isVisited: true,
+          isMarkedForReview: false,
+          clientRevision: 1,
+        },
+        {
+          attemptQuestionId: q2.attempt_question_id,
+          selectedOption: null,
           isVisited: true,
           isMarkedForReview: false,
           clientRevision: 1,

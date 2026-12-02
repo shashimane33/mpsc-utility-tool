@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LockedLink } from "@/components/LockedLink";
 import { getPrepDb } from "@/features/prep/lib/getPrepDb";
 import {
   getHeroPreviewQuestions,
@@ -81,22 +81,24 @@ export default async function HomePage() {
             </p>
 
             <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
-              <Link
+              <LockedLink
                 href="/prep/sample"
                 aria-label="Start 15-Min Free Mock"
+                pendingLabel="Starting Mock..."
                 className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#FF6B00] px-3.5 py-2.5 text-center text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-[#e56000] sm:px-5 sm:text-sm"
               >
                 <span className="sm:hidden">15-Min Free Mock</span>
                 <span className="hidden sm:inline">Start 15-Min Free Mock</span>
-              </Link>
-              <Link
+              </LockedLink>
+              <LockedLink
                 href="/prep"
                 aria-label="Explore Official Papers"
+                pendingLabel="Opening..."
                 className="inline-flex min-h-[44px] items-center justify-center rounded-xl border-2 border-slate-900 bg-white px-3.5 py-2.5 text-center text-xs font-extrabold text-slate-900 transition-colors hover:bg-slate-900 hover:text-white sm:px-5 sm:text-sm"
               >
                 <span className="sm:hidden">Official PYQs</span>
                 <span className="hidden sm:inline">Explore Official Papers</span>
-              </Link>
+              </LockedLink>
             </div>
           </div>
 

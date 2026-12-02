@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LockedLink } from "@/components/LockedLink";
 import {
   buildPaperPath,
   getExamGroupLabel,
@@ -50,13 +50,14 @@ export function PaperCard({ exam }: PaperCardProps) {
       </div>
 
       <div className="mt-5 pt-2">
-        <Link
+        <LockedLink
           href={href}
+          pendingLabel="Opening Paper..."
           className="inline-flex min-h-[44px] w-full items-center justify-between rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
         >
           <span>View Paper Details</span>
           <span aria-hidden="true">→</span>
-        </Link>
+        </LockedLink>
       </div>
     </article>
   );

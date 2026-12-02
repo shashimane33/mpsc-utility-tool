@@ -18,10 +18,11 @@ export async function POST(
 ) {
   try {
     const { attemptId } = await context.params;
-    const { user, db } = await requireAttemptFeatureContext(attemptId);
+    const { user, db, attempt } = await requireAttemptFeatureContext(attemptId);
 
     const body = (await request.json().catch(() => null)) as {
       action?: unknown;
+      remainingSeconds?: unknown;
     } | null;
 
     if (body?.action !== "pause" && body?.action !== "resume") {
@@ -32,10 +33,23 @@ export async function POST(
       );
     }
 
+    const clientRemainingSeconds =
+      typeof body.remainingSeconds === "number" &&
+      Number.isFinite(body.remainingSeconds) &&
+      body.remainingSeconds >= 0
+        ? Math.floor(body.remainingSeconds)
+        : undefined;
+
     const updated =
       body.action === "pause"
-        ? await pauseAttempt(db, user.id, attemptId)
-        : await resumeAttempt(db, user.id, attemptId);
+        ? await pauseAttempt(db, user.id, attemptId, {
+            clientRemainingSeconds,
+            existingAttempt: attempt,
+          })
+        : await resumeAttempt(db, user.id, attemptId, {
+            clientRemainingSeconds,
+            existingAttempt: attempt,
+          });
 
     if (!updated) {
       throw new PrepHttpError(

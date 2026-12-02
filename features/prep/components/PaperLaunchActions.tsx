@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { LockedLink } from "@/components/LockedLink";
 import type { AttemptMode } from "@/features/prep/repositories/attemptRepository";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -41,6 +42,7 @@ export function PaperLaunchActions({
   const [confirmRestartMode, setConfirmRestartMode] =
     useState<AttemptMode | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const launchingRef = useRef(false);
 
   useEffect(() => {
     if (!shouldHydrateClientAuth || !isFeatureEnabled) return;
@@ -164,6 +166,8 @@ export function PaperLaunchActions({
   }
 
   async function launchAttempt(mode: AttemptMode, discardExisting: boolean) {
+    if (launchingRef.current) return;
+    launchingRef.current = true;
     setError(null);
     setLoadingMode(mode);
 
@@ -183,6 +187,7 @@ export function PaperLaunchActions({
         setError(
           data?.error?.message ?? "Could not start this attempt. Please retry."
         );
+        launchingRef.current = false;
         setLoadingMode(null);
         return;
       }
@@ -191,6 +196,7 @@ export function PaperLaunchActions({
       router.push(`/prep/attempts/${data.attemptId}`);
     } catch {
       setError("Network error while starting attempt. Check your connection.");
+      launchingRef.current = false;
       setLoadingMode(null);
     }
   }
@@ -229,12 +235,13 @@ export function PaperLaunchActions({
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {activeExamAttemptId ? (
               <>
-                <Link
+                <LockedLink
                   href={`/prep/attempts/${activeExamAttemptId}`}
+                  pendingLabel="Resuming..."
                   className="inline-flex flex-1 items-center justify-center rounded-xl bg-[#FF6B00] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#e56000]"
                 >
                   Resume Exam →
-                </Link>
+                </LockedLink>
                 <button
                   type="button"
                   disabled={loadingMode !== null}
@@ -281,12 +288,13 @@ export function PaperLaunchActions({
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {activePracticeAttemptId ? (
               <>
-                <Link
+                <LockedLink
                   href={`/prep/attempts/${activePracticeAttemptId}`}
+                  pendingLabel="Resuming..."
                   className="inline-flex flex-1 items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
                 >
                   Resume Practice →
-                </Link>
+                </LockedLink>
                 <button
                   type="button"
                   disabled={loadingMode !== null}

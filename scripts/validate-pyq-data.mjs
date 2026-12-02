@@ -2,8 +2,14 @@ import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
+const isRemoteProd =
+  process.argv.includes("--prod") || process.argv.includes("--production");
 const isRemoteQa = process.argv.includes("--qa");
-const targetFlags = isRemoteQa ? "--remote --env qa" : "--local --env qa";
+const targetFlags = isRemoteProd
+  ? "--remote --env production"
+  : isRemoteQa
+    ? "--remote --env qa"
+    : "--local --env qa";
 
 const sql = `
   SELECT id, exam_id, q_no, subject, has_image, image_url,
