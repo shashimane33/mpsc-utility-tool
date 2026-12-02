@@ -1,7 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
+  AUTO_PAUSE_GRACE_MS,
+  clearAutoPauseState,
+  loadAutoPauseState,
   mergePendingIntoQuestions,
   pruneAcknowledgedPending,
+  saveAutoPauseState,
   type PendingAnswerMap,
 } from "@/features/prep/lib/attemptSync";
 import type { SerializedAttemptQuestion } from "@/features/prep/server/attemptSerializer";
@@ -113,5 +117,31 @@ describe("attemptSync offline recovery & revision pruning", () => {
     const pruned = pruneAcknowledgedPending(current, sent);
     expect(Object.keys(pruned)).toEqual(["aq-1"]);
     expect(pruned["aq-1"].clientRevision).toBe(5);
+  });
+
+  describe("auto-pause localStorage persistence", () => {
+    beforeEach(() => {
+      window.localStorage.clear();
+    });
+
+    it("persists, reloads, and clears frozen auto-pause state with a 5s grace window", () => {
+      expect(AUTO_PAUSE_GRACE_MS).toBe(5000);
+      expect(loadAutoPauseState("att-1")).toBeNull();
+
+      saveAutoPauseState("att-1", {
+        hiddenAt: 1700000000000,
+        autoPaused: true,
+        frozenRemainingSeconds: 2450,
+      });
+
+      expect(loadAutoPauseState("att-1")).toEqual({
+        hiddenAt: 1700000000000,
+        autoPaused: true,
+        frozenRemainingSeconds: 2450,
+      });
+
+      clearAutoPauseState("att-1");
+      expect(loadAutoPauseState("att-1")).toBeNull();
+    });
   });
 });

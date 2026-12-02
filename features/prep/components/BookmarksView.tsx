@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { BookmarkedQuestionItem } from "@/features/prep/repositories/studyToolsRepository";
@@ -30,6 +30,8 @@ export function BookmarksView({
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [launching, setLaunching] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const launchingRef = useRef(false);
+  const removingRef = useRef<string | null>(null);
 
   const availableSubjects = useMemo(() => {
     const fromItems = new Set(items.map((i) => i.subject));
@@ -50,6 +52,8 @@ export function BookmarksView({
   );
 
   async function handleRemove(questionId: string) {
+    if (removingRef.current === questionId) return;
+    removingRef.current = questionId;
     setRemovingId(questionId);
     setErrorMsg(null);
     const prevItems = items;
@@ -68,12 +72,14 @@ export function BookmarksView({
       setItems(prevItems);
       setErrorMsg("Could not remove bookmark. Please retry.");
     } finally {
+      removingRef.current = null;
       setRemovingId(null);
     }
   }
 
   async function handleStartPractice() {
-    if (activePracticeCount === 0 || launching) return;
+    if (activePracticeCount === 0 || launchingRef.current || launching) return;
+    launchingRef.current = true;
     setLaunching(true);
     setErrorMsg(null);
 
@@ -96,6 +102,7 @@ export function BookmarksView({
         setErrorMsg(
           data?.error?.message ?? "Could not start bookmark practice."
         );
+        launchingRef.current = false;
         setLaunching(false);
         return;
       }
@@ -103,6 +110,7 @@ export function BookmarksView({
       router.push(`/prep/attempts/${data.attemptId}`);
     } catch {
       setErrorMsg("Network error starting practice session.");
+      launchingRef.current = false;
       setLaunching(false);
     }
   }

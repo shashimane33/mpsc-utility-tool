@@ -37,10 +37,23 @@ View the generated HTML report (with screenshots and videos for both passing and
 
 ```powershell
 npx playwright show-report
+# Validate question bank data & image assets (local / QA / production)
+npm run db:validate:local
+npm run db:validate:qa
+npm run db:validate:prod
+```
+
+## Mandatory Pre-Migration Production Backup
+
+Before applying any D1 migration to Production (`marvel`), always export a backup first:
+
+```powershell
+npx wrangler d1 export DB --remote --env production --output tmp/marvel-backup-YYYY-MM-DD.sql
 ```
 
 ## Documentation
 
+- [PRE_PROD_CHECKLIST.md](PRE_PROD_CHECKLIST.md) — Mandatory production backup, D1 migration, validation (`--prod`), and live smoke checklist.
 - [docs/QA_E2E_TESTING.md](docs/QA_E2E_TESTING.md) — Environment variables (`E2E_TEST_EMAIL`, `E2E_TEST2_EMAIL`), parallel & mobile Playwright commands, and report/video/trace locations.
 - [docs/PREP_ATTEMPT_API.md](docs/PREP_ATTEMPT_API.md) — MPSC Prep Attempt Engine API endpoints, status codes, and redaction rules.
 - [docs/PROJECT_DECISIONS.md](docs/PROJECT_DECISIONS.md) — Architecture and engineering decision log.

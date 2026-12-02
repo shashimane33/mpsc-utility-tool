@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LockedLink } from "@/components/LockedLink";
 import { getPrepDb } from "@/features/prep/lib/getPrepDb";
 import { listPublishedGroupStages } from "@/features/prep/repositories/catalogueRepository";
 import {
@@ -49,16 +50,18 @@ export default async function PrepHubPage() {
         </p>
 
         <div className="mt-5 grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center md:gap-3">
-          <Link
+          <LockedLink
             href="/prep/previous-papers"
+            pendingLabel="Opening Papers..."
             className="col-span-2 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#FF6B00] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#e56000]"
           >
             <span>Browse Previous Year Papers</span>
             <span aria-hidden="true">→</span>
-          </Link>
-          <Link
+          </LockedLink>
+          <LockedLink
             href="/prep/sample"
             aria-label="Start 15-Min Free Mock"
+            pendingLabel="Starting Mock..."
             className="inline-flex min-h-[44px] flex-col items-center justify-center rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-center text-amber-950 transition-colors hover:bg-amber-100 md:items-start md:px-4 md:text-left"
           >
             <span className="text-xs font-semibold leading-tight md:hidden">
@@ -70,15 +73,16 @@ export default async function PrepHubPage() {
             <span className="hidden text-[11px] font-medium text-amber-800 md:inline">
               25 real Group C PYQs • No sign-in required
             </span>
-          </Link>
-          <Link
+          </LockedLink>
+          <LockedLink
             href="/prep/custom-practice"
             aria-label="Custom PYQ Practice"
+            pendingLabel="Opening..."
             className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-slate-900 px-3 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-slate-800 md:px-4 md:text-sm"
           >
             <span className="md:hidden">Custom Practice</span>
             <span className="hidden md:inline">Custom PYQ Practice</span>
-          </Link>
+          </LockedLink>
         </div>
 
         {/* Mobile Secondary Quick Links */}

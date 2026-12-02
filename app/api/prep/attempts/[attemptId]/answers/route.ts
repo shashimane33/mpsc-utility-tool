@@ -18,7 +18,7 @@ export async function PATCH(
 ) {
   try {
     const { attemptId } = await context.params;
-    const { user, db } = await requireAttemptFeatureContext(attemptId);
+    const { user, db, attempt } = await requireAttemptFeatureContext(attemptId);
 
     const body = (await request.json().catch(() => null)) as {
       language?: unknown;
@@ -69,6 +69,7 @@ export async function PATCH(
     const result = await upsertAttemptAnswersBatch(db, user.id, attemptId, {
       language,
       answers,
+      existingAttempt: attempt,
     });
 
     if (!result) {

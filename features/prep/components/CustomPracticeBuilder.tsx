@@ -13,9 +13,10 @@
  */
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { LockedLink } from "@/components/LockedLink";
 import type {
   ActiveCustomAttemptSummary,
   CustomPracticeMetadata,
@@ -55,6 +56,8 @@ export function CustomPracticeBuilder({
 
   const [starting, setStarting] = useState(false);
   const [busyAttemptId, setBusyAttemptId] = useState<string | null>(null);
+  const startingRef = useRef(false);
+  const busyAttemptRef = useRef<string | null>(null);
   const [capPromptOpen, setCapPromptOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -208,6 +211,8 @@ export function CustomPracticeBuilder({
   }
 
   async function handleDiscard(attemptId: string) {
+    if (busyAttemptRef.current === attemptId) return;
+    busyAttemptRef.current = attemptId;
     setBusyAttemptId(attemptId);
     setErrorMsg(null);
     try {
@@ -223,17 +228,21 @@ export function CustomPracticeBuilder({
     } catch {
       setErrorMsg("Network error while discarding session.");
     } finally {
+      busyAttemptRef.current = null;
       setBusyAttemptId(null);
     }
   }
 
   async function handleRestartAttempt(session: ActiveCustomAttemptSummary) {
+    if (busyAttemptRef.current === session.id) return;
+    busyAttemptRef.current = session.id;
     setBusyAttemptId(session.id);
     setErrorMsg(null);
 
     const saved = session.filters;
     // Fallback if a legacy custom_practice row lacks saved filters: discard it so user can start cleanly
     if (!saved) {
+      busyAttemptRef.current = null;
       await handleDiscard(session.id);
       return;
     }
@@ -268,18 +277,20 @@ export function CustomPracticeBuilder({
     } catch {
       setErrorMsg("Network error while restarting session.");
     } finally {
+      busyAttemptRef.current = null;
       setBusyAttemptId(null);
     }
   }
 
   async function handleStart(options?: { autoDiscardOldest?: boolean }) {
-    if (countValidationError || starting) return;
+    if (countValidationError || startingRef.current || starting) return;
 
     if (atSessionCap && !options?.autoDiscardOldest) {
       setCapPromptOpen(true);
       return;
     }
 
+    startingRef.current = true;
     setStarting(true);
     setErrorMsg(null);
 
@@ -317,6 +328,7 @@ export function CustomPracticeBuilder({
           setActiveAttempts(data.error.details.activeAttempts);
         }
         setCapPromptOpen(true);
+        startingRef.current = false;
         setStarting(false);
         return;
       }
@@ -325,6 +337,7 @@ export function CustomPracticeBuilder({
         setErrorMsg(
           data?.error?.message ?? "Could not start custom practice session."
         );
+        startingRef.current = false;
         setStarting(false);
         return;
       }
@@ -332,6 +345,7 @@ export function CustomPracticeBuilder({
       router.push(`/prep/attempts/${data.attemptId}`);
     } catch {
       setErrorMsg("Network error starting custom practice session.");
+      startingRef.current = false;
       setStarting(false);
     }
   }
@@ -791,12 +805,13 @@ export function CustomPracticeBuilder({
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-1.5">
-                    <Link
+                    <LockedLink
                       href={`/prep/attempts/${session.id}`}
+                      pendingLabel="Resuming..."
                       className="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white"
                     >
                       Resume
-                    </Link>
+                    </LockedLink>
                     <button
                       type="button"
                       disabled={busyAttemptId === session.id}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { AttemptLanguage } from "@/features/prep/repositories/attemptRepository";
 import type { SerializedAttemptQuestion } from "@/features/prep/server/attemptSerializer";
@@ -27,6 +27,7 @@ export function GuestSampleRunner() {
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<ScoreResponse | null>(null);
 
@@ -56,7 +57,10 @@ export function GuestSampleRunner() {
   }, []);
 
   const handleSubmit = useCallback(async () => {
-    if (submitting || result || questions.length === 0) return;
+    if (submittingRef.current || submitting || result || questions.length === 0) {
+      return;
+    }
+    submittingRef.current = true;
     setSubmitting(true);
     setErrorMsg(null);
     const answers: Record<string, number | null> = {};
@@ -76,6 +80,7 @@ export function GuestSampleRunner() {
     } catch {
       setErrorMsg("Could not evaluate sample. Please retry.");
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }, [questions, result, submitting]);

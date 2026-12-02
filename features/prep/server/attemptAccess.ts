@@ -19,16 +19,20 @@ import {
   requirePrepFeature,
   type PrepUserIdentity,
 } from "@/features/prep/server/authGuard";
-import { getAttemptHeaderByUser } from "@/features/prep/repositories/attemptRepository";
+import {
+  getAttemptRowByUser,
+  type AttemptRow,
+} from "@/features/prep/repositories/attemptRepository";
 import { getFeatureKeyForAttempt } from "@/features/prep/repositories/featureFlagRepository";
 import type { D1DatabaseLike } from "@/lib/cloudflare/d1";
 
 export async function requireAttemptFeatureContext(attemptId: string): Promise<{
   user: PrepUserIdentity;
   db: D1DatabaseLike;
+  attempt: AttemptRow;
 }> {
   const { user, db } = await requireAuthenticatedPrepContext();
-  const attempt = await getAttemptHeaderByUser(db, user.id, attemptId);
+  const attempt = await getAttemptRowByUser(db, user.id, attemptId);
   if (!attempt) {
     throw new PrepHttpError(404, "ATTEMPT_NOT_FOUND", "Attempt not found.");
   }
@@ -36,5 +40,5 @@ export async function requireAttemptFeatureContext(attemptId: string): Promise<{
   const featureKey = getFeatureKeyForAttempt(attempt);
   await requirePrepFeature(db, featureKey);
 
-  return { user, db };
+  return { user, db, attempt };
 }

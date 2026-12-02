@@ -119,6 +119,43 @@ describe("PaperLaunchActions", () => {
     });
   });
 
+  it("prevents duplicate POST requests on rapid double-tap via synchronous ref lock", async () => {
+    let resolveFetch!: (val: unknown) => void;
+    const fetchMock = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveFetch = resolve;
+        })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <PaperLaunchActions
+        examId={examId}
+        canonicalPath={canonicalPath}
+        isAuthenticated={true}
+        isFeatureEnabled={true}
+        activeExamAttemptId={null}
+        activePracticeAttemptId={null}
+      />
+    );
+
+    const examBtn = screen.getByRole("button", { name: "Start Exam Mode →" });
+    fireEvent.click(examBtn);
+    fireEvent.click(examBtn);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    resolveFetch({
+      ok: true,
+      json: async () => ({ attemptId: "att-lock-1", resumed: false }),
+    });
+
+    await waitFor(() => {
+      expect(mockPush).toHaveBeenCalledWith("/prep/attempts/att-lock-1");
+    });
+  });
+
   it("renders Resume links and Start Over confirmation modal for active attempts", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,

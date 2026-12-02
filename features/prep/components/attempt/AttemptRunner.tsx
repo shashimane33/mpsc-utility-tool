@@ -21,19 +21,19 @@ import {
 } from "@/features/prep/lib/attemptSync";
 import { QuestionCard } from "./QuestionCard";
 import { QuestionPalette } from "./QuestionPalette";
+import { ExamTimer, formatClock } from "./ExamTimer";
+import {
+  AUTO_PAUSE_GRACE_MS,
+  clearAutoPauseState,
+  loadAutoPauseState,
+  saveAutoPauseState,
+} from "@/features/prep/lib/attemptSync";
 
 interface AttemptRunnerProps {
   initialPayload: SerializedAttemptPayload;
 }
 
 type SyncState = "saved" | "saving" | "offline" | "error";
-
-function formatClock(totalSeconds: number): string {
-  const safe = Math.max(0, totalSeconds);
-  const mins = Math.floor(safe / 60);
-  const secs = safe % 60;
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-}
 
 export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
   const router = useRouter();
@@ -52,12 +52,28 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
     initialPayload.attempt.language
   );
   const [status, setStatus] = useState(initialPayload.attempt.status);
-  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(
-    initialPayload.attempt.remainingSeconds
+  const [deadlineAt, setDeadlineAt] = useState<string | null>(
+    initialPayload.attempt.deadlineAt
   );
+  const [baseRemainingSeconds, setBaseRemainingSeconds] = useState<
+    number | null
+  >(initialPayload.attempt.remainingSeconds);
+  const [timeUp, setTimeUp] = useState(
+    () =>
+      mode === "exam" &&
+      initialPayload.attempt.remainingSeconds !== null &&
+      initialPayload.attempt.remainingSeconds <= 0
+  );
+  const [autoPaused, setAutoPaused] = useState(false);
+  const [autoPausedRemaining, setAutoPausedRemaining] = useState<number | null>(
+    null
+  );
+  const [resumingAutoPause, setResumingAutoPause] = useState(false);
+  const [togglingPause, setTogglingPause] = useState(false);
   const [syncState, setSyncState] = useState<SyncState>("saved");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
+  const [submitFailed, setSubmitFailed] = useState(false);
   const [leaveModalOpen, setLeaveModalOpen] = useState(false);
   const [leaveActionPending, setLeaveActionPending] = useState<
     "pause" | "discard" | null
@@ -73,6 +89,17 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
   const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const languageRef = useRef<AttemptLanguage>(language);
   const flushPendingRef = useRef<() => Promise<boolean>>(async () => true);
+  const remainingSecondsRef = useRef<number | null>(
+    initialPayload.attempt.remainingSeconds
+  );
+  const statusRef = useRef(status);
+  const autoPausedRef = useRef(autoPaused);
+  const submittingRef = useRef(false);
+  const pauseLockRef = useRef(false);
+  const leaveLockRef = useRef(false);
+  const practiceCheckRef = useRef(false);
+  const bookmarkLockRef = useRef(false);
+  const autoResumeLockRef = useRef(false);
   const bypassLeaveGuardRef = useRef(false);
   const historyGuardPushedRef = useRef(false);
 
@@ -80,9 +107,16 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
     languageRef.current = language;
   }, [language]);
 
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
+
+  useEffect(() => {
+    autoPausedRef.current = autoPaused;
+  }, [autoPaused]);
+
   const isPaused = status === "paused";
-  const isTimeUp =
-    mode === "exam" && remainingSeconds !== null && remainingSeconds <= 0;
+  const isTimeUp = mode === "exam" && timeUp;
 
   const flushPending = useCallback(async (): Promise<boolean> => {
     if (flushTimerRef.current) {
@@ -155,7 +189,7 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
   }, [flushPending]);
 
   const scheduleFlush = useCallback(
-    (delayMs = 700) => {
+    (delayMs = 2500) => {
       if (flushTimerRef.current) {
         clearTimeout(flushTimerRef.current);
       }
@@ -166,24 +200,148 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
     [flushPending]
   );
 
-  // Recover any un-ACKed localStorage answers on mount/reload
+  // Recover any un-ACKed localStorage answers & auto-pause state on mount/reload
   useEffect(() => {
     const timer = setTimeout(() => {
       const saved = loadPendingAnswers(attemptId);
-      if (Object.keys(saved).length === 0) return;
+      if (Object.keys(saved).length > 0) {
+        const merged = mergePendingIntoQuestions(initialPayload.questions, saved);
+        setQuestions(merged.questions);
+        pendingRef.current = merged.remainingPending;
+        savePendingAnswers(attemptId, merged.remainingPending);
 
-      const merged = mergePendingIntoQuestions(initialPayload.questions, saved);
-      setQuestions(merged.questions);
-      pendingRef.current = merged.remainingPending;
-      savePendingAnswers(attemptId, merged.remainingPending);
+        if (Object.keys(merged.remainingPending).length > 0) {
+          void flushPending();
+        }
+      }
 
-      if (Object.keys(merged.remainingPending).length > 0) {
-        void flushPending();
+      if (initialPayload.attempt.status === "in_progress") {
+        const savedPause = loadAutoPauseState(attemptId);
+        if (savedPause) {
+          const exceededGrace =
+            savedPause.hiddenAt !== null &&
+            Date.now() - savedPause.hiddenAt > AUTO_PAUSE_GRACE_MS;
+          if (savedPause.autoPaused || exceededGrace) {
+            const serverRem = initialPayload.attempt.remainingSeconds;
+            const rawFrozen = savedPause.frozenRemainingSeconds;
+            const frozen =
+              mode === "exam"
+                ? rawFrozen !== null && serverRem !== null
+                  ? Math.min(rawFrozen, serverRem)
+                  : (rawFrozen ?? serverRem ?? 0)
+                : null;
+            saveAutoPauseState(attemptId, {
+              hiddenAt: null,
+              autoPaused: true,
+              frozenRemainingSeconds: frozen,
+            });
+            setAutoPausedRemaining(frozen);
+            setAutoPaused(true);
+          } else if (savedPause.hiddenAt !== null) {
+            clearAutoPauseState(attemptId);
+          }
+        }
+      } else {
+        clearAutoPauseState(attemptId);
       }
     }, 0);
 
     return () => clearTimeout(timer);
-  }, [attemptId, initialPayload.questions, flushPending]);
+  }, [
+    attemptId,
+    initialPayload.attempt.remainingSeconds,
+    initialPayload.attempt.status,
+    initialPayload.questions,
+    flushPending,
+    mode,
+  ]);
+
+  // 5-second grace-window auto-pause + best-effort keepalive flush on tab switch
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (
+          statusRef.current !== "in_progress" ||
+          autoPausedRef.current ||
+          submittingRef.current ||
+          bypassLeaveGuardRef.current
+        ) {
+          return;
+        }
+
+        const hiddenAt = Date.now();
+        const capturedRemaining =
+          mode === "exam" ? remainingSecondsRef.current : null;
+        saveAutoPauseState(attemptId, {
+          hiddenAt,
+          autoPaused: false,
+          frozenRemainingSeconds: capturedRemaining,
+        });
+
+        const entries = Object.values(pendingRef.current);
+        if (
+          entries.length > 0 &&
+          (typeof navigator === "undefined" || navigator.onLine)
+        ) {
+          void fetch(`/api/prep/attempts/${attemptId}/answers`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              language: languageRef.current,
+              answers: entries,
+            }),
+            keepalive: true,
+          })
+            .then((res) => {
+              if (res.ok) {
+                pendingRef.current = pruneAcknowledgedPending(
+                  pendingRef.current,
+                  entries
+                );
+                savePendingAnswers(attemptId, pendingRef.current);
+              }
+            })
+            .catch(() => {
+              // Offline/aborted; localStorage keeps dirty entries safely
+            });
+        }
+        return;
+      }
+
+      if (statusRef.current !== "in_progress" || autoPausedRef.current) {
+        return;
+      }
+      const savedPause = loadAutoPauseState(attemptId);
+      if (!savedPause || savedPause.hiddenAt === null) {
+        return;
+      }
+
+      const awayMs = Date.now() - savedPause.hiddenAt;
+      if (awayMs <= AUTO_PAUSE_GRACE_MS) {
+        clearAutoPauseState(attemptId);
+        return;
+      }
+
+      const frozen =
+        mode === "exam"
+          ? (savedPause.frozenRemainingSeconds ??
+            remainingSecondsRef.current ??
+            0)
+          : null;
+      saveAutoPauseState(attemptId, {
+        hiddenAt: null,
+        autoPaused: true,
+        frozenRemainingSeconds: frozen,
+      });
+      setAutoPausedRemaining(frozen);
+      setAutoPaused(true);
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [attemptId, mode]);
 
   // Auto-flush on reconnect
   useEffect(() => {
@@ -206,15 +364,21 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
 
   const handleSubmit = useCallback(
     async (autoSubmitted: boolean) => {
+      if (submittingRef.current) return;
+      submittingRef.current = true;
       setSubmitting(true);
+      setSubmitFailed(false);
       setBannerError(null);
 
       // Always flush dirty local answers before scoring on the server
       const flushed = await flushPending();
       if (!flushed && Object.keys(pendingRef.current).length > 0) {
+        setSubmitFailed(true);
+        setSubmitModalOpen(false);
         setBannerError(
-          "You appear to be offline. Waiting to sync your latest answers before submitting."
+          "Weak connection — your answers are safely saved on this device. Tap Retry Submit."
         );
+        submittingRef.current = false;
         setSubmitting(false);
         return;
       }
@@ -227,43 +391,37 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
         });
 
         if (!res.ok) {
-          setBannerError("Could not submit attempt. Please retry.");
+          setSubmitFailed(true);
+          setSubmitModalOpen(false);
+          setBannerError(
+            "Weak connection — your answers are safely saved on this device. Tap Retry Submit."
+          );
+          submittingRef.current = false;
           setSubmitting(false);
           return;
         }
 
         clearPendingAnswers(attemptId);
+        clearAutoPauseState(attemptId);
         bypassLeaveGuardRef.current = true;
         router.replace(`/prep/attempts/${attemptId}/result`);
       } catch {
-        setBannerError("Network error while submitting. Please retry.");
+        setSubmitFailed(true);
+        setSubmitModalOpen(false);
+        setBannerError(
+          "Weak connection — your answers are safely saved on this device. Tap Retry Submit."
+        );
+        submittingRef.current = false;
         setSubmitting(false);
       }
     },
     [attemptId, flushPending, router]
   );
 
-  // Exam Mode 1-second countdown + auto-submit on 00:00
-  useEffect(() => {
-    if (mode !== "exam" || status !== "in_progress" || remainingSeconds === null) {
-      return;
-    }
-    if (remainingSeconds <= 0) {
-      if (!submitting) {
-        const timer = setTimeout(() => {
-          void handleSubmit(true);
-        }, 0);
-        return () => clearTimeout(timer);
-      }
-      return;
-    }
-
-    const interval = setInterval(() => {
-      setRemainingSeconds((prev) => (prev !== null ? Math.max(0, prev - 1) : null));
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [mode, status, remainingSeconds, submitting, handleSubmit]);
+  const handleTimeUp = useCallback(() => {
+    setTimeUp(true);
+    void handleSubmit(true);
+  }, [handleSubmit]);
 
   // Guard tab close / refresh and browser Back navigation while attempt is live
   useEffect(() => {
@@ -298,7 +456,8 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
   const mutateQuestion = useCallback(
     (
       index: number,
-      updater: (q: SerializedAttemptQuestion) => SerializedAttemptQuestion
+      updater: (q: SerializedAttemptQuestion) => SerializedAttemptQuestion,
+      options?: { piggybackOnly?: boolean }
     ) => {
       setQuestions((prev) => {
         const target = prev[index];
@@ -322,7 +481,20 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
 
         pendingRef.current[finalQ.attemptQuestionId] = payload;
         savePendingAnswers(attemptId, pendingRef.current);
-        scheduleFlush();
+
+        if (!options?.piggybackOnly) {
+          if (Object.keys(pendingRef.current).length >= 5) {
+            if (flushTimerRef.current) {
+              clearTimeout(flushTimerRef.current);
+              flushTimerRef.current = null;
+            }
+            setTimeout(() => {
+              void flushPendingRef.current();
+            }, 0);
+          } else {
+            scheduleFlush(2500);
+          }
+        }
 
         const nextList = [...prev];
         nextList[index] = finalQ;
@@ -339,13 +511,18 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
       setPaletteOpen(false);
 
       if (!questions[nextIndex].isVisited) {
-        mutateQuestion(nextIndex, (q) => ({ ...q, isVisited: true }));
+        mutateQuestion(nextIndex, (q) => ({ ...q, isVisited: true }), {
+          piggybackOnly: true,
+        });
       }
     },
     [questions, mutateQuestion]
   );
 
   async function handleTogglePause() {
+    if (pauseLockRef.current) return;
+    pauseLockRef.current = true;
+    setTogglingPause(true);
     setBannerError(null);
     const action = isPaused ? "resume" : "pause";
     if (action === "pause") {
@@ -367,15 +544,81 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
       const data = (await res.json()) as {
         status: "in_progress" | "paused";
         remainingSeconds: number | null;
+        deadlineAt: string | null;
       };
       setStatus(data.status);
-      setRemainingSeconds(data.remainingSeconds);
+      setDeadlineAt(data.deadlineAt);
+      setBaseRemainingSeconds(data.remainingSeconds);
+      remainingSecondsRef.current = data.remainingSeconds;
+      if (data.status === "in_progress") {
+        clearAutoPauseState(attemptId);
+        setAutoPaused(false);
+        setAutoPausedRemaining(null);
+      }
     } catch {
       setBannerError("Network error while updating pause state.");
+    } finally {
+      pauseLockRef.current = false;
+      setTogglingPause(false);
+    }
+  }
+
+  async function handleResumeFromAutoPause() {
+    if (autoResumeLockRef.current) return;
+    autoResumeLockRef.current = true;
+    setResumingAutoPause(true);
+    setBannerError(null);
+
+    if (mode !== "exam") {
+      clearAutoPauseState(attemptId);
+      setAutoPaused(false);
+      setAutoPausedRemaining(null);
+      autoResumeLockRef.current = false;
+      setResumingAutoPause(false);
+      return;
+    }
+
+    const clientRem =
+      autoPausedRemaining ?? remainingSecondsRef.current ?? baseRemainingSeconds ?? 0;
+
+    try {
+      const res = await fetch(`/api/prep/attempts/${attemptId}/pause`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "resume",
+          remainingSeconds: clientRem,
+        }),
+      });
+
+      if (!res.ok) {
+        setBannerError("Could not resume test. Please retry.");
+        return;
+      }
+
+      const data = (await res.json()) as {
+        status: "in_progress" | "paused";
+        remainingSeconds: number | null;
+        deadlineAt: string | null;
+      };
+      setStatus(data.status);
+      setDeadlineAt(data.deadlineAt);
+      setBaseRemainingSeconds(data.remainingSeconds);
+      remainingSecondsRef.current = data.remainingSeconds;
+      clearAutoPauseState(attemptId);
+      setAutoPausedRemaining(null);
+      setAutoPaused(false);
+    } catch {
+      setBannerError("Network error while resuming test. Please retry.");
+    } finally {
+      autoResumeLockRef.current = false;
+      setResumingAutoPause(false);
     }
   }
 
   async function handlePauseAndExit() {
+    if (leaveLockRef.current) return;
+    leaveLockRef.current = true;
     setLeaveActionPending("pause");
     setLeaveError(null);
 
@@ -384,6 +627,7 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
       setLeaveError(
         "You appear to be offline. Could not sync your latest answers before pausing."
       );
+      leaveLockRef.current = false;
       setLeaveActionPending(null);
       return;
     }
@@ -393,24 +637,34 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
         const res = await fetch(`/api/prep/attempts/${attemptId}/pause`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "pause" }),
+          body: JSON.stringify({
+            action: "pause",
+            ...(mode === "exam" && autoPaused && autoPausedRemaining !== null
+              ? { remainingSeconds: autoPausedRemaining }
+              : {}),
+          }),
         });
         if (!res.ok) {
           setLeaveError("Could not pause and save progress. Please retry.");
+          leaveLockRef.current = false;
           setLeaveActionPending(null);
           return;
         }
       }
       clearPendingAnswers(attemptId);
+      clearAutoPauseState(attemptId);
       bypassLeaveGuardRef.current = true;
       router.push("/prep/my-preparation");
     } catch {
       setLeaveError("Network error while pausing attempt. Please retry.");
+      leaveLockRef.current = false;
       setLeaveActionPending(null);
     }
   }
 
   async function handleDiscardAndExit() {
+    if (leaveLockRef.current) return;
+    leaveLockRef.current = true;
     setLeaveActionPending("discard");
     setLeaveError(null);
 
@@ -420,22 +674,27 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
       });
       if (!res.ok) {
         setLeaveError("Could not discard attempt right now. Please retry.");
+        leaveLockRef.current = false;
         setLeaveActionPending(null);
         return;
       }
       clearPendingAnswers(attemptId);
+      clearAutoPauseState(attemptId);
       bypassLeaveGuardRef.current = true;
       router.push("/prep");
     } catch {
       setLeaveError("Network error while discarding attempt. Please retry.");
+      leaveLockRef.current = false;
       setLeaveActionPending(null);
     }
   }
 
   async function handlePracticeCheck() {
+    if (practiceCheckRef.current) return;
     const q = questions[currentIndex];
     if (!q || q.selectedOption === null) return;
 
+    practiceCheckRef.current = true;
     setCheckingPractice(true);
     setBannerError(null);
 
@@ -473,14 +732,17 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
     } catch {
       setBannerError("Network error while checking answer.");
     } finally {
+      practiceCheckRef.current = false;
       setCheckingPractice(false);
     }
   }
 
   async function handleToggleBookmark() {
+    if (bookmarkLockRef.current) return;
     const q = questions[currentIndex];
     if (!q || mode !== "practice") return;
 
+    bookmarkLockRef.current = true;
     const targetId = q.sourceQuestionId;
     const nextBookmarked = !q.isBookmarked;
     setBookmarkPendingId(targetId);
@@ -514,6 +776,7 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
       );
       setBannerError("Could not update bookmark right now.");
     } finally {
+      bookmarkLockRef.current = false;
       setBookmarkPendingId(null);
     }
   }
@@ -587,24 +850,24 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
             </div>
 
             {/* Timer + Pause (Exam Mode) */}
-            {mode === "exam" && remainingSeconds !== null && (
+            {mode === "exam" && baseRemainingSeconds !== null && (
               <>
-                <div
-                  aria-label="Time remaining"
-                  className={`rounded-lg border px-2 py-1.5 font-mono text-xs font-bold sm:px-2.5 sm:text-sm ${
-                    remainingSeconds <= 300
-                      ? "border-rose-300 bg-rose-50 text-rose-700"
-                      : "border-slate-200 bg-slate-50 text-slate-900"
-                  }`}
-                >
-                  {formatClock(remainingSeconds)}
-                </div>
+                <ExamTimer
+                  status={status}
+                  deadlineAt={deadlineAt}
+                  initialRemainingSeconds={baseRemainingSeconds}
+                  autoPaused={autoPaused}
+                  frozenRemainingSeconds={autoPausedRemaining}
+                  remainingRef={remainingSecondsRef}
+                  onTimeUp={handleTimeUp}
+                />
                 <button
                   type="button"
+                  disabled={togglingPause}
                   onClick={handleTogglePause}
-                  className="hidden rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:inline-flex"
+                  className="hidden rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 sm:inline-flex"
                 >
-                  {isPaused ? "Resume" : "Pause"}
+                  {togglingPause ? "..." : isPaused ? "Resume" : "Pause"}
                 </button>
               </>
             )}
@@ -649,8 +912,18 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
           role="alert"
           className="mx-auto mt-3 max-w-7xl px-3 sm:px-6"
         >
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-800">
-            {bannerError}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-800">
+            <span>{bannerError}</span>
+            {submitFailed && (
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => void handleSubmit(false)}
+                className="rounded-lg bg-[#FF6B00] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#e56000] disabled:opacity-60"
+              >
+                {submitting ? "Submitting..." : "Retry Submit"}
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -664,17 +937,20 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
               <h2 className="text-xl font-bold text-slate-900">Exam Paused</h2>
               <p className="mt-2 text-sm text-slate-600">
                 Your timer is frozen at{" "}
-                <span className="font-mono font-bold text-slate-900">
-                  {remainingSeconds !== null ? formatClock(remainingSeconds) : "--:--"}
+                <span className="font-mono font-bold text-slate-900 tabular-nums">
+                  {baseRemainingSeconds !== null
+                    ? formatClock(baseRemainingSeconds)
+                    : "--:--"}
                 </span>
                 . Questions are hidden while paused.
               </p>
               <button
                 type="button"
+                disabled={togglingPause}
                 onClick={handleTogglePause}
-                className="mt-5 rounded-xl bg-[#FF6B00] px-6 py-3 text-sm font-semibold text-white hover:bg-[#e56000]"
+                className="mt-5 inline-flex items-center justify-center rounded-xl bg-[#FF6B00] px-6 py-3 text-sm font-semibold text-white hover:bg-[#e56000] disabled:opacity-60"
               >
-                Resume Exam
+                {togglingPause ? "Resuming..." : "Resume Exam"}
               </button>
             </div>
           ) : (
@@ -683,7 +959,7 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
                 question={currentQuestion}
                 language={language}
                 mode={mode}
-                disabled={isTimeUp || submitting}
+                disabled={isTimeUp || submitting || autoPaused}
                 checkingPractice={checkingPractice}
                 bookmarkPending={
                   bookmarkPendingId === currentQuestion.sourceQuestionId
@@ -808,10 +1084,11 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
             {mode === "exam" && (
               <button
                 type="button"
+                disabled={togglingPause}
                 onClick={handleTogglePause}
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-60"
               >
-                Pause
+                {togglingPause ? "..." : "Pause"}
               </button>
             )}
             <button
@@ -861,13 +1138,105 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
         </div>
       )}
 
+      {/* Auto-Pause Overlay Modal (solid dark scrim, zero heavy blur for 60fps mobile) */}
+      {autoPaused && status === "in_progress" && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="auto-pause-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 p-4"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-[#FF6B00]">
+              <svg
+                aria-hidden="true"
+                className="h-6 w-6"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <rect x="6" y="5" width="4" height="14" rx="1" />
+                <rect x="14" y="5" width="4" height="14" rx="1" />
+              </svg>
+            </div>
+
+            <h2
+              id="auto-pause-title"
+              className="mt-4 text-xl font-bold text-slate-900"
+            >
+              Test Paused
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              You were away for a moment. Your timer and answers are safely
+              saved.
+            </p>
+
+            <div className="mt-4 inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 font-mono text-xs font-semibold text-slate-800 tabular-nums">
+              {mode === "exam"
+                ? `${formatClock(
+                    autoPausedRemaining ??
+                      baseRemainingSeconds ??
+                      0
+                  )} remaining • Q ${currentIndex + 1} of ${questions.length}`
+                : `Q ${currentIndex + 1} of ${questions.length}`}
+            </div>
+
+            <div className="mt-6 flex flex-col gap-2.5">
+              <button
+                type="button"
+                disabled={resumingAutoPause || leaveActionPending !== null}
+                onClick={() => void handleResumeFromAutoPause()}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#FF6B00] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#e56000] disabled:opacity-60"
+              >
+                {resumingAutoPause ? (
+                  <>
+                    <svg
+                      aria-hidden="true"
+                      className="h-4 w-4 animate-spin motion-reduce:animate-none"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      />
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                      />
+                    </svg>
+                    <span>Resuming...</span>
+                  </>
+                ) : (
+                  "Resume Test"
+                )}
+              </button>
+              <button
+                type="button"
+                disabled={resumingAutoPause || leaveActionPending !== null}
+                onClick={() => void handlePauseAndExit()}
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
+              >
+                {leaveActionPending === "pause"
+                  ? "Saving Progress..."
+                  : "Save & Exit"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Leave Live Exam Modal */}
       {leaveModalOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="leave-attempt-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 p-4"
         >
           <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
             <h3
@@ -930,7 +1299,7 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="submit-attempt-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 p-4"
         >
           <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
             <h3
@@ -979,9 +1348,13 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
                 type="button"
                 disabled={submitting}
                 onClick={() => void handleSubmit(false)}
-                className="rounded-xl bg-[#FF6B00] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#e56000] disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FF6B00] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#e56000] disabled:opacity-60"
               >
-                {submitting ? "Submitting..." : "Confirm & Submit"}
+                {submitting
+                  ? "Submitting..."
+                  : submitFailed
+                    ? "Retry Submit"
+                    : "Confirm & Submit"}
               </button>
             </div>
           </div>
