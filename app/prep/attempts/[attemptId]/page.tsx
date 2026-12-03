@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getAuthenticatedPrepUser } from "@/features/prep/server/authGuard";
@@ -12,6 +13,11 @@ import { serializeAttemptResponse } from "@/features/prep/server/attemptSerializ
 import { AttemptRunner } from "@/features/prep/components/attempt/AttemptRunner";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Exam Attempt | MPSC Prep",
+  robots: { index: false, follow: false },
+};
 
 interface AttemptPageProps {
   params: Promise<{ attemptId: string }>;

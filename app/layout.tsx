@@ -1,7 +1,45 @@
+import type { Metadata } from 'next';
 import { Inter, Mukta } from 'next/font/google';
 import './globals.css';
 import AppChrome from '@/components/AppChrome';
 import Script from 'next/script';
+
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://mpsc.ai'
+).replace(/\/+$/, '');
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'MPSC.ai — MPSC Group C Prelims PYQs, Mock Practice & Aspirant Tools',
+    template: '%s',
+  },
+  description:
+    'Practice official MPSC Group C Prelims previous year question papers in Exam and Practice modes with bilingual Marathi & English support, official +1.0/-0.25 negative marking, Mistake Notebook, and free aspirant utilities.',
+  keywords: [
+    'MPSC Prep',
+    'MPSC Group C Prelims PYQ',
+    'MPSC Group C previous year question papers',
+    'MPSC mock test',
+    'MPSC practice test Marathi English',
+    'MPSC Combine Group C',
+    'MPSC cut off',
+    'MPSC eligibility calculator',
+    'MPSC.ai',
+  ],
+  applicationName: 'MPSC.ai',
+  authors: [{ name: 'MPSC.ai', url: SITE_URL }],
+  creator: 'MPSC.ai',
+  publisher: 'MPSC.ai',
+  openGraph: {
+    siteName: 'MPSC.ai',
+    locale: 'en_IN',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+  },
+};
 
 const inter = Inter({
   subsets: ['latin'],

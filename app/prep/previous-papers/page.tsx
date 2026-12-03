@@ -15,11 +15,32 @@ import { PaperCard } from "@/features/prep/components/PaperCard";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "MPSC Previous Year Question Papers | MPSC.ai",
+  title: "MPSC Previous Year Question Papers (Group C Prelims PYQs) | MPSC.ai",
   description:
-    "Browse official MPSC Previous Year Question Papers by exam group, stage, and year with subject breakdown and marking scheme.",
+    "Browse verified MPSC Group C Prelims previous year question papers (2018–2025) by exam group, stage, and year with subject-wise question count, official +1.0/-0.25 marking scheme, and Marathi/English practice.",
+  keywords: [
+    "MPSC previous year question papers",
+    "MPSC Group C Prelims question papers PDF",
+    "MPSC Group C PYQ 2018 2019 2021 2022 2024 2025",
+    "MPSC Combine Group C prelims paper",
+  ],
   alternates: {
     canonical: "/prep/previous-papers",
+  },
+  openGraph: {
+    title: "MPSC Previous Year Question Papers | MPSC.ai",
+    description:
+      "Solve official MPSC Group C Prelims PYQ papers online with bilingual Marathi/English toggle and subject breakdown.",
+    url: "/prep/previous-papers",
+    siteName: "MPSC.ai",
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MPSC Previous Year Question Papers | MPSC.ai",
+    description:
+      "Verified MPSC Group C Prelims PYQs with subject distribution and official marking scheme.",
   },
 };
 
@@ -50,8 +71,38 @@ export default async function PreviousPapersPage() {
   }
   const grouped = groupExamsByCategory(exams);
 
+  const papersJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: "MPSC Previous Year Question Papers",
+        url: "https://mpsc.ai/prep/previous-papers",
+        description:
+          "Verified MPSC Group C Prelims previous year question papers with subject-wise question counts and official marking schemes.",
+        inLanguage: ["en-IN", "mr-IN"],
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "MPSC Prep", item: "https://mpsc.ai/prep" },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Previous Year Papers",
+            item: "https://mpsc.ai/prep/previous-papers",
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(papersJsonLd) }}
+      />
       <header className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs sm:p-6">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           MPSC Previous Year Question Papers
