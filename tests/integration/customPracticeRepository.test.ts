@@ -15,8 +15,10 @@ import {
 describe("customPracticeRepository (Step 6B)", () => {
   const userA = "cp-user-a";
   const userB = "cp-user-b";
-  const pubExam2019 = "cp-pub-2019";
-  const draftExam2020 = "cp-draft-2020";
+  const pubExamId = "cp-pub-2099";
+  const draftExamId = "cp-draft-2098";
+  const pubYear = 2099;
+  const draftYear = 2098;
 
   async function seedCustomPool() {
     await env.DB.prepare(
@@ -25,28 +27,28 @@ describe("customPracticeRepository (Step 6B)", () => {
         duration_minutes, marks_positive_default, marks_negative_default,
         slug, publication_status
       ) VALUES
-        (?, 'Custom Pub 2019', 'group_c', 'prelims', 2019, 'GS', 60, 1, 0.25, ?, 'published'),
-        (?, 'Custom Draft 2020', 'group_c', 'prelims', 2020, 'GS', 60, 1, 0.25, ?, 'draft')`
+        (?, 'Custom Pub 2099', 'group_c', 'prelims', ?, 'GS', 60, 1, 0.25, ?, 'published'),
+        (?, 'Custom Draft 2098', 'group_c', 'prelims', ?, 'GS', 60, 1, 0.25, ?, 'draft')`
     )
-      .bind(pubExam2019, pubExam2019, draftExam2020, draftExam2020)
+      .bind(pubExamId, pubYear, pubExamId, draftExamId, draftYear, draftExamId)
       .run();
 
     // Seed 5 Polity (active), 5 History (active), 2 Science (active), 1 Science (canceled), 1 Draft Polity
     const rows = [
-      ["cp-p1", pubExam2019, 1, "Polity", 0],
-      ["cp-p2", pubExam2019, 2, "Polity", 0],
-      ["cp-p3", pubExam2019, 3, "Polity", 0],
-      ["cp-p4", pubExam2019, 4, "Polity", 0],
-      ["cp-p5", pubExam2019, 5, "Polity", 0],
-      ["cp-h1", pubExam2019, 6, "History", 0],
-      ["cp-h2", pubExam2019, 7, "History", 0],
-      ["cp-h3", pubExam2019, 8, "History", 0],
-      ["cp-h4", pubExam2019, 9, "History", 0],
-      ["cp-h5", pubExam2019, 10, "History", 0],
-      ["cp-s1", pubExam2019, 11, "Science", 0],
-      ["cp-s2", pubExam2019, 12, "Science", 0],
-      ["cp-s-canceled", pubExam2019, 13, "Science", 1],
-      ["cp-draft-1", draftExam2020, 1, "Polity", 0],
+      ["cp-p1", pubExamId, 1, "Polity", 0],
+      ["cp-p2", pubExamId, 2, "Polity", 0],
+      ["cp-p3", pubExamId, 3, "Polity", 0],
+      ["cp-p4", pubExamId, 4, "Polity", 0],
+      ["cp-p5", pubExamId, 5, "Polity", 0],
+      ["cp-h1", pubExamId, 6, "History", 0],
+      ["cp-h2", pubExamId, 7, "History", 0],
+      ["cp-h3", pubExamId, 8, "History", 0],
+      ["cp-h4", pubExamId, 9, "History", 0],
+      ["cp-h5", pubExamId, 10, "History", 0],
+      ["cp-s1", pubExamId, 11, "Science", 0],
+      ["cp-s2", pubExamId, 12, "Science", 0],
+      ["cp-s-canceled", pubExamId, 13, "Science", 1],
+      ["cp-draft-1", draftExamId, 1, "Polity", 0],
     ] as const;
 
     for (const [id, examId, qNo, subject, isCanceled] of rows) {
@@ -64,11 +66,11 @@ describe("customPracticeRepository (Step 6B)", () => {
     await seedCustomPool();
 
     const metaBefore = await getCustomPracticeMetadata(env.DB, userA);
-    expect(metaBefore.years).not.toContain(2020);
+    expect(metaBefore.years).not.toContain(draftYear);
     expect(JSON.stringify(metaBefore)).not.toContain("correct_option");
 
     const scienceCell = metaBefore.cells.find(
-      (c) => c.examYear === 2019 && c.subject === "Science"
+      (c) => c.examYear === pubYear && c.subject === "Science"
     );
     expect(scienceCell?.eligibleCount).toBe(2); // Canceled question excluded
     expect(scienceCell?.unseenCount).toBe(2);
@@ -80,7 +82,7 @@ describe("customPracticeRepository (Step 6B)", () => {
       {
         examCode: "group_c",
         stage: "prelims",
-        years: [2019],
+        years: [pubYear],
         subjects: ["Polity", "History", "Science"],
         requestedCount: 10,
         language: "mr",
@@ -127,7 +129,7 @@ describe("customPracticeRepository (Step 6B)", () => {
         .map((q) => q.source_question_id)
     );
     const unseenPolityOnly = await createCustomPracticeAttempt(env.DB, userA, {
-      years: [2019],
+      years: [pubYear],
       subjects: ["Polity"],
       requestedCount: 1,
     });
@@ -147,7 +149,7 @@ describe("customPracticeRepository (Step 6B)", () => {
     const createdIds: string[] = [];
     for (let i = 0; i < MAX_ACTIVE_CUSTOM_ATTEMPTS; i++) {
       const res = await createCustomPracticeAttempt(env.DB, userB, {
-        years: [2019],
+        years: [pubYear],
         subjects: ["Polity"],
         requestedCount: 2,
       });
@@ -159,7 +161,7 @@ describe("customPracticeRepository (Step 6B)", () => {
     // 5th attempt without autoDiscardOldest or replaceAttemptId must throw cap error
     await expect(
       createCustomPracticeAttempt(env.DB, userB, {
-        years: [2019],
+        years: [pubYear],
         subjects: ["Polity"],
         requestedCount: 2,
       })
@@ -167,7 +169,7 @@ describe("customPracticeRepository (Step 6B)", () => {
 
     // autoDiscardOldest discards createdIds[0] and creates a new 4th active session
     const fifth = await createCustomPracticeAttempt(env.DB, userB, {
-      years: [2019],
+      years: [pubYear],
       subjects: ["Polity"],
       requestedCount: 2,
       autoDiscardOldest: true,
@@ -179,7 +181,7 @@ describe("customPracticeRepository (Step 6B)", () => {
 
     // Restarting createdIds[1] via replaceAttemptId keeps count at 4
     const restarted = await createCustomPracticeAttempt(env.DB, userB, {
-      years: [2019],
+      years: [pubYear],
       subjects: ["Polity"],
       requestedCount: 2,
       replaceAttemptId: createdIds[1],
@@ -192,7 +194,7 @@ describe("customPracticeRepository (Step 6B)", () => {
     expect(await listActiveCustomAttempts(env.DB, userB)).toHaveLength(3);
 
     const sixth = await createCustomPracticeAttempt(env.DB, userB, {
-      years: [2019],
+      years: [pubYear],
       subjects: ["History"],
       requestedCount: 2,
     });
@@ -202,7 +204,7 @@ describe("customPracticeRepository (Step 6B)", () => {
     // Invalid count rejection
     await expect(
       createCustomPracticeAttempt(env.DB, userB, {
-        years: [2019],
+        years: [pubYear],
         subjects: ["Science"],
         requestedCount: 5,
         autoDiscardOldest: true,

@@ -60,10 +60,16 @@ describe("GET /api/prep/me", () => {
     });
   });
 
-  it("returns 200 with user identity and boolean feature flags when authenticated", async () => {
+  it("returns 200 with user identity, onboarding state, and boolean feature flags when authenticated", async () => {
     const fakeDb = { prepare: vi.fn() };
     mockRequireAuthenticatedPrepContext.mockResolvedValue({
-      user: { id: "user-123", email: "aspirant@mpsc.ai" },
+      user: {
+        id: "user-123",
+        email: "aspirant@mpsc.ai",
+        fullName: "Aarav Deshmukh",
+        provider: "google",
+        avatarUrl: "https://lh3.googleusercontent.com/a/avatar",
+      },
       db: fakeDb,
     });
     mockListPrepFeatureFlags.mockResolvedValue([
@@ -85,15 +91,22 @@ describe("GET /api/prep/me", () => {
 
     mockGetUserProfile.mockResolvedValue({
       userId: "user-123",
+      email: "aspirant@mpsc.ai",
       fullName: "Aarav Deshmukh",
       targetExams: ["combined_group_c"],
       attemptYear: 2026,
+      prepStage: "beginner",
+      district: "Pune",
       category: null,
       age: null,
       phone: null,
+      whatsappNumber: null,
+      whatsappOptIn: false,
       avatarKey: "saffron",
-      completionPercent: 75,
-      missingFields: ["category", "age", "phone"],
+      onboardingCompleted: false,
+      completionPercent: 80,
+      missingFields: ["whatsapp_number"],
+      createdAt: "2026-12-01T00:00:00Z",
       updatedAt: null,
     });
 
@@ -101,15 +114,23 @@ describe("GET /api/prep/me", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store, private");
     expect(mockListPrepFeatureFlags).toHaveBeenCalledWith(fakeDb);
-    expect(mockGetUserProfile).toHaveBeenCalledWith(fakeDb, "user-123");
+    expect(mockGetUserProfile).toHaveBeenCalledWith(fakeDb, "user-123", {
+      email: "aspirant@mpsc.ai",
+      fullName: "Aarav Deshmukh",
+    });
     expect(await response.json()).toEqual({
       user: {
         id: "user-123",
         email: "aspirant@mpsc.ai",
+        provider: "google",
+        avatarUrl: "https://lh3.googleusercontent.com/a/avatar",
       },
-      profileCompletionPercent: 75,
+      profileCompletionPercent: 80,
       displayName: "Aarav Deshmukh",
       avatarKey: "saffron",
+      onboardingCompleted: false,
+      targetExams: ["combined_group_c"],
+      attemptYear: 2026,
       features: {
         prep_previous_papers: true,
         prep_custom_practice: false,

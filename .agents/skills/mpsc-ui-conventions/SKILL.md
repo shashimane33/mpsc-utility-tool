@@ -82,6 +82,11 @@ MPSC.ai pairs editorial Swiss-grid clarity with a warm, high-contrast study desk
   - **Keep `/prep/attempts/*` Distraction-Free**: Never add global chrome, blueprint backgrounds, or extra headers to the live exam runner. Use a clean solid dark scrim (`bg-slate-900/65`, no `backdrop-blur`) on live exam overlays (such as the `"Test Paused"` auto-pause modal) for smooth 60fps mobile performance.
 - **Shared Utility Page Header (`components/UtilityPageHeader.tsx`)**:
   - Wrap `/mpsc-cut-offs`, `/photo-resizer`, `/omr-generator`, `/typing-simulator`, `/mpsc-booklist`, and `/eligibility-calculator` on `.bg-blueprint-light` using `<UtilityPageHeader />` (`← Back to Home` + `100% Browser-Local` / `Verified Official Data` trust pill + `text-2xl sm:text-3xl font-bold` H1 + 1-line subtitle). Ensure `min-h-[44px]` touch targets on utility buttons/selects/filter pills.
+- **Profile & Onboarding UI (`/prep/profile`, `ProfileForm.tsx`, `OnboardingModal.tsx`)**:
+  - Use crisp white `rounded-2xl border border-stone-200 bg-white` cards, left-aligned section headers, pill chips (`border-stone-200 bg-white text-slate-700` inactive, `border-orange-500 bg-orange-50 text-orange-700` active), and single `#FF6B00` bottom-right CTA.
+  - Top identity header uses `AvatarRing` (Google photo or monogram fallback) + user display name heading (`fullName || "Aspirant Profile"`) + clean completion progress bar (without inline boost chip clutter) + right-side `Account Connected` pill (`Google` or `Email` + `Member since ...`).
+  - Use uniform `min-h-[24px]` label header rows in 2-column form grids (e.g., Full Name + Verified Email) so inputs stay horizontally aligned, and use flex-row input wrappers (`shrink-0` icons + `min-w-0 flex-1` input) for searchable comboboxes so icons/clear/chevron controls never overlap input text.
+  - First-time onboarding uses a lightweight 2-step modal (`OnboardingModal.tsx`, `bg-slate-900/65` scrim, top-right `Skip for now`, never redirecting users away from clicked papers/tools, suppressed on `/prep/profile`, `/prep/sample`, and `/prep/attempts/*`).
 
 ---
 

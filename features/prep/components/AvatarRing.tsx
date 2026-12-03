@@ -1,8 +1,12 @@
+"use client";
+
+import { useState } from "react";
 import { AVATAR_PRESETS } from "@/features/prep/domain/profile";
 
 interface AvatarRingProps {
   initials: string;
   avatarKey?: string | null;
+  avatarUrl?: string | null;
   percent: number;
   size?: number;
   strokeWidth?: number;
@@ -12,19 +16,24 @@ interface AvatarRingProps {
 export function AvatarRing({
   initials,
   avatarKey,
+  avatarUrl,
   percent,
   size = 36,
   strokeWidth = 3,
   textClassName = "text-xs",
 }: AvatarRingProps) {
+  const [imgFailed, setImgFailed] = useState(false);
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - clamped / 100);
   const center = size / 2;
+  const innerSize = size - strokeWidth * 2 - 4;
 
   const preset =
     AVATAR_PRESETS.find((p) => p.key === avatarKey) ?? AVATAR_PRESETS[0];
+
+  const showPhoto = Boolean(avatarUrl && !imgFailed);
 
   return (
     <span
@@ -58,15 +67,24 @@ export function AvatarRing({
           strokeDashoffset={offset}
         />
       </svg>
-      <span
-        className={`flex items-center justify-center rounded-full font-extrabold tracking-tight ${preset.bgClass} ${textClassName}`}
-        style={{
-          width: size - strokeWidth * 2 - 4,
-          height: size - strokeWidth * 2 - 4,
-        }}
-      >
-        {initials}
-      </span>
+      {showPhoto ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={avatarUrl!}
+          alt=""
+          referrerPolicy="no-referrer"
+          onError={() => setImgFailed(true)}
+          className="rounded-full object-cover"
+          style={{ width: innerSize, height: innerSize }}
+        />
+      ) : (
+        <span
+          className={`flex items-center justify-center rounded-full font-extrabold tracking-tight ${preset.bgClass} ${textClassName}`}
+          style={{ width: innerSize, height: innerSize }}
+        >
+          {initials}
+        </span>
+      )}
     </span>
   );
 }

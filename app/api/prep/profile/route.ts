@@ -18,8 +18,22 @@ const NO_STORE_HEADERS = { "Cache-Control": "no-store, private" };
 export async function GET() {
   try {
     const { user, db } = await requireAuthenticatedPrepContext();
-    const profile = await getUserProfile(db, user.id);
-    return NextResponse.json({ profile }, { status: 200, headers: NO_STORE_HEADERS });
+    const profile = await getUserProfile(db, user.id, {
+      email: user.email,
+      fullName: user.fullName ?? null,
+    });
+    return NextResponse.json(
+      {
+        profile,
+        authMeta: {
+          email: user.email,
+          provider: user.provider ?? "email",
+          avatarUrl: user.avatarUrl ?? null,
+          memberSince: user.memberSince ?? null,
+        },
+      },
+      { status: 200, headers: NO_STORE_HEADERS }
+    );
   } catch (error) {
     const res = toPrepErrorResponse(error);
     res.headers.set("Cache-Control", "no-store, private");
@@ -38,8 +52,14 @@ export async function PATCH(request: NextRequest) {
       throw new PrepHttpError(400, "BAD_REQUEST", "Invalid JSON payload.");
     }
 
-    const profile = await upsertUserProfile(db, user.id, body);
-    return NextResponse.json({ profile }, { status: 200, headers: NO_STORE_HEADERS });
+    const profile = await upsertUserProfile(db, user.id, {
+      ...body,
+      email: user.email ?? body.email,
+    });
+    return NextResponse.json(
+      { profile },
+      { status: 200, headers: NO_STORE_HEADERS }
+    );
   } catch (error) {
     const mapped =
       error instanceof PrepProfileValidationError

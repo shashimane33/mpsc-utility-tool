@@ -18,15 +18,25 @@ export async function GET() {
     );
 
     let profileCompletionPercent = 0;
-    let displayName: string | null = null;
+    let displayName: string | null = user.fullName ?? null;
     let avatarKey: string | null = null;
+    let onboardingCompleted = true;
+    let targetExams: string[] = [];
+    let attemptYear: number | null = null;
+
     try {
-      const profile = await getUserProfile(db, user.id);
+      const profile = await getUserProfile(db, user.id, {
+        email: user.email,
+        fullName: user.fullName ?? null,
+      });
       profileCompletionPercent = profile.completionPercent;
-      displayName = profile.fullName;
+      displayName = profile.fullName ?? user.fullName ?? null;
       avatarKey = profile.avatarKey;
+      onboardingCompleted = profile.onboardingCompleted;
+      targetExams = profile.targetExams;
+      attemptYear = profile.attemptYear;
     } catch {
-      // Graceful fallback if 0007 migration is not yet applied
+      // Graceful fallback if profile migration is not yet applied
     }
 
     return NextResponse.json(
@@ -34,10 +44,15 @@ export async function GET() {
         user: {
           id: user.id,
           email: user.email,
+          provider: user.provider ?? "email",
+          avatarUrl: user.avatarUrl ?? null,
         },
         profileCompletionPercent,
         displayName,
         avatarKey,
+        onboardingCompleted,
+        targetExams,
+        attemptYear,
         features: enabledFeatures,
       },
       {

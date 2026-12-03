@@ -6,11 +6,16 @@ import {
   getPrepFeatureFlag,
   type PrepFeatureKey,
 } from "@/features/prep/repositories/featureFlagRepository";
+import { extractGoogleProfileMetadata } from "@/features/prep/domain/profile";
 import type { D1DatabaseLike } from "@/lib/cloudflare/d1";
 
 export interface PrepUserIdentity {
   id: string;
   email: string | null;
+  fullName?: string | null;
+  avatarUrl?: string | null;
+  provider?: "google" | "email";
+  memberSince?: string | null;
 }
 
 export class PrepHttpError extends Error {
@@ -40,9 +45,15 @@ export const getAuthenticatedPrepUser = cache(
       return null;
     }
 
+    const meta = extractGoogleProfileMetadata(user);
+
     return {
       id: user.id,
-      email: user.email ?? null,
+      email: meta.email ?? user.email ?? null,
+      fullName: meta.fullName,
+      avatarUrl: meta.avatarUrl,
+      provider: meta.provider,
+      memberSince: meta.memberSince,
     };
   }
 );
