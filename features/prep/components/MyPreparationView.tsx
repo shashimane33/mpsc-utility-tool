@@ -9,6 +9,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { LockedLink } from "@/components/LockedLink";
 import type {
   MyPreparationSummary,
@@ -123,15 +124,24 @@ function getPaperReattemptHref(row: OfficialPaperProgressRow): string {
   return "/prep/previous-papers";
 }
 
+const RECENT_ATTEMPTS_COLLAPSED_LIMIT = 4;
+
 export function MyPreparationView({ initialSummary }: MyPreparationViewProps) {
   const { overview, subjects, officialPapersProgress, recentAttempts } =
     initialSummary;
   const [activeAttempts, setActiveAttempts] = useState<
     PreparationAttemptItem[]
   >(initialSummary.activeAttempts);
+  const [showAllRecent, setShowAllRecent] = useState(false);
   const [discardingId, setDiscardingId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const discardingRef = useRef<string | null>(null);
+
+  const hasMoreRecentAttempts =
+    recentAttempts.length > RECENT_ATTEMPTS_COLLAPSED_LIMIT;
+  const visibleRecentAttempts = showAllRecent
+    ? recentAttempts
+    : recentAttempts.slice(0, RECENT_ATTEMPTS_COLLAPSED_LIMIT);
 
   async function handleDiscard(attemptId: string) {
     if (discardingRef.current === attemptId) return;
@@ -556,16 +566,46 @@ export function MyPreparationView({ initialSummary }: MyPreparationViewProps) {
 
           {/* Recent Attempts List */}
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="text-sm font-bold text-slate-900 sm:text-base">
-              Recent Completed Attempts
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                Recent Completed Attempts
+                {recentAttempts.length > 0 && (
+                  <span className="ml-1.5 text-xs font-semibold text-slate-500">
+                    ({visibleRecentAttempts.length} of {recentAttempts.length})
+                  </span>
+                )}
+              </h2>
+              {hasMoreRecentAttempts && (
+                <button
+                  type="button"
+                  aria-expanded={showAllRecent}
+                  aria-controls="recent-completed-attempts-list"
+                  onClick={() => setShowAllRecent((prev) => !prev)}
+                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950"
+                >
+                  <span>
+                    {showAllRecent
+                      ? "Show fewer"
+                      : `View all (${recentAttempts.length})`}
+                  </span>
+                  {showAllRecent ? (
+                    <ChevronUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  )}
+                </button>
+              )}
+            </div>
             {recentAttempts.length === 0 ? (
               <p className="mt-3 text-xs text-slate-500">
                 No submitted attempts yet.
               </p>
             ) : (
-              <div className="mt-3 divide-y divide-slate-100">
-                {recentAttempts.map((att) => (
+              <div
+                id="recent-completed-attempts-list"
+                className="mt-3 divide-y divide-slate-100"
+              >
+                {visibleRecentAttempts.map((att) => (
                   <div
                     key={att.id}
                     className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"

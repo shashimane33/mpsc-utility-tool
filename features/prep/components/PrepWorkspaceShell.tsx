@@ -4,6 +4,7 @@ import { useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandLogo } from "@/components/BrandLogo";
+import { OnboardingModal } from "@/features/prep/components/OnboardingModal";
 import {
   LayoutGrid,
   FileStack,
@@ -244,6 +245,7 @@ export function PrepWorkspaceShell({
           {children}
         </div>
       </div>
+      <OnboardingModal />
     </div>
   );
 }

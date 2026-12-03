@@ -32,7 +32,18 @@ export default async function PrepProfilePage() {
     );
   }
 
-  const profile = await getUserProfile(db, user.id);
+  const profile = await getUserProfile(db, user.id, {
+    email: user.email,
+    fullName: user.fullName ?? null,
+  });
 
-  return <ProfileForm initialProfile={profile} email={user.email} />;
+  return (
+    <ProfileForm
+      initialProfile={profile}
+      email={user.email}
+      authProvider={user.provider ?? "email"}
+      avatarUrl={user.avatarUrl ?? null}
+      memberSince={user.memberSince ?? null}
+    />
+  );
 }

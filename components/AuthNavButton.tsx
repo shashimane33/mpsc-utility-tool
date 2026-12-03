@@ -6,6 +6,10 @@ import { usePathname } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getInitials } from "@/features/prep/domain/profile";
 import { AvatarRing } from "@/features/prep/components/AvatarRing";
+import {
+  publishPrepMe,
+  type PrepMePayload,
+} from "@/features/prep/components/OnboardingModal";
 
 interface AuthNavButtonProps {
   variant?: "header" | "drawer";
@@ -16,12 +20,14 @@ interface ProfileSummaryState {
   completionPercent: number;
   displayName: string | null;
   avatarKey: string | null;
+  avatarUrl: string | null;
 }
 
 const DEFAULT_PROFILE_SUMMARY: ProfileSummaryState = {
   completionPercent: 0,
   displayName: null,
   avatarKey: null,
+  avatarUrl: null,
 };
 
 export function AuthNavButton({
@@ -47,11 +53,7 @@ export function AuthNavButton({
       try {
         const res = await fetch("/api/prep/me", { cache: "no-store" });
         if (!res.ok) return;
-        const data = (await res.json()) as {
-          profileCompletionPercent?: number;
-          displayName?: string | null;
-          avatarKey?: string | null;
-        };
+        const data = (await res.json()) as PrepMePayload;
         if (mounted) {
           setProfileSummary({
             completionPercent:
@@ -60,7 +62,9 @@ export function AuthNavButton({
                 : 0,
             displayName: data.displayName ?? null,
             avatarKey: data.avatarKey ?? null,
+            avatarUrl: data.user?.avatarUrl ?? null,
           });
+          publishPrepMe(data);
         }
       } catch {
         // Ignore transient network errors for header indicator
@@ -85,6 +89,7 @@ export function AuthNavButton({
         void hydrateProfileSummary();
       } else {
         setProfileSummary(DEFAULT_PROFILE_SUMMARY);
+        publishPrepMe(null);
         setMenuOpen(false);
       }
     });
@@ -101,6 +106,8 @@ export function AuthNavButton({
           detail.displayName !== undefined ? detail.displayName : prev.displayName,
         avatarKey:
           detail.avatarKey !== undefined ? detail.avatarKey : prev.avatarKey,
+        avatarUrl:
+          detail.avatarUrl !== undefined ? detail.avatarUrl : prev.avatarUrl,
       }));
     };
 
@@ -143,6 +150,7 @@ export function AuthNavButton({
             <AvatarRing
               initials={initials}
               avatarKey={profileSummary.avatarKey}
+              avatarUrl={profileSummary.avatarUrl}
               percent={percent}
               size={36}
             />
@@ -205,6 +213,7 @@ export function AuthNavButton({
           <AvatarRing
             initials={initials}
             avatarKey={profileSummary.avatarKey}
+            avatarUrl={profileSummary.avatarUrl}
             percent={percent}
             size={36}
           />
