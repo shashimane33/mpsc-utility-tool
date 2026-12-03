@@ -3,6 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { HeroPreviewQuestion } from "@/features/prep/repositories/heroPreviewRepository";
+import {
+  preventQuestionCopy,
+  QUESTION_NO_SELECT_CLASS,
+} from "@/features/prep/components/QuestionBody";
 
 interface HeroMiniQuizProps {
   questions: HeroPreviewQuestion[];
@@ -156,7 +160,9 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
   return (
     <div
       data-testid="hero-mini-quiz-question"
-      className="relative rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xl shadow-slate-900/5 sm:p-5"
+      onCopy={preventQuestionCopy}
+      onCut={preventQuestionCopy}
+      className={`${QUESTION_NO_SELECT_CLASS} relative rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xl shadow-slate-900/5 sm:p-5`}
     >
       {/* Card Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">

@@ -6,7 +6,11 @@ import type { AttemptLanguage } from "@/features/prep/repositories/attemptReposi
 import type { SerializedAttemptQuestion } from "@/features/prep/server/attemptSerializer";
 import type { AttemptScoreSummary } from "@/features/prep/domain/attemptScoring";
 import { QuestionCard } from "@/features/prep/components/attempt/QuestionCard";
-import { QuestionBody } from "@/features/prep/components/QuestionBody";
+import {
+  preventQuestionCopy,
+  QUESTION_NO_SELECT_CLASS,
+  QuestionBody,
+} from "@/features/prep/components/QuestionBody";
 
 interface ScoreResponse {
   summary: AttemptScoreSummary;
@@ -182,7 +186,9 @@ export function GuestSampleRunner() {
             return (
               <article
                 key={q.sourceQuestionId}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+                onCopy={preventQuestionCopy}
+                onCut={preventQuestionCopy}
+                className={`${QUESTION_NO_SELECT_CLASS} rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5`}
               >
                 <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 text-xs">
                   <div className="flex items-center gap-2">

@@ -15,7 +15,9 @@ test.describe("Phase 6A — Header auth bounds & Study Tools security gates @reg
 
     if (viewport && viewport.width >= 1024) {
       const authControl = page
-        .locator('header a[href^="/auth/login"], header form[action="/api/auth/signout"] button')
+        .locator(
+          'header a[href^="/auth/login"], header button[aria-label^="Account menu"], header form[action="/api/auth/signout"] button'
+        )
         .first();
       await expect(authControl).toBeVisible();
       const box = await authControl.boundingBox();

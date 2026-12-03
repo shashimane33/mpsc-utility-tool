@@ -37,7 +37,7 @@ test.describe("Step 6B — Custom PYQ Practice security & responsive layout @reg
   }) => {
     await page.goto("/prep", { waitUntil: "domcontentloaded" });
     await expect(
-      page.locator('a[href="/prep/custom-practice"]').first()
+      page.locator('a[href="/prep/custom-practice"]:visible').first()
     ).toBeVisible();
 
     const overflow = await page.evaluate(() => ({
