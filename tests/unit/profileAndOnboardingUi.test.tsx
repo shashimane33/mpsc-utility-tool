@@ -264,4 +264,53 @@ describe("ProfileForm & OnboardingModal", () => {
     });
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("persists Step 1 selections when clicking Skip for now on Step 2", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        profile: makeProfile({
+          targetExams: ["combined_group_c"],
+          attemptYear: 2026,
+          onboardingCompleted: true,
+          completionPercent: 70,
+        }),
+      }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<OnboardingModal />);
+    act(() => {
+      publishPrepMe({
+        displayName: "Shashikant Mane",
+        onboardingCompleted: false,
+      });
+    });
+
+    await screen.findByRole("dialog");
+    fireEvent.click(screen.getByRole("button", { name: /Combined Group C/i }));
+    fireEvent.click(screen.getByRole("button", { name: "2026" }));
+    fireEvent.click(screen.getByRole("button", { name: /Continue/i }));
+
+    expect(
+      screen.getByText("Exam Alerts & Updates (Optional)")
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Skip for now" })[0]!);
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/prep/profile",
+        expect.objectContaining({
+          method: "PATCH",
+          body: JSON.stringify({
+            fullName: "Shashikant Mane",
+            targetExams: ["combined_group_c"],
+            attemptYear: 2026,
+            onboardingCompleted: true,
+          }),
+        })
+      );
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+  });
 });
