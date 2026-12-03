@@ -8,7 +8,11 @@ import type {
   SerializedAttemptPayload,
   SerializedAttemptQuestion,
 } from "@/features/prep/server/attemptSerializer";
-import { QuestionBody } from "@/features/prep/components/QuestionBody";
+import {
+  preventQuestionCopy,
+  QUESTION_NO_SELECT_CLASS,
+  QuestionBody,
+} from "@/features/prep/components/QuestionBody";
 
 interface AttemptResultViewProps {
   payload: SerializedAttemptPayload;
@@ -343,7 +347,9 @@ export function AttemptResultView({ payload }: AttemptResultViewProps) {
             return (
               <article
                 key={q.attemptQuestionId}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+                onCopy={preventQuestionCopy}
+                onCut={preventQuestionCopy}
+                className={`${QUESTION_NO_SELECT_CLASS} rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                   <div className="flex flex-wrap items-center gap-2">

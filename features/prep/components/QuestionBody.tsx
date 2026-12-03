@@ -1,7 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ClipboardEvent } from "react";
 import type { ParsedQuestionLang } from "@/features/prep/domain/questionParser";
+
+export const QUESTION_NO_SELECT_CLASS = "select-none";
+
+export function preventQuestionCopy(event: ClipboardEvent<HTMLElement>) {
+  event.preventDefault();
+}
 
 interface DiagramImageProps {
   imageUrl: string;

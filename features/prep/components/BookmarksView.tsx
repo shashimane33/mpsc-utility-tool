@@ -12,7 +12,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { BookmarkedQuestionItem } from "@/features/prep/repositories/studyToolsRepository";
 import type { AttemptLanguage } from "@/features/prep/repositories/attemptRepository";
-import { QuestionBody } from "@/features/prep/components/QuestionBody";
+import {
+  preventQuestionCopy,
+  QUESTION_NO_SELECT_CLASS,
+  QuestionBody,
+} from "@/features/prep/components/QuestionBody";
 
 interface BookmarksViewProps {
   initialItems: BookmarkedQuestionItem[];
@@ -240,7 +244,9 @@ export function BookmarksView({
             return (
               <article
                 key={item.bookmarkId}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6"
+                onCopy={preventQuestionCopy}
+                onCut={preventQuestionCopy}
+                className={`${QUESTION_NO_SELECT_CLASS} rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                   <div className="flex flex-wrap items-center gap-2">
