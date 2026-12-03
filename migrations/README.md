@@ -18,5 +18,6 @@ Never edit a migration file after it has been applied to QA or Production.
    `npx wrangler d1 migrations apply DB --remote --env production`
 
 4. Force apply migration 
-   `npx wrangler d1 execute DB --local --env qa --file=migrations/0011_seed_group_c_prelims_2025.sql`
-   `npx wrangler d1 execute DB --local --env qa --file=migrations/0010_seed_group_c_prelims_2024.sql`
+   `npx wrangler d1 execute DB --remote --env qa --file=migrations/0011_seed_group_c_prelims_2025.sql`
+   `npx wrangler d1 execute DB --remote --env qa --file=migrations/0011_seed_group_c_prelims_2025.sql`
+   `npx wrangler d1 execute DB --remote --env qa --file=migrations/0010_seed_group_c_prelims_2024.sql`
