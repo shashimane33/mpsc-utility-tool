@@ -69,12 +69,25 @@ export async function generateMetadata({
   return {
     title,
     description,
+    keywords: [
+      exam.title,
+      `MPSC ${groupLabel.en} ${stageLabel.en} ${exam.exam_year}`,
+      `MPSC ${groupLabel.en} ${exam.exam_year} question paper`,
+      "MPSC PYQ practice",
+    ],
     alternates: { canonical },
     openGraph: {
       title,
       description,
       url: canonical,
+      siteName: "MPSC.ai",
+      locale: "en_IN",
       type: "article",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
     },
   };
 }
@@ -111,26 +124,47 @@ export default async function PaperDetailPage({ params }: PaperDetailPageProps) 
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "MPSC Prep", item: "https://mpsc.ai/prep" },
+    "@graph": [
       {
-        "@type": "ListItem",
-        position: 2,
-        name: "Previous Year Papers",
-        item: "https://mpsc.ai/prep/previous-papers",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "MPSC Prep", item: "https://mpsc.ai/prep" },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Previous Year Papers",
+            item: "https://mpsc.ai/prep/previous-papers",
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: `${groupLabel.en} ${stageLabel.en}`,
+            item: `https://mpsc.ai${groupStageHref}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 4,
+            name: exam.title,
+            item: `https://mpsc.ai${canonicalPath}`,
+          },
+        ],
       },
       {
-        "@type": "ListItem",
-        position: 3,
-        name: `${groupLabel.en} ${stageLabel.en}`,
-        item: `https://mpsc.ai${groupStageHref}`,
-      },
-      {
-        "@type": "ListItem",
-        position: 4,
+        "@type": "Quiz",
         name: exam.title,
-        item: `https://mpsc.ai${canonicalPath}`,
+        url: `https://mpsc.ai${canonicalPath}`,
+        description: `Verified MPSC ${groupLabel.en} ${stageLabel.en} (${exam.exam_year}) previous year question paper with ${actual_question_count} questions and official +${exam.marks_positive_default}/-${exam.marks_negative_default} scoring.`,
+        inLanguage: ["mr-IN", "en-IN"],
+        educationalAlignment: {
+          "@type": "AlignmentObject",
+          educationalFramework: "MPSC",
+          targetName: `${groupLabel.en} ${stageLabel.en}`,
+        },
+        provider: {
+          "@type": "Organization",
+          name: "MPSC.ai",
+          url: "https://mpsc.ai",
+        },
       },
     ],
   };

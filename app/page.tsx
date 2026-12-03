@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { LockedLink } from "@/components/LockedLink";
 import { getPrepDb } from "@/features/prep/lib/getPrepDb";
 import {
@@ -9,6 +10,38 @@ import { ShowcaseCards } from "@/features/home/ShowcaseCards";
 import { UtilitiesMarquee } from "@/features/home/UtilitiesMarquee";
 
 export const revalidate = 3600;
+
+export const metadata: Metadata = {
+  title: "MPSC.ai — MPSC Group C Prelims PYQs, Practice Mode & Free Exam Tools",
+  description:
+    "Practice verified MPSC Group C Prelims previous year question papers in timed Exam Mode or instant-feedback Practice Mode with Marathi & English toggle, official +1.0/-0.25 marking, and Mistake Notebook.",
+  keywords: [
+    "MPSC Group C Prelims PYQ",
+    "MPSC Group C previous year papers",
+    "MPSC Prep",
+    "MPSC mock test online free",
+    "MPSC practice paper Marathi English",
+    "MPSC Combine Group C preparation",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "MPSC.ai — MPSC Group C Prelims PYQs & Exam Practice Platform",
+    description:
+      "Solve verified MPSC previous year papers in Marathi & English with official negative marking, subject analytics, and free browser-local tools.",
+    url: "/",
+    siteName: "MPSC.ai",
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MPSC.ai — MPSC Group C Prelims PYQs & Exam Practice",
+    description:
+      "Solve official MPSC Group C Prelims previous year papers in Marathi & English with +1.0/-0.25 scoring and Mistake Notebook.",
+  },
+};
 
 const PROOF_METRICS = [
   { label: "Verified Official Keys", dotClass: "bg-emerald-500" },
@@ -51,8 +84,56 @@ export default async function HomePage() {
     }
   }
 
+  const homeJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://mpsc.ai/#organization",
+        name: "MPSC.ai",
+        url: "https://mpsc.ai",
+        description:
+          "Bilingual Marathi and English MPSC Group C Prelims previous year question paper practice platform and aspirant utility suite.",
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://mpsc.ai/#website",
+        url: "https://mpsc.ai",
+        name: "MPSC.ai",
+        inLanguage: ["en-IN", "mr-IN"],
+        publisher: { "@id": "https://mpsc.ai/#organization" },
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://mpsc.ai/#mpsc-prep",
+        name: "MPSC Prep — Official Previous Year Papers & Practice",
+        url: "https://mpsc.ai/prep",
+        applicationCategory: "EducationalApplication",
+        operatingSystem: "Web",
+        inLanguage: ["en-IN", "mr-IN"],
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "INR",
+        },
+        featureList: [
+          "Official MPSC Group C Prelims Previous Year Question Papers",
+          "Timed Exam Mode and Instant-Feedback Practice Mode",
+          "Bilingual Marathi and English Question Toggle",
+          "Official +1.0 / -0.25 Negative Marking Engine",
+          "Custom PYQ Practice Builder, Mistake Notebook, and Subject Mastery Analytics",
+          "25-Question Free Guest Sample Mock Test without Sign-In",
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
+      />
       {/* Section 1: Kinetic Study Studio Split Hero + 5-Q Interactive PYQ Card */}
       <section className="bg-blueprint-light relative overflow-hidden border-b border-slate-200">
         <div

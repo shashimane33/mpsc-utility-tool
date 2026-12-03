@@ -34,12 +34,25 @@ export async function generateMetadata({
   return {
     title: `MPSC ${groupLabel.en} ${stageLabel.en} Previous Year Papers | MPSC.ai`,
     description: `Browse verified MPSC ${groupLabel.en} ${stageLabel.en} (${groupLabel.mr} ${stageLabel.mr}) previous year question papers with subject-wise breakdown and official marking scheme.`,
+    keywords: [
+      `MPSC ${groupLabel.en} ${stageLabel.en}`,
+      `MPSC ${groupLabel.en} PYQ`,
+      `MPSC ${groupLabel.en} ${stageLabel.en} question paper`,
+      `${groupLabel.mr} ${stageLabel.mr}`,
+    ],
     alternates: { canonical },
     openGraph: {
       title: `MPSC ${groupLabel.en} ${stageLabel.en} Previous Year Papers`,
       description: `Official MPSC ${groupLabel.en} ${stageLabel.en} PYQs with bilingual Marathi/English support.`,
       url: canonical,
+      siteName: "MPSC.ai",
+      locale: "en_IN",
       type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `MPSC ${groupLabel.en} ${stageLabel.en} Previous Year Papers | MPSC.ai`,
+      description: `Solve official MPSC ${groupLabel.en} ${stageLabel.en} previous year question papers in Marathi & English.`,
     },
   };
 }
