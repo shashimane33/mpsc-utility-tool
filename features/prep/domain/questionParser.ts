@@ -5,10 +5,16 @@ export interface MatchPair {
   rightText: string;
 }
 
+export interface MatchColumnHeader {
+  left: string;
+  right: string;
+}
+
 export interface ParsedQuestionLang {
   preamble?: string | null;
   question: string;
   matchPairs?: MatchPair[];
+  matchColumnHeaders?: MatchColumnHeader[];
   options: string[];
   isImageOptions: boolean;
 }
@@ -51,6 +57,41 @@ function parseMatchPairs(raw: unknown): MatchPair[] {
   return pairs;
 }
 
+function extractMatchColumnHeaders(
+  question: string,
+  hasMatchPairs: boolean
+): { cleanQuestion: string; matchColumnHeaders: MatchColumnHeader[] } {
+  if (!hasMatchPairs || !question.includes("\t")) {
+    return { cleanQuestion: question, matchColumnHeaders: [] };
+  }
+
+  const lines = question.split(/\r?\n/);
+  const remainingLines: string[] = [];
+  const matchColumnHeaders: MatchColumnHeader[] = [];
+
+  for (const line of lines) {
+    if (line.includes("\t")) {
+      const parts = line
+        .split(/\t+/)
+        .map((part) => part.trim())
+        .filter((part) => part.length > 0);
+      if (parts.length >= 2) {
+        matchColumnHeaders.push({
+          left: parts[0],
+          right: parts.slice(1).join(" "),
+        });
+        continue;
+      }
+    }
+    remainingLines.push(line);
+  }
+
+  return {
+    cleanQuestion: remainingLines.join("\n").trim(),
+    matchColumnHeaders,
+  };
+}
+
 export function parseQuestionLangJson(raw: string): ParsedQuestionLang {
   let parsed: RawLangPayload;
   try {
@@ -60,6 +101,7 @@ export function parseQuestionLangJson(raw: string): ParsedQuestionLang {
       preamble: null,
       question: "",
       matchPairs: [],
+      matchColumnHeaders: [],
       options: [],
       isImageOptions: false,
     };
@@ -70,16 +112,19 @@ export function parseQuestionLangJson(raw: string): ParsedQuestionLang {
       ? parsed.preamble.trim()
       : null;
 
-  const question =
+  const rawQuestion =
     typeof parsed.question === "string" ? parsed.question.trim() : "";
 
   const matchPairs = parseMatchPairs(parsed.match_pairs);
+  const { cleanQuestion: question, matchColumnHeaders } =
+    extractMatchColumnHeaders(rawQuestion, matchPairs.length > 0);
 
   if (!Array.isArray(parsed.options) || parsed.options.length === 0) {
     return {
       preamble,
       question,
       matchPairs,
+      matchColumnHeaders,
       options: [],
       isImageOptions: false,
     };
@@ -90,6 +135,7 @@ export function parseQuestionLangJson(raw: string): ParsedQuestionLang {
       preamble,
       question,
       matchPairs,
+      matchColumnHeaders,
       options: IMAGE_OPTION_LABELS,
       isImageOptions: true,
     };
@@ -103,6 +149,7 @@ export function parseQuestionLangJson(raw: string): ParsedQuestionLang {
     preamble,
     question,
     matchPairs,
+    matchColumnHeaders,
     options,
     isImageOptions: false,
   };

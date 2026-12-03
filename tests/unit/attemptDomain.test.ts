@@ -74,6 +74,60 @@ describe("questionParser", () => {
         rightText: "बार्डोली सत्याग्रह",
       },
     ]);
+    expect(parsed.matchColumnHeaders).toEqual([]);
+  });
+
+  it("extracts tab-separated match_pairs column headers from question text", () => {
+    const parsed = parseQuestionLangJson(
+      JSON.stringify({
+        question: "योग्य जोड्या लावा :\nगट 'A'\tगट 'B'",
+        match_pairs: [
+          {
+            left_label: "a",
+            left_text: "सॅलेमँडर",
+            right_label: "i",
+            right_text: "शीतरक्ती",
+          },
+        ],
+        options: ["1", "2", "3", "4"],
+      })
+    );
+    expect(parsed.question).toBe("योग्य जोड्या लावा :");
+    expect(parsed.matchColumnHeaders).toEqual([
+      { left: "गट 'A'", right: "गट 'B'" },
+    ]);
+  });
+
+  it("extracts multi-line tab-separated column headers and ignores tabs without match_pairs", () => {
+    const withPairs = parseQuestionLangJson(
+      JSON.stringify({
+        question:
+          "योग्य जोड्या लावा :\nयादी - I \t यादी - II\n(जिल्हे) \t (लिंगगुणोत्तर प्रमाण)\nपर्यायी उत्तरे :",
+        match_pairs: [
+          {
+            left_label: "a",
+            left_text: "पुणे",
+            right_label: "i",
+            right_text: "915",
+          },
+        ],
+        options: ["1", "2", "3", "4"],
+      })
+    );
+    expect(withPairs.question).toBe("योग्य जोड्या लावा :\nपर्यायी उत्तरे :");
+    expect(withPairs.matchColumnHeaders).toEqual([
+      { left: "यादी - I", right: "यादी - II" },
+      { left: "(जिल्हे)", right: "(लिंगगुणोत्तर प्रमाण)" },
+    ]);
+
+    const withoutPairs = parseQuestionLangJson(
+      JSON.stringify({
+        question: "Column A\tColumn B",
+        options: ["1", "2", "3", "4"],
+      })
+    );
+    expect(withoutPairs.question).toBe("Column A\tColumn B");
+    expect(withoutPairs.matchColumnHeaders).toEqual([]);
   });
 });
 

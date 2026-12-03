@@ -72,6 +72,7 @@ export function QuestionBody({
   stemClassName = "mt-4 whitespace-pre-line text-base leading-relaxed font-medium text-slate-900 sm:text-[17px]",
 }: QuestionBodyProps) {
   const matchPairs = content.matchPairs ?? [];
+  const matchColumnHeaders = content.matchColumnHeaders ?? [];
 
   return (
     <>
@@ -93,6 +94,41 @@ export function QuestionBody({
           data-testid="question-match-pairs"
           className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/50"
         >
+          {matchColumnHeaders.length > 0 && (
+            <div
+              data-testid="question-match-headers"
+              className="grid grid-cols-2 border-b border-slate-200 bg-slate-100/80 text-xs text-slate-900 sm:text-sm"
+            >
+              <div className="break-words border-r border-slate-200 px-3 py-2 font-semibold">
+                {matchColumnHeaders.map((header, idx) => (
+                  <div
+                    key={idx}
+                    className={
+                      idx > 0
+                        ? "mt-0.5 text-[11px] font-medium text-slate-600 sm:text-xs"
+                        : undefined
+                    }
+                  >
+                    {header.left}
+                  </div>
+                ))}
+              </div>
+              <div className="break-words px-3 py-2 font-semibold">
+                {matchColumnHeaders.map((header, idx) => (
+                  <div
+                    key={idx}
+                    className={
+                      idx > 0
+                        ? "mt-0.5 text-[11px] font-medium text-slate-600 sm:text-xs"
+                        : undefined
+                    }
+                  >
+                    {header.right}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           <table className="w-full table-fixed border-collapse text-left text-xs text-slate-800 sm:text-sm">
             <tbody className="divide-y divide-slate-200">
               {matchPairs.map((pair, idx) => (
