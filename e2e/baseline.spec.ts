@@ -81,7 +81,9 @@ test.describe("MPSC.ai baseline regression", () => {
     if (viewport && viewport.width >= 1024) {
       await expect(
         page
-          .locator('header a[href^="/auth/login"], header form[action="/api/auth/signout"]')
+          .locator(
+            'header a[href^="/auth/login"], header button[aria-label^="Account menu"], header form[action="/api/auth/signout"]'
+          )
           .first()
       ).toBeVisible();
     } else {
@@ -104,7 +106,7 @@ test.describe("MPSC.ai baseline regression", () => {
     page,
     request,
   }) => {
-    await page.goto("/prep", { waitUntil: "domcontentloaded" });
+    await page.goto("/prep", { waitUntil: "load" });
     const viewport = page.viewportSize();
 
     if (viewport && viewport.width >= 1024) {
@@ -112,10 +114,15 @@ test.describe("MPSC.ai baseline regression", () => {
         page.getByRole("complementary", { name: "Prep Workspace Sidebar" })
       ).toBeVisible();
       const toolsBtn = page.getByRole("button", { name: /Free Tools/i });
-      await toolsBtn.click();
-      await expect(
-        page.getByRole("menuitem", { name: "Photo Resizer" })
-      ).toBeVisible();
+      const photoResizerItem = page.getByRole("menuitem", {
+        name: "Photo Resizer",
+      });
+      await expect(async () => {
+        if (!(await photoResizerItem.isVisible().catch(() => false))) {
+          await toolsBtn.click();
+        }
+        await expect(photoResizerItem).toBeVisible({ timeout: 500 });
+      }).toPass({ timeout: 10_000 });
     } else {
       await expect(
         page.getByRole("navigation", { name: "MPSC Prep Navigation" })
@@ -138,7 +145,7 @@ test.describe("MPSC.ai baseline regression", () => {
   test("homepage interactive 5-Q hero widget and Start 15-Min Free Mock CTA @smoke", async ({
     page,
   }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "load" });
 
     const sampleCta = page
       .getByRole("link", { name: /Start 15-Min Free Mock/i })
@@ -148,12 +155,24 @@ test.describe("MPSC.ai baseline regression", () => {
 
     const quizCard = page.getByTestId("hero-mini-quiz-question");
     if (await quizCard.isVisible().catch(() => false)) {
-      await quizCard.getByRole("button", { name: "EN" }).click();
-      await quizCard.getByRole("button", { name: "MR" }).click();
+      const enBtn = quizCard.getByRole("button", { name: "EN", exact: true });
+      const mrBtn = quizCard.getByRole("button", { name: "MR", exact: true });
+      await expect(async () => {
+        if ((await enBtn.getAttribute("aria-pressed")) !== "true") {
+          await enBtn.click();
+        }
+        await expect(enBtn).toHaveAttribute("aria-pressed", "true", {
+          timeout: 500,
+        });
+      }).toPass({ timeout: 10_000 });
+      await mrBtn.click();
+      await expect(mrBtn).toHaveAttribute("aria-pressed", "true");
 
       const firstOption = quizCard.locator("div.space-y-2 button").first();
       await firstOption.click();
-      await expect(quizCard.getByText(/(\+1\.0|-0\.25)/)).toBeVisible();
+      const statusBanner = quizCard.getByRole("status");
+      await expect(statusBanner).toBeVisible();
+      await expect(statusBanner).toContainText(/(\+1\.0|-0\.25)/);
 
       await quizCard.getByRole("button", { name: /Next Question/i }).click();
       await expect(quizCard.getByText(/Question 2 of 5/i)).toBeVisible();

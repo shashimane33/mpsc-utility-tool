@@ -62,10 +62,33 @@ test.describe("Phase 6 Authenticated QA Suite (6A + 6B + 6C)", () => {
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth + 1);
 
     if (viewport && viewport.width >= 1024) {
-      const signOutBtn = page
-        .locator('header form[action="/api/auth/signout"] button')
+      const accountMenuBtn = page
+        .locator('header button[aria-label^="Account menu"]')
         .first();
-      await expect(signOutBtn).toBeVisible({ timeout: DEFAULT_ELEMENT_TIMEOUT });
+      await expect(accountMenuBtn).toBeVisible({
+        timeout: DEFAULT_ELEMENT_TIMEOUT,
+      });
+      const triggerBox = await accountMenuBtn.boundingBox();
+      expect(triggerBox).not.toBeNull();
+      expect(triggerBox!.x).toBeGreaterThanOrEqual(0);
+      expect(triggerBox!.x + triggerBox!.width).toBeLessThanOrEqual(
+        viewport.width
+      );
+
+      await waitAndClick(accountMenuBtn);
+      const accountMenu = page.getByRole("menu", {
+        name: "Account navigation",
+      });
+      await expect(accountMenu).toBeVisible({
+        timeout: DEFAULT_ELEMENT_TIMEOUT,
+      });
+
+      const signOutBtn = accountMenu
+        .locator('form[action="/api/auth/signout"] button')
+        .first();
+      await expect(signOutBtn).toBeVisible({
+        timeout: DEFAULT_ELEMENT_TIMEOUT,
+      });
       const box = await signOutBtn.boundingBox();
       expect(box).not.toBeNull();
       expect(box!.x).toBeGreaterThanOrEqual(0);

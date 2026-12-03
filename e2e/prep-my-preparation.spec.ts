@@ -25,7 +25,7 @@ test.describe("Step 6C — My Preparation security & responsive layout @regressi
   }) => {
     await page.goto("/prep", { waitUntil: "domcontentloaded" });
     await expect(
-      page.locator('a[href="/prep/my-preparation"]').first()
+      page.locator('a[href="/prep/my-preparation"]:visible').first()
     ).toBeVisible();
 
     const overflow = await page.evaluate(() => ({
