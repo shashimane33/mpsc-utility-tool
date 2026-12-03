@@ -62,7 +62,18 @@
           "pattern": "mpsc.ai",
           "custom_domain": true
         }
-      ]
+      ],
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 0.05
+        }
+      }
     },
     // QA Environment (Worker: mpsc-ai-qa, Branch: qa)
     "qa": {
@@ -93,7 +104,18 @@
           "pattern": "qa.mpsc.ai",
           "custom_domain": true
         }
-      ]
+      ],
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 0.25
+        }
+      }
     }
   }
 }
