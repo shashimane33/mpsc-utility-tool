@@ -12,10 +12,16 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
+.playwright/
 
 # next.js
 /.next/
 /out/
+
+# open-next
+/.open-next/
 
 # production
 /build
@@ -32,6 +38,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -42,3 +49,6 @@ next-env.d.ts
 
 # wrangler
 .wrangler/*
+
+# temp files
+/tmp/

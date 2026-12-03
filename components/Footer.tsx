@@ -1,87 +1,128 @@
-// components/Footer.tsx
 import React from 'react';
 import Link from 'next/link';
-import { ShieldCheck, Landmark } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-white mt-16">
+    <footer className="border-t border-slate-800/80 bg-[#0B0F19] text-slate-300">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Brand Column */}
-          <div className="md:col-span-5 space-y-3.5">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white">
-                <Landmark className="h-4 w-4" strokeWidth={2.3} />
-              </div>
-              <span className="text-lg font-black tracking-tight text-slate-950">
-                MPSC<span className="text-amber-600">.ai</span>
-              </span>
-              <span className="rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-700">
+          <div className="space-y-3.5 md:col-span-5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <BrandLogo variant="dark" size="sm" />
+              <span className="rounded-md border border-slate-700/80 bg-slate-800/70 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-300">
                 MAHARASHTRA ASPIRANT SUITE
               </span>
             </div>
 
-            <p className="text-xs sm:text-sm font-medium text-slate-700 max-w-sm leading-relaxed">
-              Precision client-side utilities and verified historical datasets built for Maharashtra Public Service Commission (Rajyaseva, Group B &amp; Group C) aspirants.
+            <p className="max-w-sm text-xs leading-relaxed font-medium text-slate-400 sm:text-sm">
+              Verified MPSC previous year papers, subject analytics, and
+              precision exam utilities built for Rajyaseva, Group B, and Group C
+              aspirants.
             </p>
 
-            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-800">
-              <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
-              <span>100% Browser Processing • Zero Server Uploads</span>
+            <div className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-800/70 bg-emerald-950/60 px-2.5 py-1.5 text-xs font-bold text-emerald-300">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+              <span>
+                100% browser-local utilities • Account-synced MPSC Prep progress
+              </span>
             </div>
           </div>
 
-          {/* Utilities Column */}
-          <div className="md:col-span-4 space-y-3">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-950">
-              MPSC Exam Utilities &amp; Data Hubs
+          {/* Middle Column: MPSC Prep & Utilities */}
+          <div className="space-y-3 md:col-span-4">
+            <h3 className="text-xs font-black uppercase tracking-wider text-white">
+              MPSC Prep &amp; Utilities
             </h3>
-            <div className="grid grid-cols-2 gap-2.5 text-xs sm:text-sm font-bold text-slate-700">
-              <Link href="/mpsc-cut-offs" className="hover:text-amber-600 transition-colors">
+            <div className="grid grid-cols-2 gap-2.5 text-xs font-semibold text-slate-400 sm:text-sm">
+              <Link
+                href="/prep"
+                className="transition-colors hover:text-[#FF6B00]"
+              >
+                MPSC Prep
+              </Link>
+              <Link
+                href="/prep/previous-papers"
+                className="transition-colors hover:text-white"
+              >
+                Previous Year Papers
+              </Link>
+              <Link
+                href="/mpsc-cut-offs"
+                className="transition-colors hover:text-white"
+              >
                 MPSC Cut-Off Explorer
               </Link>
-              <Link href="/mpsc-booklist" className="hover:text-amber-600 transition-colors">
+              <Link
+                href="/mpsc-booklist"
+                className="transition-colors hover:text-white"
+              >
                 Topper Marathi Booklist
               </Link>
-              <Link href="/omr-generator" className="hover:text-amber-600 transition-colors">
+              <Link
+                href="/omr-generator"
+                className="transition-colors hover:text-white"
+              >
                 Practice OMR PDF Sheet
               </Link>
-              <Link href="/photo-resizer" className="hover:text-amber-600 transition-colors">
+              <Link
+                href="/photo-resizer"
+                className="transition-colors hover:text-white"
+              >
                 Photo &amp; Sign Resizer
               </Link>
-              <Link href="/typing-simulator" className="hover:text-amber-600 transition-colors">
+              <Link
+                href="/typing-simulator"
+                className="transition-colors hover:text-white"
+              >
                 Remington Typing Test
               </Link>
-              <Link href="/eligibility-calculator" className="hover:text-amber-600 transition-colors">
+              <Link
+                href="/eligibility-calculator"
+                className="transition-colors hover:text-white"
+              >
                 Age Eligibility Calculator
               </Link>
             </div>
           </div>
 
-          {/* Platform & Compliance Column */}
-          <div className="md:col-span-3 space-y-3">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-950">
+          {/* Right Column: Platform & Compliance */}
+          <div className="space-y-3 md:col-span-3">
+            <h3 className="text-xs font-black uppercase tracking-wider text-white">
               Platform &amp; Compliance
             </h3>
-            <ul className="space-y-2.5 text-xs sm:text-sm font-bold text-slate-700">
+            <ul className="space-y-2.5 text-xs font-semibold text-slate-400 sm:text-sm">
               <li>
-                <Link href="/about" className="hover:text-amber-600 transition-colors">
+                <Link
+                  href="/about"
+                  className="transition-colors hover:text-white"
+                >
                   About MPSC.ai
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-amber-600 transition-colors">
+                <Link
+                  href="/contact"
+                  className="transition-colors hover:text-white"
+                >
                   Contact &amp; Sponsorships
                 </Link>
               </li>
               <li>
-                <Link href="/privacy-policy" className="hover:text-amber-600 transition-colors">
+                <Link
+                  href="/privacy-policy"
+                  className="transition-colors hover:text-white"
+                >
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms-of-service" className="hover:text-amber-600 transition-colors">
+                <Link
+                  href="/terms-of-service"
+                  className="transition-colors hover:text-white"
+                >
                   Terms of Service
                 </Link>
               </li>
@@ -89,10 +130,14 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-600">
-          <p>© 2026 MPSC.ai. Independently engineered for Maharashtra civil services aspirants.</p>
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-6 text-xs font-medium text-slate-500 sm:flex-row">
           <p>
-            Not affiliated with the official mpsc.gov.in portal. All cut-offs sourced from official commission result PDFs.
+            © 2026 MPSC.ai. Independently engineered for Maharashtra civil
+            services aspirants.
+          </p>
+          <p>
+            Not affiliated with the official mpsc.gov.in portal. All cut-offs
+            sourced from official commission result PDFs.
           </p>
         </div>
       </div>

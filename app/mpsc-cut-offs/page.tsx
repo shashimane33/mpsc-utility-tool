@@ -1,10 +1,12 @@
 // app/mpsc-cut-offs/page.tsx
 import React from 'react';
 import type { Metadata } from 'next';
-import { BarChart3, ShieldCheck } from 'lucide-react';
+import { UtilityPageHeader } from '@/components/UtilityPageHeader';
 import CutoffExplorerClient from '@/components/CutoffExplorer';
 import ToolLinkMesh from '@/components/ToolLinkMesh';
 import AdSpace from '@/components/AdSpace';
+
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: 'MPSC Cut-Off Explorer (2021–2026) | Rajyaseva, PSI, STI, ASO & Group C Trends',
@@ -39,40 +41,19 @@ export default function CutoffsPage() {
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-8">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <div className="bg-blueprint-light min-h-screen">
+      <main className="mx-auto max-w-7xl space-y-8 px-4 py-6 sm:px-6 lg:px-8">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
 
-      {/* Standardized Enterprise Page Header */}
-      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
-        <div className="flex items-start gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-card text-brand shadow-2xs mt-0.5">
-            <BarChart3 className="h-5 w-5" strokeWidth={2.2} />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">
-              MPSC Historical Cut-Off &amp; Vacancy Explorer
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm font-medium text-muted max-w-3xl leading-relaxed">
-              Compare official category-wise qualifying marks against total declared vacancies across MPSC Rajyaseva (200M), Combined Group B Prelims (100M), and Mains Final Merit Lists (400M).
-            </p>
-          </div>
-        </div>
-
-        <div className="hidden md:flex items-center gap-2.5 rounded-xl border border-slate-200 bg-card px-4 py-2.5 shadow-2xs shrink-0">
-          <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
-          <div className="text-left">
-            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-muted">
-              Verified Source
-            </span>
-            <span className="text-xs font-extrabold text-ink">
-              Official MPSC Result PDFs
-            </span>
-          </div>
-        </div>
-      </header>
+        <UtilityPageHeader
+          title="MPSC Historical Cut-Off & Vacancy Explorer"
+          subtitle="Compare official category-wise qualifying marks against declared vacancies across Rajyaseva, Combined Group B, and Mains Merit Lists."
+          badge="Verified Official Data"
+          badgeVariant="verified"
+        />
 
       {/* Interactive Client Engine */}
       <div className="min-h-[640px]">
@@ -120,6 +101,7 @@ export default function CutoffsPage() {
 
       <ToolLinkMesh currentPath="/mpsc-cut-offs" />
       <AdSpace />
-    </main>
+      </main>
+    </div>
   );
 }

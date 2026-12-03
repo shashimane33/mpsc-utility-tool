@@ -1,0 +1,48 @@
+name: QA Post-Deploy E2E
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+concurrency:
+  group: qa-post-deploy-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e-qa:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       (github.event.deployment.environment == 'qa' ||
+        github.event.deployment.environment == 'Preview'))
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright E2E tests against qa.mpsc.ai
+        run: npm run test:e2e
+        env:
+          CI: "true"
+          E2E_BASE_URL: https://qa.mpsc.ai
+          E2E_SKIP_WEBSERVER: "1"
+          E2E_TEST_EMAIL: "mpsctest+qa1@gmail.com"
+          E2E_TEST_PASSWORD: "mpsctest@123"
+          E2E_TEST2_EMAIL: "mpsctest+qa2@gmail.com"
+          E2E_TEST2_PASSWORD: "mpsctest@123"

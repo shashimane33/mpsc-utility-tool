@@ -56,7 +56,7 @@ export default function EligibilityForm({ profile, onChange, onReset }: Props) {
               aria-label="Birth Day"
               value={profile.dobDay}
               onChange={(e) => onChange({ dobDay: e.target.value })}
-              className="w-full rounded-lg border border-slate-200 bg-surface px-3 py-2 text-sm font-semibold text-ink focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-surface px-3 py-2 text-sm font-semibold text-ink focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
             >
               <option value="">Day</option>
               {DAYS.map((d) => (
@@ -68,7 +68,7 @@ export default function EligibilityForm({ profile, onChange, onReset }: Props) {
               aria-label="Birth Month"
               value={profile.dobMonth}
               onChange={(e) => onChange({ dobMonth: e.target.value })}
-              className="w-full rounded-lg border border-slate-200 bg-surface px-3 py-2 text-sm font-semibold text-ink focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-surface px-3 py-2 text-sm font-semibold text-ink focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
             >
               <option value="">Month</option>
               {MONTHS.map((m) => (
@@ -80,7 +80,7 @@ export default function EligibilityForm({ profile, onChange, onReset }: Props) {
               aria-label="Birth Year"
               value={profile.dobYear}
               onChange={(e) => onChange({ dobYear: e.target.value })}
-              className="w-full rounded-lg border border-slate-200 bg-surface px-3 py-2 text-sm font-semibold text-ink focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-surface px-3 py-2 text-sm font-semibold text-ink focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
             >
               <option value="">Year</option>
               {YEARS.map((y) => (
@@ -103,7 +103,7 @@ export default function EligibilityForm({ profile, onChange, onReset }: Props) {
                   key={g}
                   type="button"
                   onClick={() => onChange({ gender: g })}
-                  className={`rounded-lg py-1.5 text-xs font-bold capitalize transition-all ${
+                  className={`min-h-[44px] rounded-lg py-1.5 text-xs font-bold capitalize transition-all ${
                     active
                       ? 'bg-card text-brand shadow-sm border border-slate-200/80'
                       : 'text-muted hover:text-ink'

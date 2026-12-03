@@ -1,12 +1,13 @@
 // app/mpsc-booklist/page.tsx
 import React from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { BookMarked, ShieldCheck, BarChart3, FileText, Crop, ArrowUpRight } from 'lucide-react';
+import { UtilityPageHeader } from '@/components/UtilityPageHeader';
 import BooklistExplorerClient from '@/components/BooklistExplorer';
 import rawBooks from '@/data/mpscBooklist.json';
 import ToolLinkMesh from '@/components/ToolLinkMesh';
 import AdSpace from '@/components/AdSpace';
+
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: 'MPSC Toppers Booklist in Marathi (2026) | राज्यसेवा व कम्बाईन पुस्तकांची यादी',
@@ -77,44 +78,24 @@ export default function MpscBooklistPage() {
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-8">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+    <div className="bg-blueprint-light min-h-screen">
+      <main className="mx-auto max-w-7xl space-y-8 px-4 py-6 sm:px-6 lg:px-8">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
 
-      {/* Standardized Enterprise Page Header */}
-      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
-        <div className="flex items-start gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-card text-brand shadow-2xs mt-0.5">
-            <BookMarked className="h-5 w-5" strokeWidth={2.2} />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">
-              MPSC Toppers Booklist (अधिकारी झालेले विद्यार्थी वाचतात तीच पुस्तके)
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm font-medium text-muted max-w-3xl leading-relaxed">
-              राज्यसेवा (DC, DySP, तहसीलदार) आणि कम्बाईन गट-ब व क (PSI, STI, ASO, लिपिक) परीक्षेसाठी १००% टॉपर्सनी शिफारस केलेली प्रमाणित मराठी संदर्भ पुस्तके आणि त्यांच्या लेटेस्ट आवृत्त्या.
-            </p>
-          </div>
-        </div>
-
-        <div className="hidden md:flex items-center gap-2.5 rounded-xl border border-slate-200 bg-card px-4 py-2.5 shadow-2xs shrink-0">
-          <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
-          <div className="text-left">
-            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-muted">
-              Medium &amp; Edition
-            </span>
-            <span className="text-xs font-extrabold text-ink">
-              100% मराठी माध्यम • Latest Editions
-            </span>
-          </div>
-        </div>
-      </header>
+        <UtilityPageHeader
+          title="MPSC Toppers Booklist (अधिकारी झालेले विद्यार्थी वाचतात तीच पुस्तके)"
+          subtitle="राज्यसेवा (DC, DySP, तहसीलदार) आणि कम्बाईन गट-ब व क परीक्षेसाठी टॉपर्सनी शिफारस केलेली प्रमाणित मराठी संदर्भ पुस्तके."
+          badge="Verified Official Data"
+          badgeVariant="verified"
+          titleClassName="font-devanagari"
+        />
 
       {/* Interactive Booklist Client Engine */}
       <div className="min-h-[680px]">
@@ -162,6 +143,7 @@ export default function MpscBooklistPage() {
 
       <ToolLinkMesh currentPath="/mpsc-booklist" />
       <AdSpace />
-    </main>
+      </main>
+    </div>
   );
 }

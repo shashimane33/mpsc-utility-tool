@@ -1,68 +1,121 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "mpsc-ai",
+  "name": "mpsc-ai-local",
   "main": ".open-next/worker.js",
   "compatibility_date": "2024-12-30",
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  "keep_vars": true,
   "preview_urls": false,
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // Safe non-production default for local dev and unflagged Wrangler commands.
+  // Production D1 ('marvel') and 'mpsc.ai' exist only inside env.production.
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "marvel",
-      "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
+      "database_name": "marvel-qa",
+      "database_id": "84bc1d24-acf0-4d79-afa4-395756c0a248",
+      "migrations_dir": "migrations"
     }
   ],
   "previews": {
     "d1_databases": [
       {
         "binding": "DB",
-        "database_name": "marvel",
-        "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
+        "database_name": "marvel-qa",
+        "database_id": "84bc1d24-acf0-4d79-afa4-395756c0a248",
+        "migrations_dir": "migrations"
       }
     ]
   },
-  "routes": [
-    { "pattern": "mpsc.ai", "custom_domain": true },
-    { "pattern": "qa.mpsc.ai", "custom_domain": true }
-  ],
-  // Production Environment (Triggered by 'main' branch)
   "env": {
+    // Production Environment (Worker: mpsc-ai, Branch: main)
     "production": {
+      "name": "mpsc-ai",
+      "vars": {
+        "NEXT_PUBLIC_SITE_URL": "https://mpsc.ai"
+      },
       "d1_databases": [
         {
           "binding": "DB",
           "database_name": "marvel",
-          "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
+          "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1",
+          "migrations_dir": "migrations"
         }
       ],
+      "previews": {
+        "d1_databases": [
+          {
+            "binding": "DB",
+            "database_name": "marvel-qa",
+            "database_id": "84bc1d24-acf0-4d79-afa4-395756c0a248",
+            "migrations_dir": "migrations"
+          }
+        ]
+      },
       "routes": [
         {
-          "pattern": "mpsc.ai/*",
-          "zone_name": "mpsc.ai"
+          "pattern": "mpsc.ai",
+          "custom_domain": true
         }
-      ]
+      ],
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 0.05
+        }
+      }
     },
-    // QA Environment (Triggered by 'qa' branch)
+    // QA Environment (Worker: mpsc-ai-qa, Branch: qa)
     "qa": {
+      "name": "mpsc-ai-qa",
+      "vars": {
+        "NEXT_PUBLIC_SITE_URL": "https://qa.mpsc.ai"
+      },
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "marvel",
-          "database_id": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
+          "database_name": "marvel-qa",
+          "database_id": "84bc1d24-acf0-4d79-afa4-395756c0a248",
+          "migrations_dir": "migrations"
         }
       ],
+      "previews": {
+        "d1_databases": [
+          {
+            "binding": "DB",
+            "database_name": "marvel-qa",
+            "database_id": "84bc1d24-acf0-4d79-afa4-395756c0a248",
+            "migrations_dir": "migrations"
+          }
+        ]
+      },
       "routes": [
         {
-          "pattern": "qa.mpsc.ai/*",
-          "zone_name": "mpsc.ai"
+          "pattern": "qa.mpsc.ai",
+          "custom_domain": true
         }
-      ]
+      ],
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 0.25
+        }
+      }
     }
   }
 }

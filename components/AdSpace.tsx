@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight, CheckCircle, Sparkles, ShieldCheck, FileCheck2, BookOpen, Crop, GraduationCap } from 'lucide-react';
+import { ArrowUpRight, CheckCircle, Sparkles, FileCheck2, BookOpen, Crop, GraduationCap } from 'lucide-react';
 import { ACTIVE_SPONSOR } from '@/config/sponsor';
 
 export type CampaignId = 'photo-resizer' | 'mpsc-booklist' | 'omr-generator' | 'coaching-sponsor';
@@ -133,9 +134,12 @@ export default function AdSpace({ campaignId }: AdSpaceProps) {
         <div className="flex items-start gap-4 sm:gap-5 max-w-3xl">
           <div className="shrink-0 pt-1">
             {activeCampaign.logoSrc && !imgError ? (
-              <img
+              <Image
                 src={activeCampaign.logoSrc}
                 alt={activeCampaign.sponsorName}
+                width={80}
+                height={80}
+                unoptimized
                 onError={() => setImgError(true)}
                 className="w-20 h-20 sm:w-20 sm:h-20 rounded-2xl object-cover bg-white/90 border border-white/30 p-2 shadow-lg"
               />
