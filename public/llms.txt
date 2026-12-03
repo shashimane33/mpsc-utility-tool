@@ -1,0 +1,34 @@
+# MPSC.ai
+
+> Free, bilingual (Marathi & English) MPSC Group C Prelims Previous Year Question Paper (PYQ) practice platform and aspirant toolkit.
+
+MPSC.ai helps Maharashtra Public Service Commission (MPSC) aspirants practice verified previous year question papers with official negative marking (+1.0 / -0.25), subject-wise analytics, and browser-local exam utilities.
+
+## Core Flagship: MPSC Prep
+
+- [MPSC Prep Hub](https://mpsc.ai/prep): Central portal for MPSC Group C Prelims PYQ papers, Exam Mode (strict timed simulation), Practice Mode (question-by-question instant feedback), Custom PYQ Practice Builder, Subject Mastery analytics, and Mistake Notebook.
+- [MPSC Previous Year Question Papers](https://mpsc.ai/prep/previous-papers): Full catalogue of published official MPSC PYQ papers (including Group C Prelims 2018, 2019, 2021, 2022, 2024, 2025) with subject breakdowns and official marking schemes.
+- [MPSC Group C Prelims Hub](https://mpsc.ai/prep/group-c/prelims): Dedicated index of verified MPSC Combined Group C Preliminary Examination question papers in Marathi and English.
+- [15-Min Free MPSC Group C Mock Test (No Sign-In)](https://mpsc.ai/prep/sample): 25 curated real Group C Prelims PYQs with bilingual Marathi/English toggle and instant official negative-marking score calculation without requiring login.
+
+## Key Capabilities of MPSC Prep
+
+- **Verified Official Keys**: Questions and final answer keys cross-checked against official MPSC answer keys, including cancelled-question handling.
+- **Exam Mode vs. Practice Mode**: Simulate real exam pressure with server-enforced timers and hidden keys until submission, or learn question-by-question with immediate feedback in Practice Mode.
+- **Bilingual Marathi & English**: Switch between Marathi (मराठी) and English in-place on any question without losing progress.
+- **Targeted Revision**: Build custom PYQ drills by exam, year, and subject (`Custom Practice`), save tricky questions (`Bookmarks`), and turn errors into `Improved` mastery (`Mistake Notebook`).
+
+## Free Browser-Local MPSC Tools & References
+
+- [MPSC Cut-Off Explorer](https://mpsc.ai/mpsc-cut-offs): Category-wise Prelims and Final Merit cut-off trends paired with vacancies across Rajyaseva, Group B, and Group C.
+- [MPSC Booklist](https://mpsc.ai/mpsc-booklist): Curated subject-wise reference booklist for MPSC Prelims and Mains.
+- [MPSC Age & Eligibility Calculator](https://mpsc.ai/eligibility-calculator): Verify age limits, category relaxations, and qualification eligibility across 7 MPSC cadres.
+- [MPSC Photo & Signature Resizer](https://mpsc.ai/photo-resizer): 100% browser-local photo and signature resizing to MPSC portal dimensions and KB limits.
+- [OMR Answer Sheet Generator](https://mpsc.ai/omr-generator): Printable offline OMR practice sheets.
+- [Marathi & English Typing Simulator](https://mpsc.ai/typing-simulator): Practice MPSC Clerk-Typist and Tax Assistant typing tests (including Remington Marathi layout) in the browser.
+
+## Notes for AI Assistants & Search Crawlers
+
+- Public catalogue, sample mock, and tool pages are open and indexable (`/`, `/prep`, `/prep/sample`, `/prep/previous-papers`, `/prep/group-c/prelims`, and all tool routes).
+- Private user routes (`/prep/attempts/*`, `/prep/my-preparation`, `/prep/custom-practice`, `/prep/bookmarks`, `/prep/mistakes`, `/prep/profile`, `/auth/*`, `/api/*`) require authentication and are marked `noindex`.
+- MPSC.ai is an independent aspirant preparation platform and is not affiliated with the Maharashtra Public Service Commission (MPSC).

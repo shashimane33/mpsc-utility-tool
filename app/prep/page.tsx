@@ -12,13 +12,58 @@ import {
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "MPSC Prep — Official Previous Year Papers & Practice | MPSC.ai",
+  title: "MPSC Prep — Group C Prelims PYQ Papers & Mock Practice | MPSC.ai",
   description:
-    "Practice verified MPSC Previous Year Question Papers in Exam and Practice modes with bilingual Marathi/English support, subject breakdown, and mistake tracking.",
+    "Practice verified MPSC Group C Prelims previous year question papers (2018–2025) in timed Exam Mode or Practice Mode with bilingual Marathi/English toggle, official +1.0/-0.25 negative marking, and Mistake Notebook.",
+  keywords: [
+    "MPSC Group C Prelims PYQ",
+    "MPSC Group C previous year papers",
+    "MPSC Prep",
+    "MPSC Combine Group C practice test",
+    "MPSC PYQ mock test Marathi English",
+  ],
   alternates: {
     canonical: "/prep",
   },
+  openGraph: {
+    title: "MPSC Prep — Official Group C Prelims PYQs & Practice",
+    description:
+      "Solve verified MPSC Group C Prelims previous year papers in Marathi & English with Exam Mode, Practice Mode, Custom PYQ Drills, and Mistake Notebook.",
+    url: "/prep",
+    siteName: "MPSC.ai",
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MPSC Prep — Official Group C Prelims PYQs & Practice | MPSC.ai",
+    description:
+      "Practice official MPSC Group C Prelims papers in Marathi & English with +1.0/-0.25 scoring and Mistake Notebook.",
+  },
 };
+
+const PREP_HUB_FAQS = [
+  {
+    question: "Where can I practice MPSC Group C Prelims previous year question papers online?",
+    answer:
+      "On MPSC.ai/prep, you can solve verified MPSC Combined Group C Prelims previous year question papers in both timed Exam Mode (with strict answer-key hiding until submission) and instant-feedback Practice Mode.",
+  },
+  {
+    question: "Are MPSC Prep question papers available in both Marathi and English?",
+    answer:
+      "Yes. Every published paper and the 25-question free mock test support instant in-place Marathi (मराठी) and English language switching without resetting your selected answers.",
+  },
+  {
+    question: "How is negative marking calculated in MPSC Group C Prelims practice?",
+    answer:
+      "MPSC Prep applies official MPSC scoring: +1.0 mark for each correct answer, -0.25 mark penalty for each incorrect answer, and 0 marks for unattempted or officially cancelled questions.",
+  },
+  {
+    question: "Can I try a free MPSC Group C mock test without creating an account?",
+    answer:
+      "Yes. You can start the 15-minute Free Mock Test (/prep/sample) with 25 real MPSC Group C Prelims PYQs immediately without signing in.",
+  },
+] as const;
 
 export default async function PrepHubPage() {
   const db = await getPrepDb();
@@ -32,8 +77,37 @@ export default async function PrepHubPage() {
     }
   }
 
+  const prepHubJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: "MPSC Prep — Official Previous Year Papers & Practice",
+        url: "https://mpsc.ai/prep",
+        description:
+          "Official MPSC Group C Prelims previous year question papers, timed Exam Mode, Practice Mode, Custom PYQ Practice Builder, and Mistake Notebook.",
+        inLanguage: ["en-IN", "mr-IN"],
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: PREP_HUB_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
+      },
+    ],
+  };
+
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(prepHubJsonLd) }}
+      />
       {/* Hero */}
       <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs sm:p-6">
         <div className="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200/80">
@@ -262,6 +336,25 @@ export default async function PrepHubPage() {
             })}
           </div>
         )}
+      </section>
+
+      {/* SEO & Aspirant FAQ */}
+      <section className="mt-8 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs sm:p-6">
+        <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
+          Frequently Asked Questions — MPSC Group C Prelims PYQs
+        </h2>
+        <dl className="mt-4 divide-y divide-slate-100">
+          {PREP_HUB_FAQS.map((faq) => (
+            <div key={faq.question} className="py-3.5 first:pt-0 last:pb-0">
+              <dt className="text-sm font-bold text-slate-900">
+                {faq.question}
+              </dt>
+              <dd className="mt-1 text-sm leading-relaxed text-slate-600">
+                {faq.answer}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
     </main>
   );
