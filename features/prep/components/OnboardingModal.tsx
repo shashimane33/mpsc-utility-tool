@@ -153,6 +153,15 @@ export function OnboardingModal() {
   }
 
   async function handleSkip() {
+    if (step === 2) {
+      await submitOnboarding({
+        fullName: fullName.trim() || null,
+        targetExams,
+        attemptYear,
+        onboardingCompleted: true,
+      });
+      return;
+    }
     await submitOnboarding({ onboardingCompleted: true });
   }
 
