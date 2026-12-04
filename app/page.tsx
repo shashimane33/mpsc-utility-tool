@@ -1,11 +1,26 @@
 import type { Metadata } from "next";
 import { LockedLink } from "@/components/LockedLink";
+import {
+  GROUP_C_SPOTLIGHT_CONFIG,
+  SHOW_GROUP_C_SPOTLIGHT,
+} from "@/config/groupCSpotlight";
 import { getPrepDb } from "@/features/prep/lib/getPrepDb";
 import {
   getHeroPreviewQuestions,
   type HeroPreviewQuestion,
 } from "@/features/prep/repositories/heroPreviewRepository";
+import {
+  listPublishedExamsByGroupStage,
+  type PublishedExamSummary,
+} from "@/features/prep/repositories/catalogueRepository";
+import {
+  getPublicCustomPracticeMetadata,
+  MAX_CUSTOM_PRACTICE_QUESTIONS,
+  type PublicCustomPracticeMetadata,
+} from "@/features/prep/repositories/customPracticeRepository";
+import { GroupCSpotlightSection } from "@/features/home/GroupCSpotlightSection";
 import { HeroMiniQuiz } from "@/features/home/HeroMiniQuiz";
+import { HomeCustomDrillBuilder } from "@/features/home/HomeCustomDrillBuilder";
 import { ShowcaseCards } from "@/features/home/ShowcaseCards";
 import { UtilitiesMarquee } from "@/features/home/UtilitiesMarquee";
 
@@ -75,12 +90,39 @@ function ProofMetricsTrack({ hidden }: { hidden?: boolean }) {
 export default async function HomePage() {
   const db = await getPrepDb();
   let previewQuestions: HeroPreviewQuestion[] = [];
+  let groupCPrelimsPapers: PublishedExamSummary[] = [];
+  let publicCustomMeta: PublicCustomPracticeMetadata = {
+    examGroups: [],
+    years: [],
+    subjects: [],
+    cells: [],
+    maxQuestionsPerSession: MAX_CUSTOM_PRACTICE_QUESTIONS,
+  };
+
   if (db) {
     try {
-      previewQuestions = await getHeroPreviewQuestions(db);
+      const [previews, spotlightData] = await Promise.all([
+        getHeroPreviewQuestions(db),
+        SHOW_GROUP_C_SPOTLIGHT
+          ? Promise.all([
+              listPublishedExamsByGroupStage(
+                db,
+                GROUP_C_SPOTLIGHT_CONFIG.examCode,
+                GROUP_C_SPOTLIGHT_CONFIG.stage
+              ),
+              getPublicCustomPracticeMetadata(db),
+            ])
+          : Promise.resolve(null),
+      ]);
+      previewQuestions = previews;
+      if (spotlightData) {
+        groupCPrelimsPapers = spotlightData[0];
+        publicCustomMeta = spotlightData[1];
+      }
     } catch {
       // Unmigrated local Wrangler D1 during CI build
       previewQuestions = [];
+      groupCPrelimsPapers = [];
     }
   }
 
@@ -218,7 +260,17 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Section 2: Deep Obsidian Showcase Band */}
+      {SHOW_GROUP_C_SPOTLIGHT && (
+        <>
+          {/* Section 2: Group C Prelims 6-Paper Spotlight (Dark #0B1120) */}
+          <GroupCSpotlightSection papers={groupCPrelimsPapers} />
+
+          {/* Section 3: Interactive Custom PYQ Drill Builder (Light #FAF9F6) */}
+          <HomeCustomDrillBuilder initialPublicMeta={publicCustomMeta} />
+        </>
+      )}
+
+      {/* Section 4: Deep Obsidian Showcase Band */}
       <section
         aria-labelledby="obsidian-showcase-heading"
         className="bg-blueprint-dark py-14 text-white lg:py-16"

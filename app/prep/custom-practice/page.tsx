@@ -12,6 +12,11 @@ import { getPrepDb } from "@/features/prep/lib/getPrepDb";
 import { isPrepFeatureEnabled } from "@/features/prep/repositories/featureFlagRepository";
 import { getCustomPracticeMetadata } from "@/features/prep/repositories/customPracticeRepository";
 import { CustomPracticeBuilder } from "@/features/prep/components/CustomPracticeBuilder";
+import {
+  buildCustomPracticeQueryString,
+  parseCustomPracticeSearchParams,
+  type CustomPracticeRouteSearchParams,
+} from "@/features/prep/domain/customPracticeFilters";
 
 export const dynamic = "force-dynamic";
 
@@ -23,11 +28,16 @@ export const metadata: Metadata = {
 export default async function CustomPracticePage({
   searchParams,
 }: {
-  searchParams: Promise<{ subject?: string | string[] }>;
+  searchParams: Promise<CustomPracticeRouteSearchParams>;
 }) {
+  const resolvedParams = await searchParams;
   const user = await getAuthenticatedPrepUser();
   if (!user) {
-    redirect(`/auth/login?next=${encodeURIComponent("/prep/custom-practice")}`);
+    const qs = buildCustomPracticeQueryString(resolvedParams);
+    const nextPath = qs
+      ? `/prep/custom-practice?${qs}`
+      : "/prep/custom-practice";
+    redirect(`/auth/login?next=${encodeURIComponent(nextPath)}`);
   }
 
   const db = await getPrepDb();
@@ -65,19 +75,15 @@ export default async function CustomPracticePage({
   }
 
   const meta = await getCustomPracticeMetadata(db, user.id);
-  const resolvedParams = await searchParams;
-  const rawSubject = Array.isArray(resolvedParams.subject)
-    ? resolvedParams.subject[0]
-    : resolvedParams.subject;
-  const initialSubject =
-    typeof rawSubject === "string" && rawSubject.trim()
-      ? rawSubject.trim()
-      : undefined;
+  const initialFilters = parseCustomPracticeSearchParams(
+    resolvedParams,
+    meta.maxQuestionsPerSession
+  );
 
   return (
     <CustomPracticeBuilder
       initialMeta={meta}
-      initialSubject={initialSubject}
+      initialFilters={initialFilters}
     />
   );
 }

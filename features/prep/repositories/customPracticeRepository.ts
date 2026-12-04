@@ -48,6 +48,23 @@ export interface CustomPracticePoolCell {
   unseenCount: number;
 }
 
+export interface PublicCustomPracticePoolCell {
+  examCode: string;
+  stage: string;
+  examYear: number;
+  subject: string;
+  eligibleCount: number;
+  unseenCount: null;
+}
+
+export interface PublicCustomPracticeMetadata {
+  examGroups: CustomPracticeExamGroupOption[];
+  years: number[];
+  subjects: string[];
+  cells: PublicCustomPracticePoolCell[];
+  maxQuestionsPerSession: number;
+}
+
 export interface CustomPracticeSavedFilters {
   examCode: string | null;
   stage: string | null;
@@ -250,6 +267,97 @@ export async function listActiveCustomAttempts(
   });
 }
 
+function buildCustomPracticeMatrix<
+  TRow extends {
+    exam_code: string;
+    stage: string;
+    exam_year: number;
+    subject: string;
+    eligible_count: number;
+  },
+  TCell,
+>(
+  rawCells: TRow[],
+  mapCell: (row: TRow) => TCell
+): {
+  examGroups: CustomPracticeExamGroupOption[];
+  years: number[];
+  subjects: string[];
+  cells: TCell[];
+} {
+  const groupMap = new Map<string, CustomPracticeExamGroupOption>();
+  const yearSet = new Set<number>();
+  const subjectSet = new Set<string>();
+  const cells: TCell[] = [];
+
+  for (const row of rawCells) {
+    const groupKey = `${row.exam_code}::${row.stage}`;
+    if (!groupMap.has(groupKey)) {
+      groupMap.set(groupKey, {
+        examCode: row.exam_code,
+        stage: row.stage,
+      });
+    }
+    yearSet.add(row.exam_year);
+    subjectSet.add(row.subject);
+    cells.push(mapCell(row));
+  }
+
+  return {
+    examGroups: Array.from(groupMap.values()).sort((a, b) =>
+      `${a.examCode}:${a.stage}`.localeCompare(`${b.examCode}:${b.stage}`)
+    ),
+    years: Array.from(yearSet).sort((a, b) => b - a),
+    subjects: Array.from(subjectSet).sort((a, b) => a.localeCompare(b)),
+    cells,
+  };
+}
+
+/**
+ * Returns public, cache-safe Custom PYQ Practice filter counts (without user-specific
+ * unseen counts or active attempts) for homepage ISR rendering.
+ * Never selects `correct_option`.
+ */
+export async function getPublicCustomPracticeMetadata(
+  db: D1DatabaseLike
+): Promise<PublicCustomPracticeMetadata> {
+  const rawCells = await queryAll<{
+    exam_code: string;
+    stage: string;
+    exam_year: number;
+    subject: string;
+    eligible_count: number;
+  }>(
+    db,
+    `SELECT
+       e.exam_code,
+       e.stage,
+       e.exam_year,
+       q.subject,
+       COUNT(*) AS eligible_count
+     FROM pyq_questions q
+     INNER JOIN pyq_exams e ON e.id = q.exam_id
+     WHERE e.publication_status = 'published'
+       AND q.is_canceled = 0
+     GROUP BY e.exam_code, e.stage, e.exam_year, q.subject
+     ORDER BY e.exam_year DESC, q.subject ASC`
+  );
+
+  const matrix = buildCustomPracticeMatrix(rawCells, (row) => ({
+    examCode: row.exam_code,
+    stage: row.stage,
+    examYear: row.exam_year,
+    subject: row.subject,
+    eligibleCount: Number(row.eligible_count ?? 0),
+    unseenCount: null,
+  }));
+
+  return {
+    ...matrix,
+    maxQuestionsPerSession: MAX_CUSTOM_PRACTICE_QUESTIONS,
+  };
+}
+
 /**
  * Returns the complete Custom PYQ Practice filter matrix + active sessions in a
  * single server call so client filter changes need zero extra API round-trips.
@@ -296,40 +404,19 @@ export async function getCustomPracticeMetadata(
     [userId]
   );
 
-  const groupMap = new Map<string, CustomPracticeExamGroupOption>();
-  const yearSet = new Set<number>();
-  const subjectSet = new Set<string>();
-  const cells: CustomPracticePoolCell[] = [];
-
-  for (const row of rawCells) {
-    const groupKey = `${row.exam_code}::${row.stage}`;
-    if (!groupMap.has(groupKey)) {
-      groupMap.set(groupKey, {
-        examCode: row.exam_code,
-        stage: row.stage,
-      });
-    }
-    yearSet.add(row.exam_year);
-    subjectSet.add(row.subject);
-    cells.push({
-      examCode: row.exam_code,
-      stage: row.stage,
-      examYear: row.exam_year,
-      subject: row.subject,
-      eligibleCount: Number(row.eligible_count ?? 0),
-      unseenCount: Number(row.unseen_count ?? 0),
-    });
-  }
+  const matrix = buildCustomPracticeMatrix(rawCells, (row) => ({
+    examCode: row.exam_code,
+    stage: row.stage,
+    examYear: row.exam_year,
+    subject: row.subject,
+    eligibleCount: Number(row.eligible_count ?? 0),
+    unseenCount: Number(row.unseen_count ?? 0),
+  }));
 
   const activeAttempts = await listActiveCustomAttempts(db, userId);
 
   return {
-    examGroups: Array.from(groupMap.values()).sort((a, b) =>
-      `${a.examCode}:${a.stage}`.localeCompare(`${b.examCode}:${b.stage}`)
-    ),
-    years: Array.from(yearSet).sort((a, b) => b - a),
-    subjects: Array.from(subjectSet).sort((a, b) => a.localeCompare(b)),
-    cells,
+    ...matrix,
     activeAttempts,
     maxActiveAttempts: MAX_ACTIVE_CUSTOM_ATTEMPTS,
     maxQuestionsPerSession: MAX_CUSTOM_PRACTICE_QUESTIONS,
