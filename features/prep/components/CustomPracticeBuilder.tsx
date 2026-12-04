@@ -21,38 +21,80 @@ import type {
   ActiveCustomAttemptSummary,
   CustomPracticeMetadata,
 } from "@/features/prep/repositories/customPracticeRepository";
-import type { AttemptLanguage } from "@/features/prep/repositories/attemptRepository";
 import {
-  AllocationValidationError,
-  computeWaterFillAllocation,
-} from "@/features/prep/domain/customPracticeAllocator";
+  CUSTOM_COUNT_PRESETS,
+  type CustomPracticeInitialFilters,
+} from "@/features/prep/domain/customPracticeFilters";
+import { useCustomPracticeFilters } from "@/features/prep/hooks/useCustomPracticeFilters";
 import { getExamGroupLabel, getStageLabel } from "@/features/prep/domain/slugs";
 
 interface CustomPracticeBuilderProps {
   initialMeta: CustomPracticeMetadata;
   initialSubject?: string;
+  initialFilters?: CustomPracticeInitialFilters;
 }
-
-const COUNT_PRESETS = [10, 20, 30, 50] as const;
 
 export function CustomPracticeBuilder({
   initialMeta,
   initialSubject,
+  initialFilters,
 }: CustomPracticeBuilderProps) {
   const router = useRouter();
 
   const [activeAttempts, setActiveAttempts] = useState<
     ActiveCustomAttemptSummary[]
   >(initialMeta.activeAttempts);
-  const [selectedGroupKey, setSelectedGroupKey] = useState<string>("all");
-  const [selectedYears, setSelectedYears] = useState<number[]>([]);
-  const [selectedSubjects, setSelectedSubjects] = useState<string[]>(() =>
-    initialSubject && initialMeta.subjects.includes(initialSubject)
-      ? [initialSubject]
-      : []
+
+  const availableGroupKeys = useMemo(
+    () => initialMeta.examGroups.map((g) => `${g.examCode}::${g.stage}`),
+    [initialMeta.examGroups]
   );
-  const [requestedCountInput, setRequestedCountInput] = useState<string>("20");
-  const [language, setLanguage] = useState<AttemptLanguage>("mr");
+
+  const resolvedInitialFilters = useMemo<CustomPracticeInitialFilters>(() => {
+    if (initialFilters) {
+      if (
+        initialSubject &&
+        (!initialFilters.subjects || initialFilters.subjects.length === 0)
+      ) {
+        return { ...initialFilters, subjects: [initialSubject] };
+      }
+      return initialFilters;
+    }
+    return {
+      subjects: initialSubject ? [initialSubject] : undefined,
+    };
+  }, [initialFilters, initialSubject]);
+
+  const {
+    selectedGroupKey,
+    setSelectedGroupKey,
+    selectedYears,
+    selectedSubjects,
+    requestedCountInput,
+    setRequestedCountInput,
+    language,
+    setLanguage,
+    toggleYear,
+    toggleSubject,
+    selectAllYears,
+    selectAllSubjects,
+    selectedGroup,
+    availableYears,
+    activeYears,
+    subjectStats,
+    activeSubjects,
+    totalEligible,
+    totalUnseen,
+    parsedRequestedCount,
+    allocationPreview,
+    countValidationError,
+  } = useCustomPracticeFilters({
+    cells: initialMeta.cells,
+    availableSubjects: initialMeta.subjects,
+    availableGroupKeys,
+    maxQuestionsPerSession: initialMeta.maxQuestionsPerSession,
+    initialFilters: resolvedInitialFilters,
+  });
 
   const [starting, setStarting] = useState(false);
   const [busyAttemptId, setBusyAttemptId] = useState<string | null>(null);
@@ -61,154 +103,8 @@ export function CustomPracticeBuilder({
   const [capPromptOpen, setCapPromptOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const selectedGroup = useMemo(() => {
-    if (selectedGroupKey === "all") return null;
-    const [examCode, stage] = selectedGroupKey.split("::");
-    if (!examCode || !stage) return null;
-    return { examCode, stage };
-  }, [selectedGroupKey]);
-
-  // Cells matching selected exam group/stage
-  const groupCells = useMemo(() => {
-    if (!selectedGroup) return initialMeta.cells;
-    return initialMeta.cells.filter(
-      (c) =>
-        c.examCode === selectedGroup.examCode && c.stage === selectedGroup.stage
-    );
-  }, [initialMeta.cells, selectedGroup]);
-
-  const availableYears = useMemo(() => {
-    const set = new Set(groupCells.map((c) => c.examYear));
-    return Array.from(set).sort((a, b) => b - a);
-  }, [groupCells]);
-
-  // Cells matching selected group/stage AND selected years
-  const yearFilteredCells = useMemo(() => {
-    const activeYears = selectedYears.filter((y) => availableYears.includes(y));
-    if (activeYears.length === 0) return groupCells;
-    const yearSet = new Set(activeYears);
-    return groupCells.filter((c) => yearSet.has(c.examYear));
-  }, [groupCells, selectedYears, availableYears]);
-
-  // Per-subject totals & unseen counts under current group + year filters
-  const subjectStats = useMemo(() => {
-    const map = new Map<
-      string,
-      { subject: string; eligibleCount: number; unseenCount: number }
-    >();
-    for (const cell of yearFilteredCells) {
-      const existing = map.get(cell.subject) ?? {
-        subject: cell.subject,
-        eligibleCount: 0,
-        unseenCount: 0,
-      };
-      existing.eligibleCount += cell.eligibleCount;
-      existing.unseenCount += cell.unseenCount;
-      map.set(cell.subject, existing);
-    }
-    return Array.from(map.values()).sort((a, b) =>
-      a.subject.localeCompare(b.subject)
-    );
-  }, [yearFilteredCells]);
-
-  // Effective subjects (empty selection = All available subjects)
-  const effectiveSubjectStats = useMemo(() => {
-    const validSelected = selectedSubjects.filter((s) =>
-      subjectStats.some((st) => st.subject === s)
-    );
-    if (validSelected.length === 0) return subjectStats;
-    const set = new Set(validSelected);
-    return subjectStats.filter((st) => set.has(st.subject));
-  }, [subjectStats, selectedSubjects]);
-
-  const totalEligible = useMemo(
-    () =>
-      effectiveSubjectStats.reduce((sum, item) => sum + item.eligibleCount, 0),
-    [effectiveSubjectStats]
-  );
-
-  const totalUnseen = useMemo(
-    () => effectiveSubjectStats.reduce((sum, item) => sum + item.unseenCount, 0),
-    [effectiveSubjectStats]
-  );
-
-  const parsedRequestedCount = useMemo(() => {
-    const n = Number(requestedCountInput);
-    return Number.isInteger(n) ? n : NaN;
-  }, [requestedCountInput]);
-
-  const allocationPreview = useMemo(() => {
-    if (
-      !Number.isInteger(parsedRequestedCount) ||
-      parsedRequestedCount < 1 ||
-      parsedRequestedCount > initialMeta.maxQuestionsPerSession ||
-      totalEligible === 0
-    ) {
-      return { ok: false as const, reason: null as string | null, data: null };
-    }
-
-    try {
-      const data = computeWaterFillAllocation(
-        effectiveSubjectStats.map((s) => ({
-          subject: s.subject,
-          available: s.eligibleCount,
-        })),
-        parsedRequestedCount
-      );
-      return { ok: true as const, reason: null, data };
-    } catch (err) {
-      if (err instanceof AllocationValidationError) {
-        return { ok: false as const, reason: err.message, data: null };
-      }
-      return {
-        ok: false as const,
-        reason: "Unable to calculate question allocation.",
-        data: null,
-      };
-    }
-  }, [
-    parsedRequestedCount,
-    initialMeta.maxQuestionsPerSession,
-    totalEligible,
-    effectiveSubjectStats,
-  ]);
-
-  const countValidationError = useMemo(() => {
-    if (totalEligible === 0) {
-      return "No eligible published questions match the current filters.";
-    }
-    if (!Number.isInteger(parsedRequestedCount) || parsedRequestedCount < 1) {
-      return "Enter a whole number of at least 1 question.";
-    }
-    if (parsedRequestedCount > initialMeta.maxQuestionsPerSession) {
-      return `Maximum ${initialMeta.maxQuestionsPerSession} questions allowed per custom session.`;
-    }
-    if (parsedRequestedCount > totalEligible) {
-      return `Requested ${parsedRequestedCount} questions, but only ${totalEligible} eligible questions are available for these filters.`;
-    }
-    return null;
-  }, [
-    totalEligible,
-    parsedRequestedCount,
-    initialMeta.maxQuestionsPerSession,
-  ]);
-
   const atSessionCap = activeAttempts.length >= initialMeta.maxActiveAttempts;
   const oldestActiveAttempt = activeAttempts[0] ?? null;
-
-  function toggleYear(year: number) {
-    setSelectedYears((prev) =>
-      prev.includes(year) ? prev.filter((y) => y !== year) : [...prev, year]
-    );
-  }
-
-  function toggleSubject(subject: string) {
-    setSelectedSubjects((prev) =>
-      prev.includes(subject)
-        ? prev.filter((s) => s !== subject)
-        : [...prev, subject]
-    );
-  }
 
   async function handleDiscard(attemptId: string) {
     if (busyAttemptRef.current === attemptId) return;
@@ -293,11 +189,6 @@ export function CustomPracticeBuilder({
     startingRef.current = true;
     setStarting(true);
     setErrorMsg(null);
-
-    const activeYears = selectedYears.filter((y) => availableYears.includes(y));
-    const activeSubjects = selectedSubjects.filter((s) =>
-      subjectStats.some((st) => st.subject === s)
-    );
 
     try {
       const res = await fetch("/api/prep/custom-practice/start", {
@@ -516,7 +407,7 @@ export function CustomPracticeBuilder({
               {selectedYears.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setSelectedYears([])}
+                  onClick={selectAllYears}
                   className="text-xs font-semibold text-amber-700 hover:text-amber-800"
                 >
                   Select All Years
@@ -526,7 +417,7 @@ export function CustomPracticeBuilder({
             <div className="mt-2 flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => setSelectedYears([])}
+                onClick={selectAllYears}
                 className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
                   selectedYears.length === 0
                     ? "bg-slate-900 text-white"
@@ -565,7 +456,7 @@ export function CustomPracticeBuilder({
               {selectedSubjects.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setSelectedSubjects([])}
+                  onClick={selectAllSubjects}
                   className="text-xs font-semibold text-amber-700 hover:text-amber-800"
                 >
                   Select All Subjects
@@ -607,7 +498,7 @@ export function CustomPracticeBuilder({
                 4. Question Count (1–{initialMeta.maxQuestionsPerSession})
               </label>
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {COUNT_PRESETS.map((preset) => (
+                {CUSTOM_COUNT_PRESETS.map((preset) => (
                   <button
                     key={preset}
                     type="button"
@@ -690,7 +581,7 @@ export function CustomPracticeBuilder({
                   Unseen First
                 </p>
                 <p className="mt-0.5 text-xl font-extrabold text-emerald-900">
-                  {totalUnseen}
+                  {totalUnseen ?? 0}
                 </p>
               </div>
             </div>

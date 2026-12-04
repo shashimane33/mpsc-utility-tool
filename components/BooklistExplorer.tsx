@@ -269,7 +269,7 @@ export default function BooklistExplorerClient() {
                 onClick={() => setSelectedSubject(tab.id)}
                 className={`min-h-[44px] whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-extrabold transition-colors cursor-pointer ${
                   active
-                    ? 'bg-ink text-white shadow-2xs'
+                    ? 'bg-slate-900 text-white shadow-2xs'
                     : 'bg-surface text-muted hover:bg-slate-200/70 hover:text-ink'
                 }`}
               >

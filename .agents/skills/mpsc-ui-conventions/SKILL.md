@@ -74,6 +74,10 @@ MPSC.ai pairs editorial Swiss-grid clarity with a warm, high-contrast study desk
 - **Section Vertical Rhythm**:
   - Keep major homepage bands consistent at `py-14 lg:py-16` instead of oversized vertical gaps.
   - Keep inner preview cards compact (`p-4 sm:p-5`, `space-y-2` option rows).
+- **Homepage Group C Spotlight & Compact Custom PYQ Drill Builder (`features/home/GroupCSpotlightSection.tsx`, `features/home/HomeCustomDrillBuilder.tsx`)**:
+  - Gate both bands via `SHOW_GROUP_C_SPOTLIGHT` in `config/groupCSpotlight.ts` and preserve alternating Light (`#FAF9F6`) / Dark (`#0B1120` `.bg-blueprint-navy` / `#0b0f19` `.bg-blueprint-dark`) rhythm.
+  - Keep `HomeCustomDrillBuilder` compact (`py-7 lg:py-8`, `p-4 sm:p-5`, `space-y-3.5`, `min-h-[36px]–[42px]` dense controls, 2-col mobile / 3–4-col tablet-desktop subject grid) so the entire section + CTA bar fits comfortably within a single desktop viewport (`<= 660px` height alongside the sticky navbar).
+  - Use GPU-only micro-animations (CSS `.animate-timeline-beam` / `.animate-timeline-node`, `useAnimatedNumber` + match pill scale/ring pop, tactile `active:scale-95`, hover arrow nudge) with `motion-reduce:` / `prefers-reduced-motion` fallbacks.
 - **Prep Workspace Consistency (`/prep/*`, `features/prep/components/PrepWorkspaceShell.tsx`)**:
   - Apply `.bg-blueprint-light` across Prep workspace routes (`/prep`, `/prep/previous-papers`, `/prep/custom-practice`, `/prep/my-preparation`, `/prep/mistakes`, `/prep/bookmarks`, `/prep/profile`, `/prep/sample`).
   - Keep `/prep` hero CTAs strictly hierarchical (`app/prep/page.tsx`): 3 core CTAs (`Browse Previous Year Papers →` `#FF6B00` primary full-width on `< md` + `Start 15-Min Free Mock` + `Custom PYQ Practice` side-by-side below on `< md`, single `md:` flex row on desktop), and demote `My Preparation`, `Mistake Notebook`, and `Saved Bookmarks` to a compact 3-col quick-link row (`lg:hidden`) and a subtle text quick-link strip (`hidden lg:flex`) so catalogue content stays high up the viewport.
