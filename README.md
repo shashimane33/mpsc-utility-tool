@@ -56,4 +56,5 @@ npx wrangler d1 export DB --remote --env production --output tmp/marvel-backup-Y
 - [PRE_PROD_CHECKLIST.md](PRE_PROD_CHECKLIST.md) — Mandatory production backup, D1 migration, validation (`--prod`), and live smoke checklist.
 - [docs/QA_E2E_TESTING.md](docs/QA_E2E_TESTING.md) — Environment variables (`E2E_TEST_EMAIL`, `E2E_TEST2_EMAIL`), parallel & mobile Playwright commands, and report/video/trace locations.
 - [docs/PREP_ATTEMPT_API.md](docs/PREP_ATTEMPT_API.md) — MPSC Prep Attempt Engine API endpoints, status codes, and redaction rules.
+- [docs/HOME_SPOTLIGHT_AND_DRILL_BUILDER.md](docs/HOME_SPOTLIGHT_AND_DRILL_BUILDER.md) — Feature flag (`SHOW_GROUP_C_SPOTLIGHT`), Group C Prelims spotlight, and compact Custom PYQ Drill Builder architecture.
 - [docs/PROJECT_DECISIONS.md](docs/PROJECT_DECISIONS.md) — Architecture and engineering decision log.
