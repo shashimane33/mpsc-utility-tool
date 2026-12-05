@@ -1,0 +1,64 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "mpsc-db-backup-qa",
+	"main": "scripts/d1-backup-worker.ts",
+	"compatibility_date": "2026-12-05",
+	"keep_vars": true,
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+			"head_sampling_rate": 1
+		}
+	},
+	// Daily at 21:00 UTC (02:30 IST). Deploying replaces previous Cron Triggers on this Worker.
+	"triggers": {
+		"crons": [
+			"0 21 * * *"
+			// "*/5 * * * *"
+		]
+	},
+	"vars": {
+		"BACKUP_PREFIX": "qa",
+		"CLOUDFLARE_ACCOUNT_ID": "c6fb080b4ce424567fbd94a4388f663b",
+		"CLOUDFLARE_DATABASE_ID": "84bc1d24-acf0-4d79-afa4-395756c0a248"
+	},
+	"r2_buckets": [
+		{
+			"binding": "BACKUPS_BUCKET",
+			"bucket_name": "marvel-db-backups"
+		}
+	],
+	"preview_urls": false,
+	"env": {
+		"production": {
+			"name": "mpsc-db-backup-prod",
+			"keep_vars": true,
+			"preview_urls": false,
+			"observability": {
+				"enabled": true,
+				"logs": {
+					"enabled": true,
+					"head_sampling_rate": 1
+				}
+			},
+			// Daily at 21:15 UTC (02:45 IST), offset 15 min from QA.
+			"triggers": {
+				"crons": [
+					"15 21 * * *"
+				]
+			},
+			"vars": {
+				"BACKUP_PREFIX": "production",
+				"CLOUDFLARE_ACCOUNT_ID": "c6fb080b4ce424567fbd94a4388f663b",
+				"CLOUDFLARE_DATABASE_ID": "a7b7fed9-4665-4b2c-95b0-07567ba0d8a1"
+			},
+			"r2_buckets": [
+				{
+					"binding": "BACKUPS_BUCKET",
+					"bucket_name": "marvel-db-backups"
+				}
+			]
+		}
+	}
+}
