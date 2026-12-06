@@ -13,6 +13,7 @@ import {
   QUESTION_NO_SELECT_CLASS,
   QuestionBody,
 } from "@/features/prep/components/QuestionBody";
+import { ReportIssueButton } from "@/components/feedback/ReportIssueButton";
 
 interface AttemptResultViewProps {
   payload: SerializedAttemptPayload;
@@ -447,6 +448,8 @@ export function AttemptResultView({ payload }: AttemptResultViewProps) {
                     );
                   })}
                 </div>
+
+                <ReportIssueButton questionId={q.sourceQuestionId} />
               </article>
             );
           })}

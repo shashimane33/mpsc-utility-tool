@@ -11,6 +11,7 @@ import {
   QUESTION_NO_SELECT_CLASS,
   QuestionBody,
 } from "@/features/prep/components/QuestionBody";
+import { ReportIssueButton } from "@/components/feedback/ReportIssueButton";
 
 interface ScoreResponse {
   summary: AttemptScoreSummary;
@@ -239,6 +240,8 @@ export function GuestSampleRunner() {
                     );
                   })}
                 </div>
+
+                <ReportIssueButton questionId={q.sourceQuestionId} />
               </article>
             );
           })}
