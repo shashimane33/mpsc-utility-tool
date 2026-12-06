@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AuthNavButton } from '@/components/AuthNavButton';
 import { BrandLogo } from '@/components/BrandLogo';
+import { useFeedback } from '@/components/feedback/FeedbackContext';
 import {
   BarChart3,
   BookMarked,
@@ -43,6 +44,7 @@ const MOBILE_NAV_ITEMS: NavLinkItem[] = [
 
 export default function Navbar() {
   const pathname = usePathname() ?? '';
+  const { openFeedback } = useFeedback();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const toolsRef = useRef<HTMLDivElement>(null);
@@ -252,6 +254,18 @@ export default function Navbar() {
           <div className="flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 py-1.5 text-[11px] font-bold text-emerald-800">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
             <span>Browser-local utilities • Account-synced MPSC Prep</span>
+          </div>
+          <div className="flex justify-center pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                openFeedback();
+              }}
+              className="cursor-pointer py-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-900"
+            >
+              Feedback
+            </button>
           </div>
         </div>
       )}

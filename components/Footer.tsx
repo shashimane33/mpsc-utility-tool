@@ -1,9 +1,13 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import { ShieldCheck } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { useFeedback } from '@/components/feedback/FeedbackContext';
 
 export default function Footer() {
+  const { openFeedback } = useFeedback();
   return (
     <footer className="border-t border-slate-800/80 bg-[#0B0F19] text-slate-300">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -125,6 +129,15 @@ export default function Footer() {
                 >
                   Terms of Service
                 </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => openFeedback()}
+                  className="cursor-pointer transition-colors hover:text-white"
+                >
+                  Feedback
+                </button>
               </li>
             </ul>
           </div>
