@@ -7,6 +7,7 @@ import {
   QUESTION_NO_SELECT_CLASS,
   QuestionBody,
 } from "@/features/prep/components/QuestionBody";
+import { ReportIssueButton } from "@/components/feedback/ReportIssueButton";
 
 interface QuestionCardProps {
   question: SerializedAttemptQuestion;
@@ -204,6 +205,11 @@ export function QuestionCard({
             </div>
           )}
         </div>
+      )}
+
+      {/* Question Card Footer (Practice Mode Only) */}
+      {mode === "practice" && (
+        <ReportIssueButton questionId={question.sourceQuestionId} />
       )}
     </article>
   );
