@@ -11,33 +11,25 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const { user, db } = await requireAuthenticatedPrepContext();
-    const flags = await listPrepFeatureFlags(db);
+    const [flags, profile] = await Promise.all([
+      listPrepFeatureFlags(db),
+      getUserProfile(db, user.id, {
+        email: user.email,
+        fullName: user.fullName ?? null,
+      }).catch(() => null),
+    ]);
 
     const enabledFeatures = Object.fromEntries(
       flags.map((flag) => [flag.feature_key, flag.is_enabled === 1])
     );
 
-    let profileCompletionPercent = 0;
-    let displayName: string | null = user.fullName ?? null;
-    let avatarKey: string | null = null;
-    let onboardingCompleted = true;
-    let targetExams: string[] = [];
-    let attemptYear: number | null = null;
-
-    try {
-      const profile = await getUserProfile(db, user.id, {
-        email: user.email,
-        fullName: user.fullName ?? null,
-      });
-      profileCompletionPercent = profile.completionPercent;
-      displayName = profile.fullName ?? user.fullName ?? null;
-      avatarKey = profile.avatarKey;
-      onboardingCompleted = profile.onboardingCompleted;
-      targetExams = profile.targetExams;
-      attemptYear = profile.attemptYear;
-    } catch {
-      // Graceful fallback if profile migration is not yet applied
-    }
+    const profileCompletionPercent = profile?.completionPercent ?? 0;
+    const displayName: string | null =
+      profile?.fullName ?? user.fullName ?? null;
+    const avatarKey: string | null = profile?.avatarKey ?? null;
+    const onboardingCompleted = profile?.onboardingCompleted ?? true;
+    const targetExams: string[] = profile?.targetExams ?? [];
+    const attemptYear: number | null = profile?.attemptYear ?? null;
 
     return NextResponse.json(
       {

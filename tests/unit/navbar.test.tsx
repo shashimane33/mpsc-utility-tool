@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { BrandLogo } from "@/components/BrandLogo";
+import { publishPrepMe } from "@/features/prep/components/OnboardingModal";
 
 const mockUsePathname = vi.fn<() => string>();
 const mockCreateSupabaseBrowserClient = vi.fn();
@@ -47,11 +48,13 @@ describe("Navbar decluttered navigation & Avatar ring", () => {
   beforeEach(() => {
     mockUsePathname.mockReturnValue("/");
     mockCreateSupabaseBrowserClient.mockReturnValue(null);
+    publishPrepMe(null);
     vi.stubGlobal("fetch", vi.fn());
   });
 
   afterEach(() => {
     cleanup();
+    publishPrepMe(null);
     vi.unstubAllGlobals();
     vi.clearAllMocks();
   });
@@ -174,6 +177,46 @@ describe("Navbar decluttered navigation & Avatar ring", () => {
     const drawer = document.getElementById("mobile-navigation-drawer")!;
     expect(await within(drawer).findByText("Profile 60% complete")).toBeTruthy();
     expect(within(drawer).getByRole("button", { name: "Sign Out" })).toBeTruthy();
+  });
+
+  it("deduplicates /api/prep/me across INITIAL_SESSION and mobile drawer mounts", async () => {
+    const unsubscribe = vi.fn();
+    mockCreateSupabaseBrowserClient.mockReturnValue({
+      auth: {
+        getUser: vi.fn().mockResolvedValue({
+          data: { user: { email: "aspirant@mpsc.ai" } },
+        }),
+        onAuthStateChange: vi.fn((cb: (event: string, session: unknown) => void) => {
+          cb("INITIAL_SESSION", { user: { email: "aspirant@mpsc.ai" } });
+          return { data: { subscription: { unsubscribe } } };
+        }),
+      },
+    });
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        user: { email: "aspirant@mpsc.ai" },
+        profileCompletionPercent: 75,
+        displayName: "Aarav Deshmukh",
+        avatarKey: "saffron",
+        onboardingCompleted: true,
+      }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<Navbar />);
+
+    await screen.findByRole("button", {
+      name: /Account menu \(75% profile complete\)/i,
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Toggle Menu" }));
+    const drawer = document.getElementById("mobile-navigation-drawer")!;
+    expect(await within(drawer).findByText("Profile 75% complete")).toBeTruthy();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith("/api/prep/me", { cache: "no-store" });
   });
 
   it("renders BrandLogo in frosted Navbar and obsidian Footer", () => {
