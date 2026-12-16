@@ -163,10 +163,10 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
       data-testid="hero-mini-quiz-question"
       onCopy={preventQuestionCopy}
       onCut={preventQuestionCopy}
-      className={`${QUESTION_NO_SELECT_CLASS} relative rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xl shadow-slate-900/5 sm:p-5`}
+      className={`${QUESTION_NO_SELECT_CLASS} relative rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xl shadow-slate-900/5`}
     >
       {/* Card Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <span className="truncate rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-800 ring-1 ring-indigo-200/70">
             {q.subject}
@@ -210,19 +210,24 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
       </div>
 
       {/* Question Body */}
-      <div className="mt-3">
+      <div className="mt-2.5 mb-3">
         {content.preamble && (
           <p className="mb-1.5 rounded-xl bg-slate-50 px-2.5 py-1.5 text-[11px] leading-snug text-slate-600">
             {content.preamble}
           </p>
         )}
-        <p
-          className={`whitespace-pre-line text-sm font-bold text-slate-900 sm:text-[15px] ${
+        <div
+          className={`space-y-1 text-sm font-bold text-slate-900 sm:text-[15px] ${
             language === "mr" ? "font-devanagari" : "leading-relaxed"
           }`}
         >
-          {content.question}
-        </p>
+          {content.question
+            .split("\n")
+            .filter((line) => line.trim().length > 0)
+            .map((line, idx) => (
+              <p key={idx}>{line}</p>
+            ))}
+        </div>
 
         {content.matchPairs && content.matchPairs.length > 0 && (
           <div className="mt-2 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/70 p-2 text-xs">
@@ -244,8 +249,8 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
         )}
       </div>
 
-      {/* 4 Clickable Option Rows */}
-      <div className="mt-3 space-y-2">
+      {/* 4 Clickable Option Rows (single vertical stack) */}
+      <div className="space-y-2">
         {content.options.slice(0, 4).map((optText, idx) => {
           const optNum = idx + 1;
           const letter = OPTION_LETTERS[idx] ?? String(optNum);
@@ -276,7 +281,7 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
               type="button"
               disabled={isAnswered}
               onClick={() => handleSelectOption(optNum)}
-              className={`flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm leading-snug font-medium transition-colors disabled:cursor-default ${rowStyle}`}
+              className={`flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-3 text-left text-sm leading-snug font-medium transition-colors disabled:cursor-default sm:min-h-[40px] sm:py-2.5 ${rowStyle}`}
             >
               <span
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-extrabold ${badgeStyle}`}
@@ -357,7 +362,7 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
       )}
 
       {/* Card Footer */}
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+      <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
         <div className="flex min-w-0 shrink-0 items-center gap-2">
           <span className="whitespace-nowrap text-[11px] font-medium text-slate-500 tabular-nums">
             Question {currentIndex + 1} of {questions.length}
