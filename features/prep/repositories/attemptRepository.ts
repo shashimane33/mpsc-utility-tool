@@ -73,6 +73,10 @@ export interface AttemptQuestionWithAnswerRow {
   english_json: string;
   correct_option: number | null;
   is_canceled: number;
+  explanation_mar?: string | null;
+  explanation_en?: string | null;
+  explanation_image_url?: string | null;
+  explanation_image_alt?: string | null;
   // Joined from prep_attempt_answers (nullable if never touched)
   selected_option: number | null;
   is_visited: number;
@@ -399,38 +403,81 @@ export async function getAttemptWithQuestions(
     return null;
   }
 
+  // Strictly exclude explanation_* columns during active Exam Mode attempts
+  const includeExplanations =
+    attempt.mode === "practice" ||
+    attempt.status === "submitted" ||
+    attempt.status === "auto_submitted";
+
   const questions = await queryAll<AttemptQuestionWithAnswerRow>(
     db,
-    `SELECT
-       aq.id AS attempt_question_id,
-       aq.attempt_id,
-       aq.source_question_id,
-       aq.source_exam_id,
-       aq.original_q_no,
-       aq.display_order,
-       aq.subject,
-       aq.topic,
-       aq.marks_positive,
-       aq.marks_negative,
-       aq.has_image,
-       aq.image_url,
-       aq.image_description,
-       aq.marathi_json,
-       aq.english_json,
-       aq.correct_option,
-       aq.is_canceled,
-       aa.selected_option,
-       COALESCE(aa.is_visited, 0) AS is_visited,
-       aa.first_visited_at,
-       COALESCE(aa.is_marked_for_review, 0) AS is_marked_for_review,
-       COALESCE(aa.is_practice_submitted, 0) AS is_practice_submitted,
-       COALESCE(aa.client_revision, 0) AS client_revision
-     FROM prep_attempt_questions aq
-     LEFT JOIN prep_attempt_answers aa
-       ON aa.attempt_id = aq.attempt_id
-      AND aa.attempt_question_id = aq.id
-     WHERE aq.attempt_id = ?
-     ORDER BY aq.display_order ASC`,
+    includeExplanations
+      ? `SELECT
+           aq.id AS attempt_question_id,
+           aq.attempt_id,
+           aq.source_question_id,
+           aq.source_exam_id,
+           aq.original_q_no,
+           aq.display_order,
+           aq.subject,
+           aq.topic,
+           aq.marks_positive,
+           aq.marks_negative,
+           aq.has_image,
+           aq.image_url,
+           aq.image_description,
+           aq.marathi_json,
+           aq.english_json,
+           aq.correct_option,
+           aq.is_canceled,
+           q.explanation_mar,
+           q.explanation_en,
+           q.explanation_image_url,
+           q.explanation_image_alt,
+           aa.selected_option,
+           COALESCE(aa.is_visited, 0) AS is_visited,
+           aa.first_visited_at,
+           COALESCE(aa.is_marked_for_review, 0) AS is_marked_for_review,
+           COALESCE(aa.is_practice_submitted, 0) AS is_practice_submitted,
+           COALESCE(aa.client_revision, 0) AS client_revision
+         FROM prep_attempt_questions aq
+         LEFT JOIN pyq_questions q
+           ON q.id = aq.source_question_id
+         LEFT JOIN prep_attempt_answers aa
+           ON aa.attempt_id = aq.attempt_id
+          AND aa.attempt_question_id = aq.id
+         WHERE aq.attempt_id = ?
+         ORDER BY aq.display_order ASC`
+      : `SELECT
+           aq.id AS attempt_question_id,
+           aq.attempt_id,
+           aq.source_question_id,
+           aq.source_exam_id,
+           aq.original_q_no,
+           aq.display_order,
+           aq.subject,
+           aq.topic,
+           aq.marks_positive,
+           aq.marks_negative,
+           aq.has_image,
+           aq.image_url,
+           aq.image_description,
+           aq.marathi_json,
+           aq.english_json,
+           aq.correct_option,
+           aq.is_canceled,
+           aa.selected_option,
+           COALESCE(aa.is_visited, 0) AS is_visited,
+           aa.first_visited_at,
+           COALESCE(aa.is_marked_for_review, 0) AS is_marked_for_review,
+           COALESCE(aa.is_practice_submitted, 0) AS is_practice_submitted,
+           COALESCE(aa.client_revision, 0) AS client_revision
+         FROM prep_attempt_questions aq
+         LEFT JOIN prep_attempt_answers aa
+           ON aa.attempt_id = aq.attempt_id
+          AND aa.attempt_question_id = aq.id
+         WHERE aq.attempt_id = ?
+         ORDER BY aq.display_order ASC`,
     [attemptId]
   );
 
@@ -719,6 +766,10 @@ export async function checkPracticeQuestion(
   isCanceled: boolean;
   isCorrect: boolean | null;
   marksAwarded: number;
+  explanationMar: string | null;
+  explanationEn: string | null;
+  explanationImageUrl: string | null;
+  explanationImageAlt: string | null;
 } | null> {
   const attempt = await queryFirst<AttemptRow>(
     db,
@@ -741,11 +792,27 @@ export async function checkPracticeQuestion(
     is_canceled: number;
     marks_positive: number;
     marks_negative: number;
+    explanation_mar: string | null;
+    explanation_en: string | null;
+    explanation_image_url: string | null;
+    explanation_image_alt: string | null;
   }>(
     db,
-    `SELECT id, source_question_id, correct_option, is_canceled, marks_positive, marks_negative
-     FROM prep_attempt_questions
-     WHERE id = ? AND attempt_id = ?
+    `SELECT
+       aq.id,
+       aq.source_question_id,
+       aq.correct_option,
+       aq.is_canceled,
+       aq.marks_positive,
+       aq.marks_negative,
+       q.explanation_mar,
+       q.explanation_en,
+       q.explanation_image_url,
+       q.explanation_image_alt
+     FROM prep_attempt_questions aq
+     LEFT JOIN pyq_questions q
+       ON q.id = aq.source_question_id
+     WHERE aq.id = ? AND aq.attempt_id = ?
      LIMIT 1`,
     [attemptQuestionId, attemptId]
   );
@@ -807,6 +874,10 @@ export async function checkPracticeQuestion(
     isCanceled,
     isCorrect,
     marksAwarded,
+    explanationMar: question.explanation_mar ?? null,
+    explanationEn: question.explanation_en ?? null,
+    explanationImageUrl: question.explanation_image_url ?? null,
+    explanationImageAlt: question.explanation_image_alt ?? null,
   };
 }
 

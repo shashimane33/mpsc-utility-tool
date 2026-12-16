@@ -62,6 +62,10 @@ export interface BookmarkedQuestionItem {
   english: ParsedQuestionLang;
   correctOption: number | null;
   isCanceled: boolean;
+  explanationMar?: string | null;
+  explanationEn?: string | null;
+  explanationImageUrl?: string | null;
+  explanationImageAlt?: string | null;
 }
 
 export interface MistakeNotebookItem {
@@ -94,6 +98,10 @@ export interface MistakeNotebookItem {
   english: ParsedQuestionLang;
   correctOption: number | null;
   isCanceled: boolean;
+  explanationMar?: string | null;
+  explanationEn?: string | null;
+  explanationImageUrl?: string | null;
+  explanationImageAlt?: string | null;
 }
 
 export interface MistakeNotebookSummary {
@@ -134,6 +142,10 @@ interface RawBookmarkRow {
   english_json: string;
   correct_option: number | null;
   is_canceled: number;
+  explanation_mar: string | null;
+  explanation_en: string | null;
+  explanation_image_url: string | null;
+  explanation_image_alt: string | null;
   exam_title: string;
   exam_code: string;
   stage: string;
@@ -164,6 +176,10 @@ interface RawMistakeRow {
   english_json: string;
   correct_option: number | null;
   is_canceled: number;
+  explanation_mar: string | null;
+  explanation_en: string | null;
+  explanation_image_url: string | null;
+  explanation_image_alt: string | null;
   exam_title: string;
   exam_code: string;
   stage: string;
@@ -319,6 +335,10 @@ export async function listUserBookmarks(
        q.english_json,
        q.correct_option,
        q.is_canceled,
+       q.explanation_mar,
+       q.explanation_en,
+       q.explanation_image_url,
+       q.explanation_image_alt,
        e.title AS exam_title,
        e.exam_code,
        e.stage,
@@ -370,6 +390,10 @@ export async function listUserBookmarks(
       english: parseQuestionLangJson(row.english_json),
       correctOption: row.correct_option,
       isCanceled: row.is_canceled === 1,
+      explanationMar: row.explanation_mar ?? null,
+      explanationEn: row.explanation_en ?? null,
+      explanationImageUrl: row.explanation_image_url ?? null,
+      explanationImageAlt: row.explanation_image_alt ?? null,
     })),
     subjects: subjectRows.map((r) => r.subject),
   };
@@ -575,6 +599,10 @@ export async function listUserMistakeItems(
        q.english_json,
        q.correct_option,
        q.is_canceled,
+       q.explanation_mar,
+       q.explanation_en,
+       q.explanation_image_url,
+       q.explanation_image_alt,
        e.title AS exam_title,
        e.exam_code,
        e.stage,
@@ -716,6 +744,10 @@ export async function listUserMistakeItems(
       english: parseQuestionLangJson(row.english_json),
       correctOption: row.correct_option,
       isCanceled: row.is_canceled === 1,
+      explanationMar: row.explanation_mar ?? null,
+      explanationEn: row.explanation_en ?? null,
+      explanationImageUrl: row.explanation_image_url ?? null,
+      explanationImageAlt: row.explanation_image_alt ?? null,
     })),
     summary: {
       totalCount: summaryRows.length,

@@ -13,6 +13,7 @@ import {
   QUESTION_NO_SELECT_CLASS,
   QuestionBody,
 } from "@/features/prep/components/QuestionBody";
+import { ExplanationCard } from "@/features/prep/components/ExplanationCard";
 import { ReportIssueButton } from "@/components/feedback/ReportIssueButton";
 
 interface AttemptResultViewProps {
@@ -448,6 +449,18 @@ export function AttemptResultView({ payload }: AttemptResultViewProps) {
                     );
                   })}
                 </div>
+
+                <ExplanationCard
+                  questionId={q.sourceQuestionId}
+                  explanationMar={q.explanationMar}
+                  explanationEn={q.explanationEn}
+                  explanationImageUrl={q.explanationImageUrl}
+                  explanationImageAlt={q.explanationImageAlt}
+                  language={language}
+                  defaultExpanded={
+                    outcome === "incorrect" || outcome === "unanswered"
+                  }
+                />
 
                 <ReportIssueButton questionId={q.sourceQuestionId} />
               </article>

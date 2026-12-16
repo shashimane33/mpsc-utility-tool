@@ -30,6 +30,7 @@ import {
   QUESTION_NO_SELECT_CLASS,
   QuestionBody,
 } from "@/features/prep/components/QuestionBody";
+import { ExplanationCard } from "@/features/prep/components/ExplanationCard";
 
 interface MistakeNotebookViewProps {
   initialItems: MistakeNotebookItem[];
@@ -508,6 +509,15 @@ export function MistakeNotebookView({
                     );
                   })}
                 </div>
+                <ExplanationCard
+                  questionId={item.questionId}
+                  explanationMar={item.explanationMar}
+                  explanationEn={item.explanationEn}
+                  explanationImageUrl={item.explanationImageUrl}
+                  explanationImageAlt={item.explanationImageAlt}
+                  language={language}
+                  defaultExpanded={false}
+                />
               </article>
             );
           })}

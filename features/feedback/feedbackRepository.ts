@@ -1,18 +1,23 @@
 import { queryFirst, type D1DatabaseLike } from "@/lib/cloudflare/d1";
 import {
   FEEDBACK_CATEGORIES,
+  FEEDBACK_ISSUE_TYPES,
   FEEDBACK_MESSAGE_MAX_LENGTH,
   FEEDBACK_MESSAGE_MIN_LENGTH,
   FEEDBACK_RATE_LIMIT_MAX,
   FEEDBACK_RATE_LIMIT_WINDOW_MS,
   type FeedbackCategory,
+  type FeedbackIssueType,
 } from "./types";
+
+const EXPLANATION_ERROR_PREFIX = "[Explanation Error] ";
 
 export interface ValidatedFeedbackInput {
   category: FeedbackCategory;
   message: string;
   pageUrl: string;
   questionId: string | null;
+  issueType: FeedbackIssueType | null;
   isHoneypotTriggered: boolean;
 }
 
@@ -58,11 +63,33 @@ export function validateFeedbackPayload(raw: unknown): ValidatedFeedbackInput {
       message: "",
       pageUrl: "/",
       questionId: null,
+      issueType: null,
       isHoneypotTriggered: true,
     };
   }
 
-  if (!isValidFeedbackCategory(record.category)) {
+  const rawIssueType = record.issue_type ?? record.issueType;
+  let issueType: FeedbackIssueType | null = null;
+  if (rawIssueType !== undefined && rawIssueType !== null && rawIssueType !== "") {
+    if (
+      typeof rawIssueType !== "string" ||
+      !(FEEDBACK_ISSUE_TYPES as readonly string[]).includes(rawIssueType)
+    ) {
+      throw new FeedbackValidationError(
+        "issue_type must be one of: question, explanation."
+      );
+    }
+    issueType = rawIssueType as FeedbackIssueType;
+  }
+
+  // Accept 'explanation' as an alias for schema-compatible 'question_error' + issueType 'explanation'
+  let category = record.category;
+  if (category === "explanation") {
+    category = "question_error";
+    issueType = "explanation";
+  }
+
+  if (!isValidFeedbackCategory(category)) {
     throw new FeedbackValidationError(
       "Category must be one of: bug, feature, question_error, general."
     );
@@ -93,12 +120,22 @@ export function validateFeedbackPayload(raw: unknown): ValidatedFeedbackInput {
   }
 
   const pageUrl = normalizePageUrl(record.page_url ?? record.pageUrl);
+  const storedMessage =
+    category === "question_error" &&
+    issueType === "explanation" &&
+    !trimmedMessage.startsWith(EXPLANATION_ERROR_PREFIX)
+      ? `${EXPLANATION_ERROR_PREFIX}${trimmedMessage}`.slice(
+          0,
+          FEEDBACK_MESSAGE_MAX_LENGTH
+        )
+      : trimmedMessage;
 
   return {
-    category: record.category,
-    message: trimmedMessage,
+    category,
+    message: storedMessage,
     pageUrl,
     questionId,
+    issueType,
     isHoneypotTriggered: false,
   };
 }

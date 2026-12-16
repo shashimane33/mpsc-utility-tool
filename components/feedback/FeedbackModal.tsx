@@ -6,11 +6,13 @@ import {
   FEEDBACK_MESSAGE_MAX_LENGTH,
   FEEDBACK_MESSAGE_MIN_LENGTH,
   type FeedbackCategory,
+  type FeedbackIssueType,
 } from "@/features/feedback/types";
 
 interface FeedbackModalProps {
   initialCategory: FeedbackCategory;
   questionId: string | null;
+  issueType?: FeedbackIssueType | null;
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -25,6 +27,7 @@ const CATEGORY_OPTIONS: Array<{ value: FeedbackCategory; label: string }> = [
 export function FeedbackModal({
   initialCategory,
   questionId,
+  issueType = null,
   onClose,
   onSuccess,
 }: FeedbackModalProps) {
@@ -92,6 +95,7 @@ export function FeedbackModal({
           message: message.trim(),
           page_url: pageUrl,
           question_id: questionId,
+          ...(issueType ? { issue_type: issueType } : {}),
           website,
         }),
       });
@@ -140,10 +144,16 @@ export function FeedbackModal({
               id="feedback-modal-title"
               className="text-base font-bold text-slate-900 sm:text-lg"
             >
-              {questionId ? "Report Question Issue" : "Share Feedback"}
+              {issueType === "explanation"
+                ? "Report Explanation Error"
+                : questionId
+                  ? "Report Question Issue"
+                  : "Share Feedback"}
             </h2>
             <p className="mt-0.5 text-xs text-slate-600">
-              Quick note - goes straight to the MPSC.ai team.
+              {issueType === "explanation"
+                ? "Flag an error in this question's explanation."
+                : "Quick note - goes straight to the MPSC.ai team."}
             </p>
           </div>
           <button
@@ -236,7 +246,11 @@ export function FeedbackModal({
                 if (errorMsg) setErrorMsg(null);
               }}
               disabled={submitting}
-              placeholder="What's broken or what would help your prep?"
+              placeholder={
+                issueType === "explanation"
+                  ? "What is wrong or unclear in this explanation?"
+                  : "What's broken or what would help your prep?"
+              }
               className="mt-1.5 w-full resize-y rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#FF6B00] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF6B00]/20 disabled:opacity-60"
             />
           </div>
