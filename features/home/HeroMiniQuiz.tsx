@@ -7,6 +7,7 @@ import {
   preventQuestionCopy,
   QUESTION_NO_SELECT_CLASS,
 } from "@/features/prep/components/QuestionBody";
+import { ExplanationCard } from "@/features/prep/components/ExplanationCard";
 
 interface HeroMiniQuizProps {
   questions: HeroPreviewQuestion[];
@@ -318,12 +319,25 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
               : `Not quite — the answer is ${correctLetter} (${negativeText})`}
           </p>
 
-          {q.explanation && (
-            <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-700">
-              <span className="font-bold text-slate-900">Explanation: </span>
-              {q.explanation}
-            </div>
-          )}
+          <ExplanationCard
+            questionId={q.id}
+            explanationMar={q.explanationMar}
+            explanationEn={q.explanationEn ?? q.explanation}
+            explanationImageUrl={q.explanationImageUrl}
+            explanationImageAlt={q.explanationImageAlt}
+            language={language}
+            defaultExpanded={true}
+          />
+
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-[11px] text-slate-600">
+            <span>Sign in free for full 100-question papers &amp; Mistake Notebook</span>
+            <Link
+              href="/auth/login?next=/prep/previous-papers"
+              className="shrink-0 font-semibold text-slate-900 underline decoration-slate-400 underline-offset-2 hover:text-slate-700"
+            >
+              Free sign in →
+            </Link>
+          </div>
         </div>
       )}
 

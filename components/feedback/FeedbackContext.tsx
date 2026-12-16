@@ -9,7 +9,11 @@ import React, {
   useState,
 } from "react";
 import { CheckCircle2 } from "lucide-react";
-import type { FeedbackCategory, OpenFeedbackOptions } from "@/features/feedback/types";
+import type {
+  FeedbackCategory,
+  FeedbackIssueType,
+  OpenFeedbackOptions,
+} from "@/features/feedback/types";
 import { FeedbackModal } from "./FeedbackModal";
 
 interface FeedbackContextValue {
@@ -31,6 +35,7 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
   const [initialCategory, setInitialCategory] =
     useState<FeedbackCategory>("general");
   const [questionId, setQuestionId] = useState<string | null>(null);
+  const [issueType, setIssueType] = useState<FeedbackIssueType | null>(null);
   const [toastVisible, setToastVisible] = useState(false);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -49,6 +54,7 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
       String(options.questionId).trim().length > 0;
 
     setQuestionId(hasQuestionId ? String(options?.questionId).trim() : null);
+    setIssueType(options?.issueType ?? null);
     setInitialCategory(
       options?.category ?? (hasQuestionId ? "question_error" : "general")
     );
@@ -76,9 +82,10 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
 
       {modalOpen && (
         <FeedbackModal
-          key={`${initialCategory}:${questionId ?? ""}`}
+          key={`${initialCategory}:${questionId ?? ""}:${issueType ?? ""}`}
           initialCategory={initialCategory}
           questionId={questionId}
+          issueType={issueType}
           onClose={handleClose}
           onSuccess={handleSuccess}
         />

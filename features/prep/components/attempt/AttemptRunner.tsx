@@ -717,6 +717,10 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
 
       const data = (await res.json()) as {
         correctOption: number | null;
+        explanationMar?: string | null;
+        explanationEn?: string | null;
+        explanationImageUrl?: string | null;
+        explanationImageAlt?: string | null;
       };
 
       setQuestions((prev) => {
@@ -724,6 +728,10 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
         next[currentIndex] = {
           ...prev[currentIndex],
           correctOption: data.correctOption,
+          explanationMar: data.explanationMar ?? null,
+          explanationEn: data.explanationEn ?? null,
+          explanationImageUrl: data.explanationImageUrl ?? null,
+          explanationImageAlt: data.explanationImageAlt ?? null,
           isPracticeSubmitted: true,
           clientRevision: nextRev,
         };

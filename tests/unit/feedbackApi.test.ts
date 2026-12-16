@@ -246,4 +246,27 @@ describe("POST /api/feedback", () => {
     expect(res.status).toBe(429);
     expect(insertedRows).toHaveLength(0);
   });
+
+  it("accepts issue_type='explanation' cleanly under question_error without changing DB category enum", async () => {
+    const { db, insertedRows } = createMockDb();
+    mockGetPrepDb.mockResolvedValue(db);
+
+    const res = await POST(
+      makeRequest({
+        category: "question_error",
+        issue_type: "explanation",
+        message: "Year should be 1911 instead of 1912.",
+        page_url: "/prep/attempts/att-1/result",
+        question_id: "group_c-prelims-2021-q29",
+      })
+    );
+
+    expect(res.status).toBe(200);
+    expect(insertedRows).toHaveLength(1);
+    expect(insertedRows[0]?.[0]).toBe("question_error");
+    expect(insertedRows[0]?.[1]).toBe(
+      "[Explanation Error] Year should be 1911 instead of 1912."
+    );
+    expect(insertedRows[0]?.[3]).toBe("group_c-prelims-2021-q29");
+  });
 });

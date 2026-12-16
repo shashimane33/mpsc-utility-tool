@@ -147,12 +147,12 @@ describe("Feedback UI placements & modal submission flow", () => {
     expect(body.category).toBe("general");
     expect(body.question_id).toBeNull();
 
-    expect(screen.getByText("Thanks—feedback logged.")).toBeTruthy();
+    expect(screen.getByText("Thanks..! Your feedback logged.")).toBeTruthy();
 
     act(() => {
       vi.advanceTimersByTime(3100);
     });
-    expect(screen.queryByText("Thanks—feedback logged.")).toBeNull();
+    expect(screen.queryByText("Thanks..! Your feedback logged.")).toBeNull();
   });
 
   it("renders Feedback link in mobile drawer and closes drawer when clicked", () => {

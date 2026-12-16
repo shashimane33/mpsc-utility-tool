@@ -13,6 +13,10 @@ export interface HeroPreviewQuestion {
   marksNegative: number;
   correctOption: number;
   explanation: string | null;
+  explanationMar?: string | null;
+  explanationEn?: string | null;
+  explanationImageUrl?: string | null;
+  explanationImageAlt?: string | null;
   marathi: ParsedQuestionLang;
   english: ParsedQuestionLang;
 }
@@ -26,6 +30,10 @@ interface RawHeroPreviewRow {
   english_json: string;
   correct_option: number;
   explanation: string | null;
+  explanation_mar: string | null;
+  explanation_en: string | null;
+  explanation_image_url: string | null;
+  explanation_image_alt: string | null;
   exam_year: number;
   title: string;
 }
@@ -46,6 +54,10 @@ export async function getHeroPreviewQuestions(
          q.english_json,
          q.correct_option,
          q.explanation,
+         q.explanation_mar,
+         q.explanation_en,
+         q.explanation_image_url,
+         q.explanation_image_alt,
          e.exam_year,
          e.title,
          ROW_NUMBER() OVER (PARTITION BY q.subject ORDER BY gs.display_order ASC) AS subj_rank
@@ -66,6 +78,10 @@ export async function getHeroPreviewQuestions(
        english_json,
        correct_option,
        explanation,
+       explanation_mar,
+       explanation_en,
+       explanation_image_url,
+       explanation_image_alt,
        exam_year,
        title
      FROM eligible
@@ -95,6 +111,18 @@ export async function getHeroPreviewQuestions(
       marksNegative: row.marks_negative,
       correctOption: row.correct_option,
       explanation: row.explanation?.trim() ? row.explanation.trim() : null,
+      explanationMar: row.explanation_mar?.trim()
+        ? row.explanation_mar.trim()
+        : null,
+      explanationEn: row.explanation_en?.trim()
+        ? row.explanation_en.trim()
+        : null,
+      explanationImageUrl: row.explanation_image_url?.trim()
+        ? row.explanation_image_url.trim()
+        : null,
+      explanationImageAlt: row.explanation_image_alt?.trim()
+        ? row.explanation_image_alt.trim()
+        : null,
       marathi,
       english,
     });

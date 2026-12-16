@@ -7,6 +7,7 @@ import {
   QUESTION_NO_SELECT_CLASS,
   QuestionBody,
 } from "@/features/prep/components/QuestionBody";
+import { ExplanationCard } from "@/features/prep/components/ExplanationCard";
 import { ReportIssueButton } from "@/components/feedback/ReportIssueButton";
 
 interface QuestionCardProps {
@@ -203,6 +204,20 @@ export function QuestionCard({
                 ? `Correct! (+${question.marksPositive} mark)`
                 : `Incorrect (-${question.marksNegative} mark). Official answer: Option ${question.correctOption}.`}
             </div>
+          )}
+
+          {showPracticeFeedback && (
+            <ExplanationCard
+              questionId={question.sourceQuestionId}
+              explanationMar={question.explanationMar}
+              explanationEn={question.explanationEn}
+              explanationImageUrl={question.explanationImageUrl}
+              explanationImageAlt={question.explanationImageAlt}
+              language={language}
+              defaultExpanded={
+                question.selectedOption !== question.correctOption
+              }
+            />
           )}
         </div>
       )}

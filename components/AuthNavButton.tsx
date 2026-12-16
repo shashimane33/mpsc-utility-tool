@@ -7,8 +7,9 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getInitials } from "@/features/prep/domain/profile";
 import { AvatarRing } from "@/features/prep/components/AvatarRing";
 import {
+  fetchPrepMeOnce,
+  invalidatePrepMeCache,
   publishPrepMe,
-  type PrepMePayload,
 } from "@/features/prep/components/OnboardingModal";
 
 interface AuthNavButtonProps {
@@ -48,27 +49,18 @@ export function AuthNavButton({
 
     let mounted = true;
 
-    async function hydrateProfileSummary() {
-      if (typeof fetch !== "function") return;
-      try {
-        const res = await fetch("/api/prep/me", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as PrepMePayload;
-        if (mounted) {
-          setProfileSummary({
-            completionPercent:
-              typeof data.profileCompletionPercent === "number"
-                ? data.profileCompletionPercent
-                : 0,
-            displayName: data.displayName ?? null,
-            avatarKey: data.avatarKey ?? null,
-            avatarUrl: data.user?.avatarUrl ?? null,
-          });
-          publishPrepMe(data);
-        }
-      } catch {
-        // Ignore transient network errors for header indicator
-      }
+    async function hydrateProfileSummary(force = false) {
+      const data = await fetchPrepMeOnce({ force });
+      if (!data || !mounted) return;
+      setProfileSummary({
+        completionPercent:
+          typeof data.profileCompletionPercent === "number"
+            ? data.profileCompletionPercent
+            : 0,
+        displayName: data.displayName ?? null,
+        avatarKey: data.avatarKey ?? null,
+        avatarUrl: data.user?.avatarUrl ?? null,
+      });
     }
 
     supabase.auth.getUser().then(({ data }) => {
@@ -82,21 +74,25 @@ export function AuthNavButton({
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       const email = session?.user?.email ?? null;
       setUserEmail(email);
-      if (email) {
-        void hydrateProfileSummary();
-      } else {
+      if (!email) {
         setProfileSummary(DEFAULT_PROFILE_SUMMARY);
         publishPrepMe(null);
         setMenuOpen(false);
+        return;
       }
+      if (event === "INITIAL_SESSION") {
+        return;
+      }
+      void hydrateProfileSummary(event === "SIGNED_IN" || event === "USER_UPDATED");
     });
 
     const handleProfileUpdated = (event: Event) => {
       const detail = (event as CustomEvent<Partial<ProfileSummaryState>>).detail;
       if (!detail) return;
+      invalidatePrepMeCache();
       setProfileSummary((prev) => ({
         completionPercent:
           typeof detail.completionPercent === "number"

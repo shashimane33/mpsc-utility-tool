@@ -137,4 +137,49 @@ describe("GET /api/prep/me", () => {
       },
     });
   });
+
+  it("falls back gracefully to 200 with default profile fields if getUserProfile rejects", async () => {
+    const fakeDb = { prepare: vi.fn() };
+    mockRequireAuthenticatedPrepContext.mockResolvedValue({
+      user: {
+        id: "user-123",
+        email: "aspirant@mpsc.ai",
+        fullName: "Aarav Deshmukh",
+        provider: "email",
+        avatarUrl: null,
+      },
+      db: fakeDb,
+    });
+    mockListPrepFeatureFlags.mockResolvedValue([
+      {
+        feature_key: "prep_previous_papers",
+        is_enabled: 1,
+        access_tier: "free",
+        description: null,
+        updated_at: "2026-01-01T00:00:00Z",
+      },
+    ]);
+    mockGetUserProfile.mockRejectedValue(new Error("no such table: prep_user_profiles"));
+
+    const response = await GET();
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("no-store, private");
+    expect(await response.json()).toEqual({
+      user: {
+        id: "user-123",
+        email: "aspirant@mpsc.ai",
+        provider: "email",
+        avatarUrl: null,
+      },
+      profileCompletionPercent: 0,
+      displayName: "Aarav Deshmukh",
+      avatarKey: null,
+      onboardingCompleted: true,
+      targetExams: [],
+      attemptYear: null,
+      features: {
+        prep_previous_papers: true,
+      },
+    });
+  });
 });
