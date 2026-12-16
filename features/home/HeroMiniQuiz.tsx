@@ -308,16 +308,31 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
       {/* Instant Feedback Status + Optional Explanation */}
       {isAnswered && (
         <div className="mt-2.5">
-          <p
-            role="status"
-            className={`text-xs font-bold tabular-nums ${
-              isUserCorrect ? "text-emerald-700" : "text-rose-700"
-            }`}
-          >
-            {isUserCorrect
-              ? `Spot on! ${positiveText} mark`
-              : `Not quite — the answer is ${correctLetter} (${negativeText})`}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p
+              role="status"
+              className={`min-w-0 text-xs font-bold tabular-nums ${
+                isUserCorrect ? "text-emerald-700" : "text-rose-700"
+              }`}
+            >
+              {isUserCorrect
+                ? `Spot on! ${positiveText} mark`
+                : `Not quite — the answer is ${correctLetter} (${negativeText})`}
+            </p>
+
+            <button
+              type="button"
+              onClick={handleAdvance}
+              aria-label={
+                currentIndex < questions.length - 1
+                  ? "Next Question"
+                  : "See Mini Score"
+              }
+              className="min-h-[36px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-slate-800"
+            >
+              {currentIndex < questions.length - 1 ? "Next →" : "Score →"}
+            </button>
+          </div>
 
           <ExplanationCard
             questionId={q.id}
@@ -370,38 +385,16 @@ export function HeroMiniQuiz({ questions }: HeroMiniQuizProps) {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleAdvance}
-          aria-label={
-            isAnswered
-              ? currentIndex < questions.length - 1
-                ? "Next Question"
-                : "See Mini Score"
-              : "Skip"
-          }
-          className={`min-h-[40px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
-            isAnswered
-              ? "bg-slate-900 text-white hover:bg-slate-800"
-              : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-          }`}
-        >
-          {isAnswered ? (
-            currentIndex < questions.length - 1 ? (
-              <>
-                <span className="sm:hidden">Next →</span>
-                <span className="hidden sm:inline">Next Question →</span>
-              </>
-            ) : (
-              <>
-                <span className="sm:hidden">Score →</span>
-                <span className="hidden sm:inline">See Mini Score →</span>
-              </>
-            )
-          ) : (
-            "Skip →"
-          )}
-        </button>
+        {!isAnswered && (
+          <button
+            type="button"
+            onClick={handleAdvance}
+            aria-label="Skip"
+            className="min-h-[40px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          >
+            Skip →
+          </button>
+        )}
       </div>
     </div>
   );
