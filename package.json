@@ -26,7 +26,9 @@
     "test:e2e:ui": "playwright test --ui",
     "db:validate:local": "node scripts/validate-pyq-data.mjs",
     "db:validate:qa": "node scripts/validate-pyq-data.mjs --qa",
-    "db:validate:prod": "node scripts/validate-pyq-data.mjs --prod"
+    "db:validate:prod": "node scripts/validate-pyq-data.mjs --prod",
+    "db:validate:explanations": "node scripts/validate-explanations.mjs",
+    "db:validate:explanations:qa": "node scripts/validate-explanations.mjs --qa"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.15",
