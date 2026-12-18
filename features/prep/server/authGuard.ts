@@ -89,8 +89,7 @@ export async function requirePrepFeature(
 export async function requireAuthenticatedPrepContext(
   featureKey?: PrepFeatureKey | string
 ): Promise<{ user: PrepUserIdentity; db: D1DatabaseLike }> {
-  const user = await requirePrepUser();
-  const db = await getPrepDb();
+  const [user, db] = await Promise.all([requirePrepUser(), getPrepDb()]);
 
   if (!db) {
     throw new PrepHttpError(

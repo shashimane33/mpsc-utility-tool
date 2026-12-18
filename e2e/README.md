@@ -24,7 +24,7 @@ npm run test:e2e:regression
 npx playwright test --workers=1
 ```
 
-> **Note:** `npm run test:e2e:smoke` and `npm run test:e2e:regression` already include `--workers=1`. For full E2E runs with authenticated QA specs enabled, pass `--workers=1` (`npx playwright test --workers=1`) so `prep-attempt-happy-flow`, `prep-phase6-qa`, `prep-preprod-hardening`, and `prep-rich-questions` do not race on the same desktop QA account.
+> **Note:** `npm run test:e2e:smoke` and `npm run test:e2e:regression` already include `--workers=1`. For full E2E runs with authenticated QA specs enabled, pass `--workers=1` (`npx playwright test --workers=1`) so `prep-attempt-happy-flow`, `prep-explanations`, `prep-phase6-qa`, `prep-preprod-hardening`, and `prep-rich-questions` do not race on the same desktop QA account.
 
 ---
 
@@ -33,10 +33,10 @@ npx playwright test --workers=1
 | Suite | Command | Total Scheduled | Expected Passed | Expected Skipped | Expected Failed |
 | --- | --- | ---: | ---: | ---: | ---: |
 | **Smoke (`@smoke`)** | `npm run test:e2e:smoke` | **33** | **29** | **4** | **0** |
-| **Regression (`@regression`)** | `npm run test:e2e:regression` | **156** | **139** | **17** | **0** |
-| **Full E2E (all specs)** | `npx playwright test --workers=1` | **186** | **167** | **19** | **0** |
+| **Regression (`@regression`)** | `npm run test:e2e:regression` | **162** | **145** | **17** | **0** |
+| **Full E2E (all specs)** | `npx playwright test --workers=1` | **192** | **173** | **19** | **0** |
 
-> **Why `33 + 156 = 189` while Full E2E is `186`:**  
+> **Why `33 + 162 = 195` while Full E2E is `192`:**  
 > In `e2e/prep-preprod-hardening.spec.ts`, the describe block is tagged `@regression` and the second test (`All 5 published Group C papers render in /prep/previous-papers and diagram images load cleanly @smoke`) is tagged `@smoke`. That single test case (3 project runs: 1 desktop pass + 2 mobile skips) is included in **both** `@smoke` and `@regression`.
 
 ---

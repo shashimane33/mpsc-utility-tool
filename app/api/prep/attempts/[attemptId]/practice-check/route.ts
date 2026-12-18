@@ -14,7 +14,7 @@ export async function POST(
 ) {
   try {
     const { attemptId } = await context.params;
-    const { user, db } = await requireAttemptFeatureContext(attemptId);
+    const { user, db, attempt } = await requireAttemptFeatureContext(attemptId);
 
     const body = (await request.json().catch(() => null)) as {
       attemptQuestionId?: unknown;
@@ -49,7 +49,8 @@ export async function POST(
       attemptId,
       body.attemptQuestionId,
       body.selectedOption,
-      clientRevision
+      clientRevision,
+      { existingAttempt: attempt }
     );
 
     if (!result) {

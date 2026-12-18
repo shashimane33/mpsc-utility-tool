@@ -723,6 +723,25 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
         explanationImageAlt?: string | null;
       };
 
+      pendingRef.current = pruneAcknowledgedPending(pendingRef.current, [
+        {
+          attemptQuestionId: q.attemptQuestionId,
+          selectedOption: q.selectedOption,
+          isVisited: true,
+          isMarkedForReview: false,
+          isPracticeSubmitted: true,
+          clientRevision: nextRev,
+        },
+      ]);
+      savePendingAnswers(attemptId, pendingRef.current);
+      if (Object.keys(pendingRef.current).length === 0) {
+        if (flushTimerRef.current) {
+          clearTimeout(flushTimerRef.current);
+          flushTimerRef.current = null;
+        }
+        setSyncState("saved");
+      }
+
       setQuestions((prev) => {
         const next = [...prev];
         next[currentIndex] = {

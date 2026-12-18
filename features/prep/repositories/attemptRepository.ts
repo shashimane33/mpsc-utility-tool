@@ -9,6 +9,7 @@ import {
   type AttemptScoreSummary,
 } from "@/features/prep/domain/attemptScoring";
 import {
+  buildMistakeOutcomeStatements,
   recordMistakeOutcomesBatch,
   type MistakeOutcomeInput,
 } from "@/features/prep/repositories/studyToolsRepository";
@@ -484,6 +485,49 @@ export async function getAttemptWithQuestions(
   return { attempt, questions };
 }
 
+function buildAnswerUpsertStatement(
+  db: D1DatabaseLike,
+  attemptId: string,
+  item: AnswerUpsertInput,
+  nowStr: string
+): D1PreparedStatementLike {
+  const answerId = `${attemptId}:ans:${item.attemptQuestionId}`;
+  return db
+    .prepare(
+      `INSERT INTO prep_attempt_answers (
+        id, attempt_id, attempt_question_id, selected_option,
+        is_visited, first_visited_at, is_marked_for_review,
+        is_practice_submitted, client_revision, idempotency_key,
+        saved_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(attempt_id, attempt_question_id) DO UPDATE SET
+        selected_option = excluded.selected_option,
+        is_visited = MAX(prep_attempt_answers.is_visited, excluded.is_visited),
+        first_visited_at = COALESCE(prep_attempt_answers.first_visited_at, excluded.first_visited_at),
+        is_marked_for_review = excluded.is_marked_for_review,
+        is_practice_submitted = MAX(prep_attempt_answers.is_practice_submitted, excluded.is_practice_submitted),
+        client_revision = excluded.client_revision,
+        idempotency_key = COALESCE(excluded.idempotency_key, prep_attempt_answers.idempotency_key),
+        saved_at = excluded.saved_at,
+        updated_at = excluded.updated_at
+      WHERE excluded.client_revision >= prep_attempt_answers.client_revision`
+    )
+    .bind(
+      answerId,
+      attemptId,
+      item.attemptQuestionId,
+      item.selectedOption,
+      item.isVisited ? 1 : 0,
+      item.isVisited ? nowStr : null,
+      item.isMarkedForReview ? 1 : 0,
+      item.isPracticeSubmitted ? 1 : 0,
+      item.clientRevision,
+      item.idempotencyKey ?? null,
+      nowStr,
+      nowStr
+    );
+}
+
 export async function upsertAttemptAnswersBatch(
   db: D1DatabaseLike,
   userId: string,
@@ -507,47 +551,9 @@ export async function upsertAttemptAnswersBatch(
   }
 
   const nowStr = toSqliteUtc(Date.now());
-  const statements: D1PreparedStatementLike[] = [];
-
-  for (const item of payload.answers) {
-    const answerId = `${attemptId}:ans:${item.attemptQuestionId}`;
-    statements.push(
-      db
-        .prepare(
-          `INSERT INTO prep_attempt_answers (
-            id, attempt_id, attempt_question_id, selected_option,
-            is_visited, first_visited_at, is_marked_for_review,
-            is_practice_submitted, client_revision, idempotency_key,
-            saved_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          ON CONFLICT(attempt_id, attempt_question_id) DO UPDATE SET
-            selected_option = excluded.selected_option,
-            is_visited = MAX(prep_attempt_answers.is_visited, excluded.is_visited),
-            first_visited_at = COALESCE(prep_attempt_answers.first_visited_at, excluded.first_visited_at),
-            is_marked_for_review = excluded.is_marked_for_review,
-            is_practice_submitted = MAX(prep_attempt_answers.is_practice_submitted, excluded.is_practice_submitted),
-            client_revision = excluded.client_revision,
-            idempotency_key = COALESCE(excluded.idempotency_key, prep_attempt_answers.idempotency_key),
-            saved_at = excluded.saved_at,
-            updated_at = excluded.updated_at
-          WHERE excluded.client_revision >= prep_attempt_answers.client_revision`
-        )
-        .bind(
-          answerId,
-          attemptId,
-          item.attemptQuestionId,
-          item.selectedOption,
-          item.isVisited ? 1 : 0,
-          item.isVisited ? nowStr : null,
-          item.isMarkedForReview ? 1 : 0,
-          item.isPracticeSubmitted ? 1 : 0,
-          item.clientRevision,
-          item.idempotencyKey ?? null,
-          nowStr,
-          nowStr
-        )
-    );
-  }
+  const statements: D1PreparedStatementLike[] = payload.answers.map((item) =>
+    buildAnswerUpsertStatement(db, attemptId, item, nowStr)
+  );
 
   const languageChanged =
     payload.language !== undefined && payload.language !== attempt.language;
@@ -758,7 +764,8 @@ export async function checkPracticeQuestion(
   attemptId: string,
   attemptQuestionId: string,
   selectedOption: number,
-  clientRevision: number
+  clientRevision: number,
+  options?: { existingAttempt?: AttemptRow }
 ): Promise<{
   attemptQuestionId: string;
   selectedOption: number;
@@ -771,11 +778,13 @@ export async function checkPracticeQuestion(
   explanationImageUrl: string | null;
   explanationImageAlt: string | null;
 } | null> {
-  const attempt = await queryFirst<AttemptRow>(
-    db,
-    `SELECT * FROM prep_attempts WHERE id = ? AND user_id = ? LIMIT 1`,
-    [attemptId, userId]
-  );
+  const attempt =
+    options?.existingAttempt ??
+    (await queryFirst<AttemptRow>(
+      db,
+      `SELECT * FROM prep_attempts WHERE id = ? AND user_id = ? LIMIT 1`,
+      [attemptId, userId]
+    ));
 
   if (
     !attempt ||
@@ -785,6 +794,7 @@ export async function checkPracticeQuestion(
     return null;
   }
 
+  // Single read fetches question, explanation, prior practice submission, and mistake status together
   const question = await queryFirst<{
     id: string;
     source_question_id: string;
@@ -796,6 +806,8 @@ export async function checkPracticeQuestion(
     explanation_en: string | null;
     explanation_image_url: string | null;
     explanation_image_alt: string | null;
+    is_practice_submitted: number;
+    is_tracked_mistake: number;
   }>(
     db,
     `SELECT
@@ -808,44 +820,28 @@ export async function checkPracticeQuestion(
        q.explanation_mar,
        q.explanation_en,
        q.explanation_image_url,
-       q.explanation_image_alt
+       q.explanation_image_alt,
+       COALESCE(a.is_practice_submitted, 0) AS is_practice_submitted,
+       CASE WHEN m.question_id IS NOT NULL THEN 1 ELSE 0 END AS is_tracked_mistake
      FROM prep_attempt_questions aq
      LEFT JOIN pyq_questions q
        ON q.id = aq.source_question_id
+     LEFT JOIN prep_attempt_answers a
+       ON a.attempt_id = aq.attempt_id
+      AND a.attempt_question_id = aq.id
+     LEFT JOIN prep_mistake_items m
+       ON m.user_id = ?
+      AND m.question_id = aq.source_question_id
      WHERE aq.id = ? AND aq.attempt_id = ?
      LIMIT 1`,
-    [attemptQuestionId, attemptId]
+    [userId, attemptQuestionId, attemptId]
   );
 
   if (!question) {
     return null;
   }
 
-  // Guard against duplicate Practice Check submissions double-counting wrong_count
-  const existingAnswer = await queryFirst<{ is_practice_submitted: number }>(
-    db,
-    `SELECT is_practice_submitted
-     FROM prep_attempt_answers
-     WHERE attempt_id = ? AND attempt_question_id = ?
-     LIMIT 1`,
-    [attemptId, attemptQuestionId]
-  );
-  const alreadyChecked = existingAnswer?.is_practice_submitted === 1;
-
-  await upsertAttemptAnswersBatch(db, userId, attemptId, {
-    existingAttempt: attempt,
-    answers: [
-      {
-        attemptQuestionId,
-        selectedOption,
-        isVisited: true,
-        isMarkedForReview: false,
-        isPracticeSubmitted: true,
-        clientRevision,
-      },
-    ],
-  });
-
+  const alreadyChecked = question.is_practice_submitted === 1;
   const isCanceled = question.is_canceled === 1;
   const isCorrect = isCanceled
     ? null
@@ -856,16 +852,46 @@ export async function checkPracticeQuestion(
       ? question.marks_positive
       : -question.marks_negative;
 
-  if (!isCanceled && !alreadyChecked && isCorrect !== null) {
-    await recordMistakeOutcomesBatch(db, userId, [
+  const nowMs = Date.now();
+  const statements: D1PreparedStatementLike[] = [
+    buildAnswerUpsertStatement(
+      db,
+      attemptId,
       {
-        sourceQuestionId: question.source_question_id,
-        attemptId,
+        attemptQuestionId,
         selectedOption,
-        isCorrect: isCorrect ? 1 : 0,
+        isVisited: true,
+        isMarkedForReview: false,
+        isPracticeSubmitted: true,
+        clientRevision,
       },
-    ]);
+      toSqliteUtc(nowMs)
+    ),
+  ];
+
+  if (!isCanceled && !alreadyChecked && isCorrect !== null) {
+    const trackedCorrectIds =
+      question.is_tracked_mistake === 1
+        ? new Set([question.source_question_id])
+        : new Set<string>();
+    const mistakeBatch = buildMistakeOutcomeStatements(
+      db,
+      userId,
+      [
+        {
+          sourceQuestionId: question.source_question_id,
+          attemptId,
+          selectedOption,
+          isCorrect: isCorrect ? 1 : 0,
+        },
+      ],
+      trackedCorrectIds,
+      nowMs
+    );
+    statements.push(...mistakeBatch.statements);
   }
+
+  await runBatch(db, statements);
 
   return {
     attemptQuestionId: question.id,
