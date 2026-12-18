@@ -72,32 +72,66 @@ function makeQuestion(
 }
 
 describe("serializeAttemptResponse answer-key redaction", () => {
-  it("never leaks correctOption during an active Exam Mode attempt", () => {
+  it("never leaks correctOption or explanation fields during an active Exam Mode attempt", () => {
     const res = serializeAttemptResponse(
       makeAttempt({ mode: "exam", status: "in_progress" }),
-      [makeQuestion({ correct_option: 2, is_practice_submitted: 1 })]
-    );
-    expect(res.questions[0].correctOption).toBeNull();
-  });
-
-  it("reveals correctOption in Practice Mode only for checked questions", () => {
-    const res = serializeAttemptResponse(
-      makeAttempt({ mode: "practice", status: "in_progress" }),
       [
-        makeQuestion({ attempt_question_id: "aq-1", correct_option: 2, is_practice_submitted: 0 }),
-        makeQuestion({ attempt_question_id: "aq-2", correct_option: 3, is_practice_submitted: 1 }),
+        makeQuestion({
+          correct_option: 2,
+          is_practice_submitted: 1,
+          explanation_mar: "मराठी स्पष्टीकरण",
+          explanation_en: "English explanation",
+          explanation_image_url: "/images/explanations/test/q1.png",
+          explanation_image_alt: "Diagram",
+        }),
       ]
     );
     expect(res.questions[0].correctOption).toBeNull();
-    expect(res.questions[1].correctOption).toBe(3);
+    expect("explanationMar" in res.questions[0]).toBe(false);
+    expect("explanationEn" in res.questions[0]).toBe(false);
+    expect("explanationImageUrl" in res.questions[0]).toBe(false);
+    expect("explanationImageAlt" in res.questions[0]).toBe(false);
   });
 
-  it("reveals all correctOptions after submission", () => {
+  it("reveals correctOption and explanations in Practice Mode only for checked questions", () => {
+    const res = serializeAttemptResponse(
+      makeAttempt({ mode: "practice", status: "in_progress" }),
+      [
+        makeQuestion({
+          attempt_question_id: "aq-1",
+          correct_option: 2,
+          is_practice_submitted: 0,
+          explanation_en: "Hidden until checked",
+        }),
+        makeQuestion({
+          attempt_question_id: "aq-2",
+          correct_option: 3,
+          is_practice_submitted: 1,
+          explanation_en: "Shown after check",
+          explanation_mar: "तपासल्यानंतर दिसणारे स्पष्टीकरण",
+        }),
+      ]
+    );
+    expect(res.questions[0].correctOption).toBeNull();
+    expect("explanationEn" in res.questions[0]).toBe(false);
+    expect(res.questions[1].correctOption).toBe(3);
+    expect(res.questions[1].explanationEn).toBe("Shown after check");
+    expect(res.questions[1].explanationMar).toBe("तपासल्यानंतर दिसणारे स्पष्टीकरण");
+  });
+
+  it("reveals all correctOptions and explanations after submission", () => {
     const res = serializeAttemptResponse(
       makeAttempt({ mode: "exam", status: "submitted" }),
-      [makeQuestion({ correct_option: 2, is_practice_submitted: 0 })]
+      [
+        makeQuestion({
+          correct_option: 2,
+          is_practice_submitted: 0,
+          explanation_en: "Post-submit explanation",
+        }),
+      ]
     );
     expect(res.questions[0].correctOption).toBe(2);
+    expect(res.questions[0].explanationEn).toBe("Post-submit explanation");
   });
 
   it("preserves preamble and matchPairs through serialization", () => {

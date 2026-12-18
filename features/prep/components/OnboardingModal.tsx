@@ -26,16 +26,67 @@ export interface PrepMePayload {
 }
 
 export const PREP_ME_EVENT = "prep-me-loaded";
+const PREP_ME_CACHE_TTL_MS = 30_000;
 
 let latestPrepMePayload: PrepMePayload | null = null;
+let latestPrepMeFetchedAt = 0;
+let inFlightPrepMePromise: Promise<PrepMePayload | null> | null = null;
 
 export function publishPrepMe(payload: PrepMePayload | null) {
   latestPrepMePayload = payload;
+  latestPrepMeFetchedAt = payload ? Date.now() : 0;
+  if (!payload) {
+    inFlightPrepMePromise = null;
+  }
   if (typeof window !== "undefined" && payload) {
     window.dispatchEvent(
       new CustomEvent<PrepMePayload>(PREP_ME_EVENT, { detail: payload })
     );
   }
+}
+
+export function invalidatePrepMeCache() {
+  latestPrepMeFetchedAt = 0;
+  inFlightPrepMePromise = null;
+}
+
+export async function fetchPrepMeOnce(options?: {
+  force?: boolean;
+}): Promise<PrepMePayload | null> {
+  if (typeof fetch !== "function") return null;
+
+  const force = options?.force === true;
+  if (
+    !force &&
+    latestPrepMePayload &&
+    Date.now() - latestPrepMeFetchedAt < PREP_ME_CACHE_TTL_MS
+  ) {
+    return latestPrepMePayload;
+  }
+
+  if (!force && inFlightPrepMePromise) {
+    return inFlightPrepMePromise;
+  }
+
+  let requestPromise: Promise<PrepMePayload | null> | null = null;
+  requestPromise = (async () => {
+    try {
+      const res = await fetch("/api/prep/me", { cache: "no-store" });
+      if (!res.ok) return null;
+      const data = (await res.json()) as PrepMePayload;
+      publishPrepMe(data);
+      return data;
+    } catch {
+      return null;
+    } finally {
+      if (inFlightPrepMePromise === requestPromise) {
+        inFlightPrepMePromise = null;
+      }
+    }
+  })();
+
+  inFlightPrepMePromise = requestPromise;
+  return requestPromise;
 }
 
 export function OnboardingModal() {

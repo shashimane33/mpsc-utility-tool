@@ -30,6 +30,10 @@ export interface SerializedAttemptQuestion {
   isPracticeSubmitted: boolean;
   isBookmarked: boolean;
   clientRevision: number;
+  explanationMar?: string | null;
+  explanationEn?: string | null;
+  explanationImageUrl?: string | null;
+  explanationImageAlt?: string | null;
 }
 
 export interface SerializedAttemptPayload {
@@ -119,6 +123,11 @@ export function serializeAttemptResponse(
         q.is_canceled === 1 ||
         (attempt.mode === "practice" && q.is_practice_submitted === 1);
 
+      const canIncludeExplanations =
+        isFinished ||
+        (attempt.mode === "practice" &&
+          (q.is_practice_submitted === 1 || q.is_canceled === 1));
+
       return {
         attemptQuestionId: q.attempt_question_id,
         sourceQuestionId: q.source_question_id,
@@ -143,6 +152,14 @@ export function serializeAttemptResponse(
           ? bookmarkedQuestionIds.has(q.source_question_id)
           : false,
         clientRevision: q.client_revision,
+        ...(canIncludeExplanations
+          ? {
+              explanationMar: q.explanation_mar ?? null,
+              explanationEn: q.explanation_en ?? null,
+              explanationImageUrl: q.explanation_image_url ?? null,
+              explanationImageAlt: q.explanation_image_alt ?? null,
+            }
+          : {}),
       };
     }),
   };

@@ -717,13 +717,40 @@ export function AttemptRunner({ initialPayload }: AttemptRunnerProps) {
 
       const data = (await res.json()) as {
         correctOption: number | null;
+        explanationMar?: string | null;
+        explanationEn?: string | null;
+        explanationImageUrl?: string | null;
+        explanationImageAlt?: string | null;
       };
+
+      pendingRef.current = pruneAcknowledgedPending(pendingRef.current, [
+        {
+          attemptQuestionId: q.attemptQuestionId,
+          selectedOption: q.selectedOption,
+          isVisited: true,
+          isMarkedForReview: false,
+          isPracticeSubmitted: true,
+          clientRevision: nextRev,
+        },
+      ]);
+      savePendingAnswers(attemptId, pendingRef.current);
+      if (Object.keys(pendingRef.current).length === 0) {
+        if (flushTimerRef.current) {
+          clearTimeout(flushTimerRef.current);
+          flushTimerRef.current = null;
+        }
+        setSyncState("saved");
+      }
 
       setQuestions((prev) => {
         const next = [...prev];
         next[currentIndex] = {
           ...prev[currentIndex],
           correctOption: data.correctOption,
+          explanationMar: data.explanationMar ?? null,
+          explanationEn: data.explanationEn ?? null,
+          explanationImageUrl: data.explanationImageUrl ?? null,
+          explanationImageAlt: data.explanationImageAlt ?? null,
           isPracticeSubmitted: true,
           clientRevision: nextRev,
         };

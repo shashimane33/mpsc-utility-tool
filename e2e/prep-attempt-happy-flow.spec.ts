@@ -176,6 +176,21 @@ test.describe("Attempt Engine — QA End-to-End Suite", () => {
       await expect(page).toHaveURL(attemptUrl, {
         timeout: DEFAULT_ELEMENT_TIMEOUT,
       });
+
+      // If network round-trip on QA exceeded AUTO_PAUSE_GRACE_MS (5s), dismiss auto-pause
+      const pauseDialog = page.getByRole("dialog", { name: "Test Paused" });
+      try {
+        await pauseDialog.waitFor({ state: "visible", timeout: 1_500 });
+        await waitAndClick(
+          pauseDialog.getByRole("button", { name: /^Resume Test$/i })
+        );
+        await expect(pauseDialog).toBeHidden({
+          timeout: DEFAULT_ELEMENT_TIMEOUT,
+        });
+      } catch {
+        // Returned within the 5s grace window; no auto-pause dialog shown.
+      }
+
       await verifyQuestionAndOptionsVisible(page, 1);
 
       const firstOption = page.getByRole("radiogroup").getByRole("radio").first();

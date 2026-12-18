@@ -16,14 +16,16 @@
 import {
   PrepHttpError,
   requireAuthenticatedPrepContext,
-  requirePrepFeature,
   type PrepUserIdentity,
 } from "@/features/prep/server/authGuard";
 import {
   getAttemptRowByUser,
   type AttemptRow,
 } from "@/features/prep/repositories/attemptRepository";
-import { getFeatureKeyForAttempt } from "@/features/prep/repositories/featureFlagRepository";
+import {
+  getFeatureKeyForAttempt,
+  listPrepFeatureFlags,
+} from "@/features/prep/repositories/featureFlagRepository";
 import type { D1DatabaseLike } from "@/lib/cloudflare/d1";
 
 export async function requireAttemptFeatureContext(attemptId: string): Promise<{
@@ -32,13 +34,23 @@ export async function requireAttemptFeatureContext(attemptId: string): Promise<{
   attempt: AttemptRow;
 }> {
   const { user, db } = await requireAuthenticatedPrepContext();
-  const attempt = await getAttemptRowByUser(db, user.id, attemptId);
+  const [attempt, flags] = await Promise.all([
+    getAttemptRowByUser(db, user.id, attemptId),
+    listPrepFeatureFlags(db),
+  ]);
   if (!attempt) {
     throw new PrepHttpError(404, "ATTEMPT_NOT_FOUND", "Attempt not found.");
   }
 
   const featureKey = getFeatureKeyForAttempt(attempt);
-  await requirePrepFeature(db, featureKey);
+  const flag = flags.find((item) => item.feature_key === featureKey);
+  if (!flag || flag.is_enabled !== 1) {
+    throw new PrepHttpError(
+      403,
+      "FEATURE_DISABLED",
+      `The feature '${featureKey}' is currently disabled.`
+    );
+  }
 
   return { user, db, attempt };
 }

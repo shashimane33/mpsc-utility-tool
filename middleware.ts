@@ -15,13 +15,6 @@ export const config = {
     "/prep/mistakes",
     "/prep/profile",
     "/auth/:path*",
-    "/api/prep/me",
-    "/api/prep/profile",
-    "/api/prep/attempts/:path*",
-    "/api/prep/bookmarks/:path*",
-    "/api/prep/custom-practice/:path*",
-    "/api/prep/mistakes/:path*",
-    "/api/prep/my-preparation",
     "/api/auth/:path*",
   ],
 };

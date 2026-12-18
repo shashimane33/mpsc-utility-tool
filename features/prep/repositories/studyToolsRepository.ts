@@ -62,6 +62,10 @@ export interface BookmarkedQuestionItem {
   english: ParsedQuestionLang;
   correctOption: number | null;
   isCanceled: boolean;
+  explanationMar?: string | null;
+  explanationEn?: string | null;
+  explanationImageUrl?: string | null;
+  explanationImageAlt?: string | null;
 }
 
 export interface MistakeNotebookItem {
@@ -94,6 +98,10 @@ export interface MistakeNotebookItem {
   english: ParsedQuestionLang;
   correctOption: number | null;
   isCanceled: boolean;
+  explanationMar?: string | null;
+  explanationEn?: string | null;
+  explanationImageUrl?: string | null;
+  explanationImageAlt?: string | null;
 }
 
 export interface MistakeNotebookSummary {
@@ -134,6 +142,10 @@ interface RawBookmarkRow {
   english_json: string;
   correct_option: number | null;
   is_canceled: number;
+  explanation_mar: string | null;
+  explanation_en: string | null;
+  explanation_image_url: string | null;
+  explanation_image_alt: string | null;
   exam_title: string;
   exam_code: string;
   stage: string;
@@ -164,6 +176,10 @@ interface RawMistakeRow {
   english_json: string;
   correct_option: number | null;
   is_canceled: number;
+  explanation_mar: string | null;
+  explanation_en: string | null;
+  explanation_image_url: string | null;
+  explanation_image_alt: string | null;
   exam_title: string;
   exam_code: string;
   stage: string;
@@ -319,6 +335,10 @@ export async function listUserBookmarks(
        q.english_json,
        q.correct_option,
        q.is_canceled,
+       q.explanation_mar,
+       q.explanation_en,
+       q.explanation_image_url,
+       q.explanation_image_alt,
        e.title AS exam_title,
        e.exam_code,
        e.stage,
@@ -370,6 +390,10 @@ export async function listUserBookmarks(
       english: parseQuestionLangJson(row.english_json),
       correctOption: row.correct_option,
       isCanceled: row.is_canceled === 1,
+      explanationMar: row.explanation_mar ?? null,
+      explanationEn: row.explanation_en ?? null,
+      explanationImageUrl: row.explanation_image_url ?? null,
+      explanationImageAlt: row.explanation_image_alt ?? null,
     })),
     subjects: subjectRows.map((r) => r.subject),
   };
@@ -388,43 +412,28 @@ export async function listUserBookmarks(
  *   Inserts an event (`is_correct = 1`) and updates `status = 'improved'` +
  *   `last_correct_at` while preserving `wrong_count` untouched.
  */
-export async function recordMistakeOutcomesBatch(
+/**
+ * Builds D1 statements for mistake-event + mistake-item persistence so callers
+ * can either run them via `recordMistakeOutcomesBatch` or bundle them into a
+ * single atomic `db.batch(...)` alongside answer persistence.
+ */
+export function buildMistakeOutcomeStatements(
   db: D1DatabaseLike,
   userId: string,
   outcomes: MistakeOutcomeInput[],
+  trackedCorrectIds: ReadonlySet<string>,
   nowMs = Date.now()
-): Promise<{ missesRecorded: number; improvementsRecorded: number }> {
+): {
+  statements: D1PreparedStatementLike[];
+  missesRecorded: number;
+  improvementsRecorded: number;
+} {
   if (outcomes.length === 0) {
-    return { missesRecorded: 0, improvementsRecorded: 0 };
+    return { statements: [], missesRecorded: 0, improvementsRecorded: 0 };
   }
 
   const misses = outcomes.filter((o) => o.isCorrect === 0);
   const corrects = outcomes.filter((o) => o.isCorrect === 1);
-
-  // Determine which correct answers correspond to questions already in Mistake Notebook
-  const trackedCorrectIds = new Set<string>();
-  if (corrects.length > 0) {
-    const uniqueCorrectIds = Array.from(
-      new Set(corrects.map((c) => c.sourceQuestionId))
-    );
-    const chunkSize = 80;
-    for (let i = 0; i < uniqueCorrectIds.length; i += chunkSize) {
-      const chunk = uniqueCorrectIds.slice(i, i + chunkSize);
-      const placeholders = chunk.map(() => "?").join(", ");
-      const existingRows = await queryAll<{ question_id: string }>(
-        db,
-        `SELECT question_id
-         FROM prep_mistake_items
-         WHERE user_id = ?
-           AND question_id IN (${placeholders})`,
-        [userId, ...chunk]
-      );
-      for (const row of existingRows) {
-        trackedCorrectIds.add(row.question_id);
-      }
-    }
-  }
-
   const nowStr = toSqliteUtc(nowMs);
   const statements: D1PreparedStatementLike[] = [];
 
@@ -512,10 +521,62 @@ export async function recordMistakeOutcomesBatch(
     );
   }
 
+  return {
+    statements,
+    missesRecorded: misses.length,
+    improvementsRecorded,
+  };
+}
+
+export async function recordMistakeOutcomesBatch(
+  db: D1DatabaseLike,
+  userId: string,
+  outcomes: MistakeOutcomeInput[],
+  nowMs = Date.now()
+): Promise<{ missesRecorded: number; improvementsRecorded: number }> {
+  if (outcomes.length === 0) {
+    return { missesRecorded: 0, improvementsRecorded: 0 };
+  }
+
+  const corrects = outcomes.filter((o) => o.isCorrect === 1);
+
+  // Determine which correct answers correspond to questions already in Mistake Notebook
+  const trackedCorrectIds = new Set<string>();
+  if (corrects.length > 0) {
+    const uniqueCorrectIds = Array.from(
+      new Set(corrects.map((c) => c.sourceQuestionId))
+    );
+    const chunkSize = 80;
+    for (let i = 0; i < uniqueCorrectIds.length; i += chunkSize) {
+      const chunk = uniqueCorrectIds.slice(i, i + chunkSize);
+      const placeholders = chunk.map(() => "?").join(", ");
+      const existingRows = await queryAll<{ question_id: string }>(
+        db,
+        `SELECT question_id
+         FROM prep_mistake_items
+         WHERE user_id = ?
+           AND question_id IN (${placeholders})`,
+        [userId, ...chunk]
+      );
+      for (const row of existingRows) {
+        trackedCorrectIds.add(row.question_id);
+      }
+    }
+  }
+
+  const { statements, missesRecorded, improvementsRecorded } =
+    buildMistakeOutcomeStatements(
+      db,
+      userId,
+      outcomes,
+      trackedCorrectIds,
+      nowMs
+    );
+
   await runBatchChunked(db, statements);
 
   return {
-    missesRecorded: misses.length,
+    missesRecorded,
     improvementsRecorded,
   };
 }
@@ -575,6 +636,10 @@ export async function listUserMistakeItems(
        q.english_json,
        q.correct_option,
        q.is_canceled,
+       q.explanation_mar,
+       q.explanation_en,
+       q.explanation_image_url,
+       q.explanation_image_alt,
        e.title AS exam_title,
        e.exam_code,
        e.stage,
@@ -716,6 +781,10 @@ export async function listUserMistakeItems(
       english: parseQuestionLangJson(row.english_json),
       correctOption: row.correct_option,
       isCanceled: row.is_canceled === 1,
+      explanationMar: row.explanation_mar ?? null,
+      explanationEn: row.explanation_en ?? null,
+      explanationImageUrl: row.explanation_image_url ?? null,
+      explanationImageAlt: row.explanation_image_alt ?? null,
     })),
     summary: {
       totalCount: summaryRows.length,

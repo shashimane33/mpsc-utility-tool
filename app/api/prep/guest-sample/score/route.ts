@@ -19,6 +19,17 @@ interface RawCanonicalAnswerRow {
   marks_negative: number;
   correct_option: number | null;
   is_canceled: number;
+  explanation_mar: string | null;
+  explanation_en: string | null;
+  explanation_image_url: string | null;
+  explanation_image_alt: string | null;
+}
+
+export interface GuestSampleExplanation {
+  explanationMar: string | null;
+  explanationEn: string | null;
+  explanationImageUrl: string | null;
+  explanationImageAlt: string | null;
 }
 
 export async function POST(request: Request) {
@@ -63,7 +74,11 @@ export async function POST(request: Request) {
          q.marks_positive,
          q.marks_negative,
          q.correct_option,
-         q.is_canceled
+         q.is_canceled,
+         q.explanation_mar,
+         q.explanation_en,
+         q.explanation_image_url,
+         q.explanation_image_alt
        FROM prep_guest_sample_questions gs
        INNER JOIN pyq_questions q ON q.id = gs.question_id
        INNER JOIN pyq_exams e ON e.id = q.exam_id
@@ -91,12 +106,19 @@ export async function POST(request: Request) {
     );
 
     const answerKeys: Record<string, number | null> = {};
+    const explanations: Record<string, GuestSampleExplanation> = {};
     for (const row of rows) {
       answerKeys[row.question_id] = row.is_canceled === 1 ? null : row.correct_option;
+      explanations[row.question_id] = {
+        explanationMar: row.explanation_mar ?? null,
+        explanationEn: row.explanation_en ?? null,
+        explanationImageUrl: row.explanation_image_url ?? null,
+        explanationImageAlt: row.explanation_image_alt ?? null,
+      };
     }
 
     return NextResponse.json(
-      { summary, answerKeys },
+      { summary, answerKeys, explanations },
       { status: 200, headers: NO_STORE }
     );
   } catch (error) {

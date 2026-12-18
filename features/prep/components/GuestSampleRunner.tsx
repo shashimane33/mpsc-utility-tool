@@ -11,11 +11,14 @@ import {
   QUESTION_NO_SELECT_CLASS,
   QuestionBody,
 } from "@/features/prep/components/QuestionBody";
+import { ExplanationCard } from "@/features/prep/components/ExplanationCard";
 import { ReportIssueButton } from "@/components/feedback/ReportIssueButton";
+import type { GuestSampleExplanation } from "@/app/api/prep/guest-sample/score/route";
 
 interface ScoreResponse {
   summary: AttemptScoreSummary;
   answerKeys: Record<string, number | null>;
+  explanations?: Record<string, GuestSampleExplanation>;
 }
 
 function formatClock(totalSeconds: number): string {
@@ -130,7 +133,7 @@ export function GuestSampleRunner() {
   }
 
   if (result) {
-    const { summary, answerKeys } = result;
+    const { summary, answerKeys, explanations } = result;
     return (
       <div className="bg-blueprint-light min-h-screen">
         <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
@@ -183,6 +186,10 @@ export function GuestSampleRunner() {
             const fallback = language === "mr" ? q.english : q.marathi;
             const content = primary.question ? primary : fallback;
             const correctOpt = answerKeys[q.sourceQuestionId] ?? null;
+            const exp = explanations?.[q.sourceQuestionId];
+            const isWrongOrUnanswered =
+              q.selectedOption === null ||
+              (correctOpt !== null && q.selectedOption !== correctOpt);
 
             return (
               <article
@@ -241,11 +248,38 @@ export function GuestSampleRunner() {
                   })}
                 </div>
 
+                <ExplanationCard
+                  questionId={q.sourceQuestionId}
+                  explanationMar={exp?.explanationMar}
+                  explanationEn={exp?.explanationEn}
+                  explanationImageUrl={exp?.explanationImageUrl}
+                  explanationImageAlt={exp?.explanationImageAlt}
+                  language={language}
+                  defaultExpanded={!q.isCanceled && isWrongOrUnanswered}
+                />
+
                 <ReportIssueButton questionId={q.sourceQuestionId} />
               </article>
             );
           })}
         </div>
+
+        <section className="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">
+              Save your attempt history &amp; track mistakes
+            </h3>
+            <p className="mt-0.5 text-xs text-slate-600">
+              Sign in free to save scores, bookmark tricky PYQs, and unlock all 100-question papers.
+            </p>
+          </div>
+          <Link
+            href="/auth/login?next=/prep/previous-papers"
+            className="inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
+          >
+            Sign in free to save history →
+          </Link>
+        </section>
         </main>
       </div>
     );
